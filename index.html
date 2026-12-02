@@ -5549,7 +5549,7 @@
             const qty = Number(item && item.qty);
             const min = Number(item && item.minQty);
             if (!isFinite(qty) || !isFinite(min)) return false;
-            return qty <= min;
+            return qty < min;
         }
 
         function inventoryItemSuppliers(item) {
