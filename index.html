@@ -7826,13 +7826,13 @@
 
         // The overall status of a recruitment record, separate from the two
         // review gates. "Cancelled" was listed twice in the brief — it is one value.
-        const RECORD_STATUSES = ["Pending Review", "In-Progress", "Accepted", "Completed", "Cancelled", "Failed"];
+        const RECORD_STATUSES = ["In-Progress","Pending Review" , "Accepted", "Completed", "Cancelled", "Failed"];
 
         function normalizeRecordStatus(raw, fallback) {
             const value = String(raw === null || raw === undefined ? "" : raw).trim();
-            if (!value) return fallback || "Pending Review";
+            if (!value) return fallback || "In-Progress";
             const match = RECORD_STATUSES.find(s => s.toLowerCase() === value.toLowerCase());
-            return match || (fallback || "Pending Review");
+            return match || (fallback || "In-Progress");
         }
 
         function normalizeReviewStatus(value, legacyBool) {
@@ -7999,14 +7999,14 @@
         function recordStatusBadge(status) {
             const value = normalizeRecordStatus(status);
             const tone = {
+                  "In-Progress": "bg-blue-100 text-blue-800 border-blue-200",
                 "Pending Review": "bg-slate-100 text-slate-700 border-slate-200",
-                "In-Progress": "bg-blue-100 text-blue-800 border-blue-200",
                 "Accepted": "bg-emerald-100 text-emerald-800 border-emerald-200",
                 "Completed": "bg-teal-100 text-teal-800 border-teal-200",
                 "Cancelled": "bg-amber-100 text-amber-800 border-amber-200",
                 "Failed": "bg-rose-100 text-rose-800 border-rose-200"
             };
-            return `<span class="inline-block px-2 py-0.5 rounded-full border text-[11px] font-bold whitespace-nowrap ${tone[value] || tone["Pending Review"]}">${escapeHtml(value)}</span>`;
+            return `<span class="inline-block px-2 py-0.5 rounded-full border text-[11px] font-bold whitespace-nowrap ${tone[value] || tone["In-Progress"]}">${escapeHtml(value)}</span>`;
         }
 
         function renderRecruitmentTable() {
@@ -8422,7 +8422,7 @@
                 sampleCollected: false,
                 processingDone: false,
                 shipmentDone: false,
-                recordStatus: "Pending Review",
+                recordStatus:  "In-Progress",
                 notes: ""
             } : sheet.cases[idx];
 
@@ -8642,8 +8642,8 @@
             scopeCases.forEach(c => { rsCounts[normalizeRecordStatus(c.recordStatus)]++; });
 
             const rsTone = {
-                "Pending Review": { bg: "bg-slate-50", border: "border-slate-200", text: "text-slate-800", bar: "bg-slate-400" },
                 "In-Progress": { bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-800", bar: "bg-blue-500" },
+                "Pending Review": { bg: "bg-slate-50", border: "border-slate-200", text: "text-slate-800", bar: "bg-slate-400" },
                 "Accepted": { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-800", bar: "bg-emerald-500" },
                 "Completed": { bg: "bg-teal-50", border: "border-teal-200", text: "text-teal-800", bar: "bg-teal-500" },
                 "Cancelled": { bg: "bg-amber-50", border: "border-amber-200", text: "text-amber-800", bar: "bg-amber-500" },
