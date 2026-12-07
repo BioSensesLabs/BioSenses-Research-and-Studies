@@ -13,6 +13,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js" crossorigin="anonymous"></script>
     <style>
+        .perm-hidden { display: none !important; }
         body { font-family: 'Inter', sans-serif; }
         .table-input { width: 100%; padding: 0.375rem 0.5rem; border: 1px solid #d1d5db; border-radius: 0.375rem; font-size: 0.875rem; }
         .table-input:focus { outline: none; border-color: #2563eb; }
@@ -473,7 +474,7 @@
                             <button onclick="closeSavedReport()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"><i class="fa-solid fa-rotate mr-1"></i>Refresh</button>
                             <button onclick="downloadReportWord()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold"><i class="fa-solid fa-file-word mr-1"></i>Word</button>
                             <button onclick="downloadReportPdf()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"><i class="fa-solid fa-file-pdf mr-1"></i>PDF</button>
-                            <button onclick="saveCurrentReport()" class="btn-write px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i>Save report</button>
+                            <button onclick="saveCurrentReport()" data-perm="reports:add" class="btn-write px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i>Save report</button>
                         </div>
                     </div>
                     <div id="report-custom" class="hidden">
@@ -485,7 +486,7 @@
                     </div>
                 </div>
                 <div id="report-view"></div>
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <div id="report-saved-section" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
                     <h3 class="text-sm font-bold text-slate-900 mb-3"><i class="fa-solid fa-box-archive mr-1.5 text-violet-600"></i>Saved reports</h3>
                     <div id="report-saved-list"></div>
                 </div>
@@ -521,13 +522,13 @@
                             <option value="Scheduled">Scheduled</option>
                             <option value="Pending">Pending</option>
                         </select>
-                        <button onclick="openSourcingModal()" class="btn-write px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center space-x-1">
+                        <button onclick="openSourcingModal()" data-perm="sourcing:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center space-x-1">
                             <i class="fa-solid fa-plus"></i><span>Add Reference</span>
                         </button>
-                        <button onclick="downloadSourcingTemplate()" class="btn-write px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold flex items-center space-x-1" title="Download a blank Excel template for this sheet">
+                        <button onclick="downloadSourcingTemplate()" data-perm="sourcing:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold flex items-center space-x-1" title="Download a blank Excel template for this sheet">
                             <i class="fa-solid fa-file-arrow-down"></i><span>Template</span>
                         </button>
-                        <button onclick="document.getElementById('bulk-sourcing-file').click()" class="btn-write px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center space-x-1" title="Bulk upload rows from a filled template">
+                        <button onclick="document.getElementById('bulk-sourcing-file').click()" data-perm="sourcing:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center space-x-1" title="Bulk upload rows from a filled template">
                             <i class="fa-solid fa-file-arrow-up"></i><span>Bulk Upload</span>
                         </button>
                         <button onclick="exportSourcingExcel()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1">
@@ -563,13 +564,13 @@
                         <select id="pipeline-disease-filter" onchange="renderPipelineTable()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs" title="Filter by disease">
                             <option value="">All Diseases</option>
                         </select>
-                        <button onclick="openPatientModal()" class="btn-write px-3.5 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-xs font-bold flex items-center space-x-1">
+                        <button onclick="openPatientModal()" data-perm="pipeline:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-xs font-bold flex items-center space-x-1">
                             <i class="fa-solid fa-plus"></i><span>Add Patient</span>
                         </button>
-                        <button onclick="downloadPipelineTemplate()" class="btn-write px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold flex items-center space-x-1" title="Download a blank Excel template">
+                        <button onclick="downloadPipelineTemplate()" data-perm="pipeline:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold flex items-center space-x-1" title="Download a blank Excel template">
                             <i class="fa-solid fa-file-arrow-down"></i><span>Template</span>
                         </button>
-                        <button onclick="document.getElementById('bulk-pipeline-file').click()" class="btn-write px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center space-x-1" title="Bulk upload patients from a filled template">
+                        <button onclick="document.getElementById('bulk-pipeline-file').click()" data-perm="pipeline:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center space-x-1" title="Bulk upload patients from a filled template">
                             <i class="fa-solid fa-file-arrow-up"></i><span>Bulk Upload</span>
                         </button>
                         <button onclick="exportPipelineExcel()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1">
@@ -597,13 +598,13 @@
                     <div id="recruitment-sheet-tabs" class="flex flex-wrap gap-1.5"></div>
                     <div class="flex flex-wrap items-center gap-2">
                         <input type="text" id="recruitment-search" oninput="renderRecruitmentTable()" placeholder="Search patient code, name, ID..." class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-56">
-                        <button onclick="openRecruitmentModal()" class="btn-write px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center space-x-1">
+                        <button onclick="openRecruitmentModal()" data-perm="recruitment:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center space-x-1">
                             <i class="fa-solid fa-plus"></i><span>Add Case</span>
                         </button>
-                        <button onclick="downloadRecruitmentTemplate()" class="btn-write px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold flex items-center space-x-1" title="Download the template: Patient Code and Patient Profile only; everything else is filled automatically">
+                        <button onclick="downloadRecruitmentTemplate()" data-perm="recruitment:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold flex items-center space-x-1" title="Download the template: Patient Code and Patient Profile only; everything else is filled automatically">
                             <i class="fa-solid fa-file-arrow-down"></i><span>Template</span>
                         </button>
-                        <button onclick="document.getElementById('bulk-recruitment-file').click()" class="btn-write px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center space-x-1" title="Bulk upload cases from a filled template">
+                        <button onclick="document.getElementById('bulk-recruitment-file').click()" data-perm="recruitment:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center space-x-1" title="Bulk upload cases from a filled template">
                             <i class="fa-solid fa-file-arrow-up"></i><span>Bulk Upload</span>
                         </button>
                         <button onclick="exportRecruitmentExcel()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1">
@@ -735,7 +736,7 @@
                             <i class="fa-brands fa-google-drive"></i>
                             <span>Open Google Drive Folder</span>
                         </a>
-                        <button onclick="openRepoModal()" class="btn-write px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center space-x-1.5">
+                        <button onclick="openRepoModal()" data-perm="repository:add" class="btn-write px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center space-x-1.5">
                             <i class="fa-solid fa-plus"></i>
                             <span>Add Record</span>
                         </button>
@@ -754,7 +755,7 @@
                         <input type="text" id="repo-search" oninput="renderRepositoryTable()" placeholder="Search disease or drive link..." class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-72">
                         <div class="flex items-center gap-3">
                             <span class="text-xs text-slate-500">Disease Profiles: <strong id="repo-count">0</strong></span>
-                            <button onclick="openRepoModal()" class="btn-write px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center space-x-1.5">
+                            <button onclick="openRepoModal()" data-perm="repository:add" class="btn-write px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center space-x-1.5">
                                 <i class="fa-solid fa-plus"></i><span>Add Disease Profile</span>
                             </button>
                         </div>
@@ -786,13 +787,13 @@
                             <span class="text-xs text-slate-500">Patient Profiles: <strong id="repo-patient-count">0</strong></span>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button onclick="openCreateProfileModal()" class="btn-write px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1.5">
+                            <button onclick="openCreateProfileModal()" data-perm="repository:add" class="btn-write px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1.5">
                                 <i class="fa-solid fa-folder-plus"></i><span>Create Patient Profile</span>
                             </button>
-                            <button onclick="openDocUploadModal()" class="btn-write px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center space-x-1.5">
+                            <button onclick="openDocUploadModal()" data-perm="repository:add" class="btn-write px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center space-x-1.5">
                                 <i class="fa-solid fa-cloud-arrow-up"></i><span>Upload Patient Documents</span>
                             </button>
-                            <button onclick="openDriveScanModal()" class="btn-write px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center space-x-1.5" title="Read every patient's folders in Google Drive and update document status">
+                            <button onclick="openDriveScanModal()" data-perm="repository:edit" class="btn-write px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center space-x-1.5" title="Read every patient's folders in Google Drive and update document status">
                                 <i class="fa-solid fa-magnifying-glass-chart"></i><span>Scan Drive</span>
                             </button>
                         </div>
@@ -879,7 +880,7 @@
                         <h3 class="text-base font-bold text-slate-900">Axiom Case Report Form (CRF v1.0) Templates</h3>
                         <p class="text-xs text-slate-500">One survey template per disease. It is copied into each new Patient Profile's Survey folder.</p>
                     </div>
-                    <button type="button" onclick="openSurveyTemplateModal()" class="btn-write px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center space-x-2">
+                    <button type="button" onclick="openSurveyTemplateModal()" data-perm="surveys:add" class="btn-write px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center space-x-2">
                         <i class="fa-solid fa-upload"></i>
                         <span>Upload Survey Template</span>
                     </button>
@@ -895,7 +896,7 @@
                         <h3 class="text-base font-bold text-slate-900">Informed Consent Form (ICF) Templates — Site 962001</h3>
                         <p class="text-xs text-slate-500">English and Arabic biobank donation consent templates with download, upload, and delete support.</p>
                     </div>
-                    <label class="btn-write cursor-pointer px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center space-x-2">
+                    <label data-perm="icf:add" class="btn-write cursor-pointer px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center space-x-2">
                         <i class="fa-solid fa-upload"></i>
                         <span>Upload ICF Template</span>
                         <input type="file" id="icf-upload-input" onchange="handleTemplateUpload(event, 'icf')" class="hidden">
@@ -910,10 +911,10 @@
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
                     <div id="scheduling-month-tabs" class="flex flex-wrap gap-2"></div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="openNewMonthModal()" class="btn-write px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center space-x-1">
+                        <button onclick="openNewMonthModal()" data-perm="scheduling:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center space-x-1">
                             <i class="fa-solid fa-calendar-plus"></i><span>New Month / Year</span>
                         </button>
-                        <button onclick="openNewMonthModal(true)" class="btn-write px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold flex items-center space-x-1" title="Change the month or year of the selected tab">
+                        <button onclick="openNewMonthModal(true)" data-perm="scheduling:edit" class="btn-write px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold flex items-center space-x-1" title="Change the month or year of the selected tab">
                             <i class="fa-solid fa-calendar-pen"></i><span>Edit Month / Year</span>
                         </button>
                         <input type="text" id="scheduling-search" oninput="renderSchedulingTable()" placeholder="Search patient, code, mobile, disease..." class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-56">
@@ -924,7 +925,7 @@
                             <option value="Completed">Completed</option>
                             <option value="Cancelled">Cancelled</option>
                         </select>
-                        <button onclick="openSchedulingModal()" class="btn-write px-3.5 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center space-x-1">
+                        <button onclick="openSchedulingModal()" data-perm="scheduling:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center space-x-1">
                             <i class="fa-solid fa-plus"></i><span>Add Appointment</span>
                         </button>
                         <button onclick="exportSchedulingExcel()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1">
@@ -2572,10 +2573,10 @@
                     <div id="inventory-tabs" class="flex flex-wrap gap-2"></div>
                     <div class="flex flex-wrap items-center gap-2">
                         <input type="text" id="inventory-search" oninput="renderInventoryCurrentTab()" placeholder="Search..." class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-48">
-                        <button id="inventory-add-supplier-btn" onclick="openSupplierModal()" class="btn-write px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center space-x-1">
+                        <button id="inventory-add-supplier-btn" onclick="openSupplierModal()" data-perm="inventory:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center space-x-1">
                             <i class="fa-solid fa-plus"></i><span>Add Supplier</span>
                         </button>
-                        <button id="inventory-add-item-btn" onclick="openInventoryItemModal()" class="btn-write px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center space-x-1">
+                        <button id="inventory-add-item-btn" onclick="openInventoryItemModal()" data-perm="inventory:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center space-x-1">
                             <i class="fa-solid fa-plus"></i><span>Add Item</span>
                         </button>
                     </div>
@@ -2691,7 +2692,7 @@
                             <option value="Cancelled">Cancelled</option>
                             <option value="Waved Off">Waved Off</option>
                         </select>
-                        <button id="financial-add-btn" onclick="openFinancialAddTx()" class="btn-write px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center space-x-1">
+                        <button id="financial-add-btn" onclick="openFinancialAddTx()" data-perm="financial:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center space-x-1">
                             <i class="fa-solid fa-plus"></i><span>Add Transaction</span>
                         </button>
                         <button onclick="exportFinancialExcel()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1">
@@ -2801,7 +2802,7 @@
                 <div id="financial-panel-invoices" class="hidden space-y-6">
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
                         <div class="text-xs text-slate-600"><i class="fa-solid fa-file-word text-blue-600 mr-1"></i>Invoices are generated as Word files in the BioSenses invoice format, from the <strong>Pending</strong> transactions of a date range.</div>
-                        <button onclick="openInvoiceModal()" class="btn-write px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center space-x-1.5"><i class="fa-solid fa-file-circle-plus"></i><span>Create New Invoice</span></button>
+                        <button onclick="openInvoiceModal()" data-perm="financial:add" class="btn-write px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center space-x-1.5"><i class="fa-solid fa-file-circle-plus"></i><span>Create New Invoice</span></button>
                     </div>
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                         <div class="overflow-x-auto">
@@ -2878,7 +2879,7 @@
                     <div id="contracting-tabs" class="flex flex-wrap gap-2"></div>
                     <div class="flex flex-wrap items-center gap-2">
                         <input type="text" id="contracting-search" oninput="renderContractingCurrentTab()" placeholder="Search ID, batch, name..." class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-52">
-                        <button id="contracting-add-btn" onclick="openAgreementAdd()" class="btn-write px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center space-x-1">
+                        <button id="contracting-add-btn" onclick="openAgreementAdd()" data-perm="contracting:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center space-x-1">
                             <i class="fa-solid fa-plus"></i><span>Add Contract</span>
                         </button>
                         <button onclick="exportContractingExcel()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1">
@@ -2939,26 +2940,23 @@
             <div id="mod-admin" class="module-panel hidden space-y-6">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <!-- User Management -->
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                    <div id="admin-sec-users" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
                         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                             <div>
                                 <h3 class="text-base font-bold text-slate-900">User &amp; Role Management</h3>
-                                <p class="text-xs text-slate-500">Create or remove users with Admin, Editor, Viewer, or External View access.</p>
+                                <p class="text-xs text-slate-500">Create or remove user accounts and choose their role. Roles are defined under Roles &amp; Permissions.</p>
                             </div>
                             <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">Admin Console</span>
                         </div>
 
-                        <form id="admin-user-form" onsubmit="handleCreateUser(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <form id="admin-user-form" data-perm="admin:add" onsubmit="handleCreateUser(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                             <input type="text" id="new-user-name" required class="table-input" placeholder="Username">
                             <input type="password" id="new-user-pass" required class="table-input" placeholder="Password">
                             <div class="flex space-x-2">
                                 <select id="new-user-role" class="table-input">
-                                    <option value="External View">External View</option>
-                                    <option value="Viewer">Viewer</option>
-                                    <option value="Editor">Editor</option>
-                                    <option value="Admin">Admin</option>
+
                                 </select>
-                                <button type="submit" class="btn-write px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Add</button>
+                                <button type="submit" data-perm="admin:add" class="btn-write px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Add</button>
                             </div>
                         </form>
 
@@ -2968,6 +2966,7 @@
                                     <tr>
                                         <th class="px-3 py-2 text-left">Username</th>
                                         <th class="px-3 py-2 text-left">Role</th>
+                                        <th id="admin-users-th-pass" class="hidden px-3 py-2 text-left">Password</th>
                                         <th class="px-3 py-2 text-right">Action</th>
                                     </tr>
                                 </thead>
@@ -2977,7 +2976,7 @@
                     </div>
 
                     <!-- System Configuration & Data Seeding -->
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                    <div id="admin-sec-config" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
                         <div class="border-b border-slate-100 pb-3">
                             <h3 class="text-base font-bold text-slate-900">System &amp; Module Configuration</h3>
                             <p class="text-xs text-slate-500">Manage bioregistry site settings, repository link, and Excel seed data.</p>
@@ -3003,10 +3002,10 @@
                         </div>
 
                         <div class="pt-2 flex flex-wrap gap-2.5">
-                            <button onclick="saveAdminConfig()" class="btn-write px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+                            <button onclick="saveAdminConfig()" data-perm="admin:edit" class="btn-write px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
                                 Save Configuration
                             </button>
-                            <button onclick="reseedFromExcelData(true)" class="btn-write px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                            <button onclick="reseedFromExcelData(true)" data-perm="admin:edit" class="btn-write px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
                                 Restore Excel Seed Data
                             </button>
                         </div>
@@ -3014,15 +3013,26 @@
                         <div class="border border-rose-200 bg-rose-50/60 rounded-xl p-4 space-y-2">
                             <div class="text-xs font-bold text-rose-900"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Reset Patient Repository</div>
                             <p class="text-[11px] text-rose-800">Clears every patient profile and uploaded-document record so you can start fresh. Disease profiles (Diseases Repository) and the disease folders in Google Drive are kept.</p>
-                            <button onclick="openRepositoryResetModal()" class="btn-write px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+                            <button onclick="openRepositoryResetModal()" data-perm="admin:delete" class="btn-write px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
                                 <i class="fa-solid fa-eraser mr-1"></i>Reset Patient Profiles &amp; Documents
                             </button>
                         </div>
                     </div>
                 </div>
 
+                <!-- Roles & Permissions (Super Admin only) -->
+                <div id="admin-sec-roles" class="perm-hidden bg-white rounded-2xl shadow-sm border border-violet-200 p-6 space-y-4">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900"><i class="fa-solid fa-user-shield mr-1.5 text-violet-600"></i>Roles &amp; Permissions</h3>
+                            <p class="text-xs text-slate-500">Define each role: which modules it opens, whether it can add, edit or delete in each one, and which sub-tabs it sees. Changes apply to signed-in users straight away. Only the Super Admin sees this section.</p>
+                        </div>
+                    </div>
+                    <div id="roles-manager"></div>
+                </div>
+
                 <!-- Lookup Tables Manager (All 11 Lookups) -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                <div id="admin-sec-lookups" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
                     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-3">
                         <div>
                             <h3 class="text-base font-bold text-slate-900">Master Lookup Tables Manager</h3>
@@ -3030,7 +3040,7 @@
                         </div>
                         <div class="flex items-center gap-2">
                             <select id="admin-lookup-selector" onchange="onSelectLookupCategory(this.value)" class="table-input text-xs font-bold max-w-xs"></select>
-                            <button onclick="openLookupItemModal()" class="btn-write px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold whitespace-nowrap flex items-center space-x-1">
+                            <button onclick="openLookupItemModal()" data-perm="admin:add" class="btn-write px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold whitespace-nowrap flex items-center space-x-1">
                                 <i class="fa-solid fa-plus"></i><span>Add Lookup Entry</span>
                             </button>
                         </div>
@@ -3045,7 +3055,7 @@
                                 <label class="text-xs font-bold text-slate-700">Filter by Disease:</label>
                                 <select id="admin-criteria-disease-filter" onchange="renderLookupTable()" class="table-input text-xs max-w-xs"></select>
                             </div>
-                            <button type="button" onclick="openCriteriaBatchModal()" class="btn-write px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center space-x-1">
+                            <button type="button" onclick="openCriteriaBatchModal()" data-perm="admin:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center space-x-1">
                                 <i class="fa-solid fa-table-cells-large"></i><span>Add / Edit Multiple Criteria for Disease</span>
                             </button>
                         </div>
@@ -3060,7 +3070,7 @@
                 </div>
 
                 <!-- Audit Trail -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                <div id="admin-sec-audit" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3">
                         <div>
                             <h3 class="text-base font-bold text-slate-900">Audit Trail</h3>
@@ -3070,10 +3080,10 @@
                             <button onclick="exportAuditLog()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1">
                                 <i class="fa-solid fa-file-excel"></i><span>Export</span>
                             </button>
-                            <button onclick="requestClearFilteredAudit()" class="btn-write px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center space-x-1" title="Delete only the entries that match the filters below">
+                            <button onclick="requestClearFilteredAudit()" data-perm="admin:delete" class="btn-write px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center space-x-1" title="Delete only the entries that match the filters below">
                                 <i class="fa-solid fa-filter-circle-xmark"></i><span>Clear Filtered</span>
                             </button>
-                            <button onclick="requestClearAuditLog()" class="btn-write px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center space-x-1" title="Delete every audit entry">
+                            <button onclick="requestClearAuditLog()" data-perm="admin:delete" class="btn-write px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center space-x-1" title="Delete every audit entry">
                                 <i class="fa-solid fa-trash-can"></i><span>Clear All</span>
                             </button>
                         </div>
@@ -3131,6 +3141,29 @@
             </div>
         </section>
     </main>
+
+    <!-- ==================== RESET PASSWORD (Super Admin) ==================== -->
+    <div id="pw-reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <form onsubmit="saveResetPassword(event)" class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200">
+            <div class="flex items-start justify-between">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900"><i class="fa-solid fa-key mr-1.5 text-amber-600"></i>Reset password</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">New password for <strong id="pw-reset-user"></strong>. Share it with them securely; they use it the next time they sign in.</p>
+                </div>
+                <button type="button" onclick="closeResetPasswordModal()" class="text-slate-400 hover:text-slate-700" aria-label="Close"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <input type="hidden" id="pw-reset-idx">
+            <div class="flex gap-2">
+                <input id="pw-reset-input" type="text" autocomplete="new-password" class="table-input font-mono flex-1" placeholder="New password">
+                <button type="button" onclick="generatePassword()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold whitespace-nowrap"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Generate</button>
+            </div>
+            <p id="pw-reset-error" class="hidden text-xs text-rose-700"></p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeResetPasswordModal()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Save new password</button>
+            </div>
+        </form>
+    </div>
 
     <!-- ==================== GENERIC RECORD MODAL ==================== -->
     <div id="record-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
@@ -3981,7 +4014,7 @@
         // empty: they are written to Firebase on first sign-in so they can then be
         // managed (and deleted) from Administration like any other account.
         const BOOTSTRAP_USERS = [
-            { username: "Admin", password: "33333", role: "Admin" },
+            { username: "Admin", password: "33333", role: "Super Admin" },
             { username: "admin", password: "123", role: "Admin" },
             { username: "editor", password: "123", role: "Editor" },
             { username: "viewer", password: "123", role: "Viewer" }
@@ -4574,7 +4607,7 @@
             const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 15000));
             Promise.race([db.ref("users").once("value"), timeout]).then((snap) => {
                 const val = snap.val();
-                let accounts = val && typeof val === "object" ? Object.values(val).filter(x => x && x.username) : [];
+                let accounts = val && typeof val === "object" ? Object.keys(val).filter(k => val[k] && val[k].username).map(k => Object.assign({ key: k }, val[k])) : [];
                 if (!accounts.length) {
                     // Brand-new database: publish the starter accounts so they can be managed.
                     accounts = BOOTSTRAP_USERS.slice();
@@ -4587,7 +4620,8 @@
                 );
                 if (matched) {
                     document.getElementById("login-password").value = "";
-                    completeLoginUser({ username: matched.username, role: matched.role }, errEl);
+                    completeLoginUser({ username: matched.username, role: matched.role, key: matched.key || encodeFirebaseKey(matched.username) }, errEl);
+                    offerSuperAdminClaim(accounts, appState.currentUser);
                 } else {
                     showError();
                 }
@@ -4606,14 +4640,29 @@
                     ? Object.keys(val).filter(k => val[k] && val[k].username).map(k => ({ username: val[k].username, role: val[k].role, key: k }))
                         .sort((a, b) => String(a.username).localeCompare(String(b.username)))
                     : [];
-                if (appState.activeModule === "admin") { try { renderAdminUsers(); } catch (e) {} }
+                // The signed-in account follows changes made by the Super Admin straight away.
+                const me = appState.currentUser;
+                if (me) {
+                    // Match on the account's own key: "Admin" and "admin" can be two different accounts.
+                    const mine = appState.users.find(u => me.key ? u.key === me.key : u.username === me.username);
+                    if (!mine && val) { showToast("Your account was removed. You have been signed out.", "rose"); logout(); return; }
+                    if (mine && mine.role !== me.role) {
+                        me.role = mine.role;
+                        const pill = document.getElementById("current-role-pill");
+                        if (pill) pill.innerText = mine.role;
+                        showToast("Your role is now " + mine.role + ".", "blue");
+                        refreshPermissionsEverywhere();
+                    }
+                }
+                if (appState.activeModule === "admin") { try { renderAdminUsers(); renderRolesManager(); } catch (e) {} }
             }, (err) => console.warn("Users read failed:", err));
         }
 
         function completeLoginUser(matched, errEl) {
             if (errEl) errEl.classList.add("hidden");
-            attachUsersListener();
             appState.currentUser = matched;
+            attachUsersListener();
+            attachRolesListener();
             document.getElementById("login-overlay").classList.add("hidden");
             document.getElementById("user-badge").classList.remove("hidden");
             document.getElementById("current-user-label").innerText = matched.username;
@@ -4636,94 +4685,214 @@
             showToast("Logged out.", "amber");
         }
 
+        // ==================== ROLES & PERMISSIONS ====================
+        // Roles live in Firebase "roles/<id>": { id, name, description, perms: { <module>: { view, add, edit, delete, hidden: [tab keys] } } }.
+        // "Super Admin" is built in: it always has every permission, and it alone manages roles and user passwords.
+        const SUPER_ADMIN_ROLE = "Super Admin";
+        const PERM_ACTIONS = ["view", "add", "edit", "delete"];
+        const PERM_ACTION_LABEL = { view: "View", add: "Add", edit: "Edit", delete: "Delete" };
+
+        // Every module whose access can be granted, with the actions that apply and its sub-tabs.
+        function permModules() {
+            const tabsOf = list => list.map(t => [t.key, t.label]);
+            return [
+                { key: "sourcing", name: "Sourcing Reference", actions: PERM_ACTIONS,
+                    tabs: [[SOURCING_ALL, "All"]].concat(Object.keys(SOURCING_REF_SPECS).map(k => [k, k])) },
+                { key: "pipeline", name: "Patients Pipeline", actions: PERM_ACTIONS, tabs: [] },
+                { key: "recruitment", name: "Patient Recruitment", actions: PERM_ACTIONS,
+                    tabs: [["__all", "All"]].concat(Object.keys((appState.recruitment && appState.recruitment.sheets) || {}).map(k => [k, k])) },
+                { key: "repository", name: "Patient Repository", actions: PERM_ACTIONS,
+                    tabs: [["diseases", "Diseases Repository"], ["patients", "Patients Repository"], ["dashboard", "Dashboard"]] },
+                { key: "surveys", name: "Survey Templates", actions: PERM_ACTIONS, tabs: [] },
+                { key: "icf", name: "ICF Templates", actions: PERM_ACTIONS, tabs: [] },
+                { key: "scheduling", name: "Patient Scheduling", actions: PERM_ACTIONS, tabs: [] },
+                { key: "sop", name: "SOP Execution", actions: PERM_ACTIONS,
+                    tabs: [["entry", "SOP Execution Form"], ["historical", "Historical Records"], ["analytics", "Analytics Dashboard"]] },
+                { key: "inventory", name: "Inventory", actions: PERM_ACTIONS, tabs: tabsOf(INVENTORY_TABS) },
+                { key: "financial", name: "Financial", actions: PERM_ACTIONS, tabs: tabsOf(FINANCIAL_TABS) },
+                { key: "contracting", name: "Contracting & Agreements", actions: PERM_ACTIONS, tabs: tabsOf(CONTRACTING_TABS) },
+                { key: "patientDashboard", name: "Patients Dashboard (incl. Show Patient Data)", actions: ["view"], tabs: [] },
+                { key: "reports", name: "Executive Reports", actions: ["view", "add", "delete"],
+                    tabs: [["financial", "Financial figures"], ["team", "Team activity"], ["saved", "Saved reports"]] },
+                { key: "admin", name: "Administration", actions: PERM_ACTIONS,
+                    tabs: [["users", "User accounts"], ["config", "Configuration & maintenance"], ["lookups", "Lookup tables & criteria"], ["audit", "Audit trail"]] }
+            ];
+        }
+
+        function permFull(actions) { const p = {}; (actions || PERM_ACTIONS).forEach(a => { p[a] = true; }); return p; }
+        function permViewOnly() { return { view: true, add: false, edit: false, delete: false }; }
+        function permNone() { return { view: false, add: false, edit: false, delete: false }; }
+
+        // Starting roles: the same access the fixed roles had before roles became configurable.
+        function defaultRoleDefs() {
+            const all = (fn) => { const o = {}; permModules().forEach(m => { o[m.key] = fn(m); }); return o; };
+            const admin = all(m => permFull(m.actions));
+            const editor = all(m => ["admin", "contracting", "patientDashboard"].includes(m.key) ? permNone() : permFull(m.actions));
+            const viewer = all(m => ["admin", "contracting", "patientDashboard"].includes(m.key) ? permNone() : permViewOnly());
+            viewer.reports.hidden = ["financial"];
+            const external = all(m => ["admin", "contracting", "patientDashboard", "sourcing", "pipeline", "scheduling"].includes(m.key) ? permNone() : permViewOnly());
+            external.reports.hidden = ["financial", "team"];
+            return [
+                { id: "admin", name: "Admin", description: "Full access to every module, including Administration.", perms: admin },
+                { id: "editor", name: "Editor", description: "Adds, edits and deletes records in every module except Administration, Contracting and the Patients Dashboard.", perms: editor },
+                { id: "viewer", name: "Viewer", description: "Read-only access to the working modules; no financial figures in reports.", perms: viewer },
+                { id: "external_view", name: "External View", description: "Read-only access to Recruitment, Repository, Surveys, ICF, SOP, Inventory, Financial and Reports.", perms: external }
+            ];
+        }
+
+        // Created on first use: the tab lists it reads are defined further down the page.
+        let roleDefs = null;
+        let rolesLoaded = false;
+        function getRoleDefs() { return roleDefs || (roleDefs = defaultRoleDefs()); }
+
+        function findRoleDef(name) {
+            const n = String(name || "").trim().toLowerCase();
+            return getRoleDefs().find(r => String(r.name || "").trim().toLowerCase() === n) || null;
+        }
+
+        function currentRoleName() { return appState.currentUser ? appState.currentUser.role : ""; }
+        function isSuperAdmin() { return !!appState.currentUser && appState.currentUser.role === SUPER_ADMIN_ROLE; }
+
+        function roleCan(roleName, mod, action) {
+            if (mod === "help" || mod === "home") return true;
+            if (roleName === SUPER_ADMIN_ROLE) return true;
+            const def = findRoleDef(roleName);
+            const p = def && def.perms && def.perms[mod];
+            if (!p || !p.view) return false;
+            return (action || "view") === "view" ? true : !!p[action];
+        }
+
+        function canDo(mod, action) { return !!appState.currentUser && roleCan(appState.currentUser.role, mod, action); }
+        function canAnyWrite(mod) { return canDo(mod, "add") || canDo(mod, "edit") || canDo(mod, "delete"); }
+        // Class for a control: hidden when the current role lacks the permission.
+        function pv(mod, action) { return canDo(mod, action) ? "" : " perm-hidden"; }
+
+        // Hidden sub-tabs; Firebase may hand a list back as an object keyed 0, 1, 2...
+        function permHidden(p) {
+            const h = p && p.hidden;
+            return Array.isArray(h) ? h.filter(Boolean) : (h && typeof h === "object" ? Object.keys(h).map(k => h[k]).filter(Boolean) : []);
+        }
+
+        function roleTabVisible(roleName, mod, tab) {
+            if (roleName === SUPER_ADMIN_ROLE) return true;
+            const def = findRoleDef(roleName);
+            const p = def && def.perms && def.perms[mod];
+            const hidden = permHidden(p);
+            return hidden.indexOf(tab) === -1;
+        }
+        function tabVisible(mod, tab) { return !!appState.currentUser && roleTabVisible(appState.currentUser.role, mod, tab); }
+        // The tab to open: the one asked for when it is visible, otherwise the first visible one.
+        function firstVisibleTab(mod, wanted, keys) {
+            if (tabVisible(mod, wanted)) return wanted;
+            return keys.find(k => tabVisible(mod, k)) || wanted;
+        }
+
+        function roleCanAccessModule(role, modKey) { return roleCan(role, modKey, "view"); }
+
+        // True when the role can change anything at all (used by history tracking and generic forms).
+        function canWrite() {
+            if (!appState.currentUser) return false;
+            if (isSuperAdmin()) return true;
+            return permModules().some(m => canAnyWrite(m.key));
+        }
+
+        function isAdmin() { return canDo("admin", "view"); }
+
+        // ---------- Roles in Firebase ----------
+        function attachRolesListener() {
+            if (!db || window.__rolesListenerAttached) return;
+            window.__rolesListenerAttached = true;
+            db.ref("roles").on("value", snap => {
+                const val = unsanitizeFromFirebase(snap.val());
+                const list = val && typeof val === "object" ? Object.keys(val).map(k => val[k]).filter(r => r && r.name && r.name !== SUPER_ADMIN_ROLE) : [];
+                if (!list.length) {
+                    // First run: publish the starting roles so they can be managed.
+                    roleDefs = defaultRoleDefs();
+                    if (appState.currentUser && (isSuperAdmin() || appState.currentUser.role === "Admin")) {
+                        roleDefs.forEach(r => db.ref("roles/" + r.id).set(sanitizeForFirebase(JSON.parse(JSON.stringify(r)))).catch(() => {}));
+                    }
+                } else {
+                    roleDefs = list.map(r => Object.assign({ perms: {} }, r)).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+                }
+                rolesLoaded = true;
+                if (appState.currentUser) refreshPermissionsEverywhere();
+            }, err => console.warn("Roles read failed:", err));
+        }
+
+        // Re-apply permissions after a role or account change, and leave a module the role can no longer open.
+        function refreshPermissionsEverywhere() {
+            if (typeof helpBuilt !== "undefined") helpBuilt = false;
+            applyRolePermissions();
+            const mod = appState.activeModule;
+            if (mod && mod !== "home" && !roleCanAccessModule(currentRoleName(), mod)) {
+                goHome();
+                showToast("Your role no longer includes that module.", "amber");
+                return;
+            }
+            if (mod === "admin") { try { renderAdminUsers(); renderRolesManager(); } catch (e) {} }
+            else if (mod && mod !== "home") { try { rerenderActiveModule(); } catch (e) {} }
+        }
+
         function applyRolePermissions() {
-            const role = appState.currentUser ? appState.currentUser.role : "Viewer";
-            const isViewer = role === "Viewer" || role === "External View";
+            const role = currentRoleName() || "";
+            const def = findRoleDef(role);
             const banner = document.getElementById("role-status-banner");
             const bannerText = document.getElementById("role-banner-text");
             const readOnlyTag = document.getElementById("viewer-read-only-tag");
-
-            if (role === "Admin") {
-                banner.className = "p-3 rounded-xl border flex items-center justify-between text-xs font-semibold bg-blue-50 border-blue-200 text-blue-900 no-print";
-                bannerText.innerHTML = "Active Role: <strong>Admin</strong> — Full access across all modules, templates, records, and administration.";
-                readOnlyTag.classList.add("hidden");
-            } else if (role === "Editor") {
-                banner.className = "p-3 rounded-xl border flex items-center justify-between text-xs font-semibold bg-emerald-50 border-emerald-200 text-emerald-900 no-print";
-                bannerText.innerHTML = "Active Role: <strong>Editor</strong> — Full access across every module and record, except Administration.";
-                readOnlyTag.classList.add("hidden");
-            } else if (role === "External View") {
-                banner.className = "p-3 rounded-xl border flex items-center justify-between text-xs font-semibold bg-amber-50 border-amber-200 text-amber-900 no-print";
-                bannerText.innerHTML = "Active Role: <strong>External View</strong> — Read-only access to Recruitment, Repository, Surveys, ICF Templates and SOP. Sourcing Reference, Patients Pipeline and Patient Scheduling are not available.";
-                readOnlyTag.classList.remove("hidden");
-            } else {
-                banner.className = "p-3 rounded-xl border flex items-center justify-between text-xs font-semibold bg-amber-50 border-amber-200 text-amber-900 no-print";
-                bannerText.innerHTML = "Active Role: <strong>Viewer</strong> — Read-only access to sheets, dashboards, and templates.";
-                readOnlyTag.classList.remove("hidden");
+            const writes = canWrite();
+            if (banner && bannerText) {
+                let tone = "bg-amber-50 border-amber-200 text-amber-900", desc;
+                if (isSuperAdmin()) { tone = "bg-violet-50 border-violet-200 text-violet-900"; desc = "Full access to everything, including Roles & Permissions and user passwords."; }
+                else if (!appState.currentUser) { tone = "bg-slate-100 border-slate-200 text-slate-700"; desc = ""; }
+                else if (!def) desc = "This role is not defined. Ask the Super Admin to set up its permissions.";
+                else { desc = def.description || ""; if (writes) tone = canDo("admin", "view") ? "bg-blue-50 border-blue-200 text-blue-900" : "bg-emerald-50 border-emerald-200 text-emerald-900"; }
+                banner.className = "p-3 rounded-xl border flex items-center justify-between text-xs font-semibold no-print " + tone;
+                if (appState.currentUser) bannerText.innerHTML = "Active Role: <strong>" + escapeHtml(role) + "</strong>" + (desc ? " — " + escapeHtml(desc) : "");
             }
+            if (readOnlyTag) readOnlyTag.classList.toggle("hidden", !appState.currentUser || writes);
 
-            document.querySelectorAll(".btn-write").forEach(btn => {
-                btn.disabled = isViewer;
-                btn.classList.toggle("opacity-40", isViewer);
-                btn.classList.toggle("cursor-not-allowed", isViewer);
+            // Controls tagged with a permission: data-perm="module:action".
+            document.querySelectorAll("[data-perm]").forEach(el => {
+                const [mod, action] = String(el.getAttribute("data-perm")).split(":");
+                el.classList.toggle("perm-hidden", !canDo(mod, action || "view"));
+            });
+            // Any older write control without a tag follows the general write permission.
+            document.querySelectorAll(".btn-write:not([data-perm])").forEach(btn => {
+                btn.disabled = !writes;
+                btn.classList.toggle("opacity-40", !writes);
+                btn.classList.toggle("cursor-not-allowed", !writes);
             });
 
-            // Administration is Admin-only: Editors get everything else.
-            const adminCard = document.getElementById("home-card-admin");
-            if (adminCard) {
-                if (isAdmin()) {
-                    adminCard.classList.remove("hidden");
-                    adminCard.removeAttribute("aria-hidden");
-                } else {
-                    adminCard.classList.add("hidden");
-                    adminCard.setAttribute("aria-hidden", "true");
-                }
-            }
-            // Contracting & Agreements is Admin-only.
-            const contractCard = document.getElementById("home-card-contracting");
-            if (contractCard) {
-                contractCard.classList.toggle("hidden", !isAdmin());
-                if (isAdmin()) contractCard.removeAttribute("aria-hidden");
-                else contractCard.setAttribute("aria-hidden", "true");
-            }
-            // The Patients Dashboard is Admin-only too.
-            const dashCard = document.getElementById("home-card-patient-dashboard");
-            if (dashCard) {
-                dashCard.classList.toggle("hidden", !isAdmin());
-                if (isAdmin()) dashCard.removeAttribute("aria-hidden");
-                else dashCard.setAttribute("aria-hidden", "true");
-            }
-            // "Show Patient Data" is an Admin-only affordance.
+            // Home cards: only the modules this role may open.
+            permModules().forEach(m => {
+                const cards = Array.from(document.querySelectorAll(`#home-view [onclick="openModule('${m.key}')"]`));
+                if (m.key === "patientDashboard") { const c = document.getElementById("home-card-patient-dashboard"); if (c) cards.push(c); }
+                const allowed = roleCanAccessModule(role, m.key);
+                cards.forEach(card => {
+                    card.classList.toggle("hidden", !allowed);
+                    if (allowed) card.removeAttribute("aria-hidden"); else card.setAttribute("aria-hidden", "true");
+                });
+            });
             const showPatient = document.getElementById("rec-show-patient-link");
-            if (showPatient && !isAdmin()) showPatient.classList.add("hidden");
+            if (showPatient && !canDo("patientDashboard", "view")) showPatient.classList.add("hidden");
 
-            // Home cards for modules this role cannot open are hidden entirely.
-            ["sourcing", "pipeline", "scheduling", "inventory", "financial"].forEach(key => {
-                const card = document.getElementById("home-card-" + key);
-                if (!card) return;
-                const allowed = roleCanAccessModule(role, key);
-                card.classList.toggle("hidden", !allowed);
-                if (allowed) card.removeAttribute("aria-hidden");
-                else card.setAttribute("aria-hidden", "true");
+            // Sub-tabs with fixed buttons.
+            const tabSets = { repository: ["repo-tab-", ["diseases", "patients", "dashboard"]], sop: ["sop-tab-", ["entry", "historical", "analytics"]],
+                financial: ["financial-tab-", FINANCIAL_TABS.map(t => t.key)], inventory: ["inventory-tab-", INVENTORY_TABS.map(t => t.key)],
+                contracting: ["contracting-tab-", CONTRACTING_TABS.map(t => t.key)] };
+            Object.keys(tabSets).forEach(mod => {
+                const [prefix, keys] = tabSets[mod];
+                keys.forEach(k => { const b = document.getElementById(prefix + k); if (b) b.classList.toggle("perm-hidden", !tabVisible(mod, k)); });
             });
-        }
-
-        // Modules an External View account may not open at all.
-        const EXTERNAL_VIEW_BLOCKED_MODULES = ["sourcing", "pipeline", "scheduling"];
-
-        function roleCanAccessModule(role, modKey) {
-            if (modKey === "admin") return role === "Admin";
-            if (modKey === "contracting") return role === "Admin";
-            if (modKey === "patientDashboard") return role === "Admin";
-            if (role === "External View") return EXTERNAL_VIEW_BLOCKED_MODULES.indexOf(modKey) === -1;
-            return true;
-        }
-
-        function canWrite() {
-            return appState.currentUser && (appState.currentUser.role === "Admin" || appState.currentUser.role === "Editor");
-        }
-
-        function isAdmin() {
-            return Boolean(appState.currentUser && appState.currentUser.role === "Admin");
+            // Administration sections; Roles & Permissions is for the Super Admin only.
+            ["users", "config", "lookups", "audit"].forEach(k => {
+                const sec = document.getElementById("admin-sec-" + k);
+                if (sec) sec.classList.toggle("perm-hidden", !tabVisible("admin", k));
+            });
+            const rolesSec = document.getElementById("admin-sec-roles");
+            if (rolesSec) rolesSec.classList.toggle("perm-hidden", !isSuperAdmin());
+            const savedSec = document.getElementById("report-saved-section");
+            if (savedSec) savedSec.classList.toggle("perm-hidden", !tabVisible("reports", "saved"));
         }
 
         function goHome() {
@@ -4737,24 +4906,9 @@
 
         function openModule(modKey) {
             const role = appState.currentUser ? appState.currentUser.role : null;
-            // Administration is restricted to the Admin role.
-            if (modKey === "admin" && !isAdmin()) {
-                showToast("Administration is available to the Admin role only.", "amber");
-                return;
-            }
-            // Contracting & Agreements is restricted to the Admin role.
-            if (modKey === "contracting" && !isAdmin()) {
-                showToast("Contracting & Agreements is available to the Admin role only.", "amber");
-                return;
-            }
-            // The Patients Dashboard is an Admin-only summary view.
-            if (modKey === "patientDashboard" && !isAdmin()) {
-                showToast("The Patients Dashboard is available to the Admin role only.", "amber");
-                return;
-            }
-            // External View accounts cannot open Sourcing Reference, Patients Pipeline or Patient Scheduling.
-            if (role === "External View" && EXTERNAL_VIEW_BLOCKED_MODULES.indexOf(modKey) !== -1) {
-                showToast("Your External View role does not include this module.", "amber");
+            // Each role opens only the modules its permissions include (Help is open to everyone).
+            if (!roleCanAccessModule(role, modKey)) {
+                showToast("Your role (" + (role || "none") + ") does not include this module.", "amber");
                 return;
             }
             appState.activeModule = modKey;
@@ -4832,6 +4986,8 @@
                 window.scrollTo({ top: 0 });
             } else if (modKey === "admin") {
                 renderAdminUsers();
+                renderRolesManager();
+                applyRolePermissions();
                 loadAdminConfigInputs();
                 initLookupSelector();
                 renderLookupTable();
@@ -4923,6 +5079,7 @@
         }
 
         function switchFinancialTab(tab) {
+            tab = firstVisibleTab("financial", tab, ["dashboard", "payments", "invoices", "patients", "batch"]);
             financialTab = tab;
             ["dashboard", "payments", "invoices", "patients", "batch"].forEach(t => {
                 const panel = document.getElementById("financial-panel-" + t);
@@ -5001,8 +5158,8 @@
                         <td class="px-3 py-2">${finStatusBadge(normalizeFinStatus(t.status))}${t.invoiceNo ? `<div class="mt-1"><span class="inline-block rounded border border-violet-200 bg-violet-50 text-violet-800 px-1.5 py-0.5 text-[10px] font-bold" title="On invoice ${escapeAttr(t.invoiceNo)}"><i class="fa-solid fa-file-invoice mr-1"></i>${escapeHtml(t.invoiceNo)}</span></div>` : ""}</td>
                         <td class="px-3 py-2">
                             <div class="flex items-center gap-2">
-                                <button onclick="openFinancialTxModal('${escapeAttr(t.id)}','${channel}')" class="btn-write text-blue-600 hover:text-blue-800" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                                <button onclick="deleteFinancialTx('${escapeAttr(t.id)}','${channel}')" class="btn-write text-rose-600 hover:text-rose-800" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                                <button onclick="openFinancialTxModal('${escapeAttr(t.id)}','${channel}')" class="btn-write${pv("financial", "edit")} text-blue-600 hover:text-blue-800" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="deleteFinancialTx('${escapeAttr(t.id)}','${channel}')" class="btn-write${pv("financial", "delete")} text-rose-600 hover:text-rose-800" title="Delete"><i class="fa-solid fa-trash"></i></button>
                             </div>
                         </td>
                     </tr>`;
@@ -5273,7 +5430,7 @@
         }
 
         function openFinancialTxModal(id, channel) {
-            if (!canWrite()) { showToast("Your role cannot edit financial records.", "amber"); return; }
+            if (!(canDo("financial", id ? "edit" : "add"))) { showToast("Your role cannot edit financial records.", "amber"); return; }
             const ch = channel === "batch" ? "batch" : "patients";
             const t = id ? transferList(ch).find(x => x.id === id) : null;
             document.getElementById("financial-tx-modal-title").innerText =
@@ -5439,7 +5596,7 @@
 
         function saveFinancialTx(event) {
             if (event) event.preventDefault();
-            if (!canWrite()) { showToast("Your role cannot edit financial records.", "amber"); return; }
+            if (!(canAnyWrite("financial"))) { showToast("Your role cannot edit financial records.", "amber"); return; }
             const id = document.getElementById("financial-tx-id").value;
             const channel = document.getElementById("financial-tx-channel").value === "batch" ? "batch" : "patients";
             const list = transferList(channel);
@@ -5688,7 +5845,7 @@
         }
 
         function openInvoiceModal(id) {
-            if (!canWrite()) { showToast("Your role cannot edit financial records.", "amber"); return; }
+            if (!(canDo("financial", id ? "edit" : "add"))) { showToast("Your role cannot edit financial records.", "amber"); return; }
             const inv = id ? finData().invoices.find(x => x.id === id) : null;
             if (id && !inv) return;
             invoiceEditId = inv ? inv.id : null;
@@ -5724,7 +5881,7 @@
         }
 
         function saveInvoice(download) {
-            if (!canWrite()) return;
+            if (!(canAnyWrite("financial"))) return;
             const err = (m) => { const e = document.getElementById("inv-error"); e.innerText = m; e.classList.remove("hidden"); };
             const date = document.getElementById("inv-date").value;
             const attn = document.getElementById("inv-attn").value.trim();
@@ -5772,7 +5929,7 @@
         }
 
         function deleteInvoice(id) {
-            if (!canWrite()) { showToast("Your role cannot edit financial records.", "amber"); return; }
+            if (!(canDo("financial", "delete"))) { showToast("Your role cannot edit financial records.", "amber"); return; }
             const inv = finData().invoices.find(x => x.id === id);
             if (!inv) return;
             askConfirm(`Delete invoice ${inv.invoiceNo}? Its ${inv.count || 0} transaction(s) become available for a new invoice again.`, function () {
@@ -5806,8 +5963,8 @@
                     <td class="px-3 py-2 text-right font-mono font-bold">${invMoney(x.totalJOD)}</td>
                     <td class="px-3 py-2"><div class="flex items-center gap-2 whitespace-nowrap">
                         <button onclick="downloadInvoiceWord('${escapeAttr(x.id)}')" class="text-violet-700 hover:text-violet-900" title="Download Word"><i class="fa-solid fa-file-word"></i></button>
-                        <button onclick="openInvoiceModal('${escapeAttr(x.id)}')" class="btn-write text-blue-600 hover:text-blue-800" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                        <button onclick="deleteInvoice('${escapeAttr(x.id)}')" class="btn-write text-rose-600 hover:text-rose-800" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                        <button onclick="openInvoiceModal('${escapeAttr(x.id)}')" class="btn-write${pv("financial", "edit")} text-blue-600 hover:text-blue-800" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteInvoice('${escapeAttr(x.id)}')" class="btn-write${pv("financial", "delete")} text-rose-600 hover:text-rose-800" title="Delete"><i class="fa-solid fa-trash"></i></button>
                     </div></td></tr>`).join("")
                 : `<tr><td colspan="8" class="px-3 py-8 text-center text-slate-500">${all.length ? "No invoices match your search." : "No invoices yet. Click “Create New Invoice”."}</td></tr>`;
         }
@@ -5912,8 +6069,8 @@
                     <td class="px-3 py-2 text-right font-mono">${payAmountCell(x.amountJOD, true)}</td>
                     <td class="px-3 py-2 text-slate-600 whitespace-pre-line">${escapeHtml(x.notes || "")}</td>
                     <td class="px-3 py-2"><div class="flex items-center gap-2">
-                        <button onclick="openAxiomPaymentModal('${escapeAttr(x.id)}')" class="btn-write text-blue-600 hover:text-blue-800" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                        <button onclick="deleteAxiomPayment('${escapeAttr(x.id)}')" class="btn-write text-rose-600 hover:text-rose-800" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                        <button onclick="openAxiomPaymentModal('${escapeAttr(x.id)}')" class="btn-write${pv("financial", "edit")} text-blue-600 hover:text-blue-800" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteAxiomPayment('${escapeAttr(x.id)}')" class="btn-write${pv("financial", "delete")} text-rose-600 hover:text-rose-800" title="Delete"><i class="fa-solid fa-trash"></i></button>
                     </div></td>
                 </tr>`).join("")
                 : `<tr><td colspan="7" class="px-3 py-8 text-center text-slate-500">${all.length ? "No payments match your search." : "No AXIOM payments recorded yet."}</td></tr>`;
@@ -5927,7 +6084,7 @@
         }
 
         function openAxiomPaymentModal(id) {
-            if (!canWrite()) { showToast("Your role cannot edit financial records.", "amber"); return; }
+            if (!(canDo("financial", id ? "edit" : "add"))) { showToast("Your role cannot edit financial records.", "amber"); return; }
             const x = id ? finData().axiomPayments.find(p => p.id === id) : null;
             if (id && !x) return;
             modalContext = { type: "axiomPayment", id: x ? x.id : null };
@@ -5990,7 +6147,7 @@
         }
 
         function deleteAxiomPayment(id) {
-            if (!canWrite()) { showToast("Your role cannot edit financial records.", "amber"); return; }
+            if (!(canDo("financial", "delete"))) { showToast("Your role cannot edit financial records.", "amber"); return; }
             const x = finData().axiomPayments.find(p => p.id === id);
             if (!x) return;
             askConfirm(`Delete payment ${x.paymentId} "${x.description}"?`, function () {
@@ -6005,7 +6162,7 @@
         }
 
         function deleteFinancialTx(id, channel) {
-            if (!canWrite()) { showToast("Your role cannot edit financial records.", "amber"); return; }
+            if (!(canDo("financial", "delete"))) { showToast("Your role cannot edit financial records.", "amber"); return; }
             const ch = channel === "batch" ? "batch" : "patients";
             const list = transferList(ch);
             const t = list.find(x => x.id === id);
@@ -6099,6 +6256,7 @@
         }
 
         function switchContractingTab(tab) {
+            tab = firstVisibleTab("contracting", tab, CONTRACTING_TABS.map(t => t.key));
             contractingTab = tab;
             CONTRACTING_TABS.forEach(t => {
                 const panel = document.getElementById("contracting-panel-" + t.key);
@@ -6191,8 +6349,8 @@
                     <td class="px-3 py-2">${attachmentCell(c.attachments)}</td>
                     <td class="px-3 py-2">
                         <div class="flex items-center gap-2">
-                            <button onclick="openAgreementModal('contracts','${escapeAttr(c.id)}')" class="btn-write text-blue-600 hover:text-blue-800" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                            <button onclick="deleteAgreement('contracts','${escapeAttr(c.id)}')" class="btn-write text-rose-600 hover:text-rose-800" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                            <button onclick="openAgreementModal('contracts','${escapeAttr(c.id)}')" class="btn-write${pv("contracting", "edit")} text-blue-600 hover:text-blue-800" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteAgreement('contracts','${escapeAttr(c.id)}')" class="btn-write${pv("contracting", "delete")} text-rose-600 hover:text-rose-800" title="Delete"><i class="fa-solid fa-trash"></i></button>
                         </div>
                     </td>
                 </tr>`;
@@ -6234,8 +6392,8 @@
                     <td class="px-3 py-2">${attachmentCell(p.attachments)}</td>
                     <td class="px-3 py-2">
                         <div class="flex items-center gap-2">
-                            <button onclick="openAgreementModal('pricing','${escapeAttr(p.id)}')" class="btn-write text-blue-600 hover:text-blue-800" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                            <button onclick="deleteAgreement('pricing','${escapeAttr(p.id)}')" class="btn-write text-rose-600 hover:text-rose-800" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                            <button onclick="openAgreementModal('pricing','${escapeAttr(p.id)}')" class="btn-write${pv("contracting", "edit")} text-blue-600 hover:text-blue-800" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteAgreement('pricing','${escapeAttr(p.id)}')" class="btn-write${pv("contracting", "delete")} text-rose-600 hover:text-rose-800" title="Delete"><i class="fa-solid fa-trash"></i></button>
                         </div>
                     </td>
                 </tr>`;
@@ -6462,7 +6620,7 @@
         }
 
         function openAgreementModal(kind, id) {
-            if (!isAdmin()) { showToast("Contracting & Agreements is available to the Admin role only.", "amber"); return; }
+            if (!(canDo("contracting", id ? "edit" : "add"))) { showToast("Your role does not allow this in Contracting & Agreements.", "amber"); return; }
             const k = kind === "pricing" ? "pricing" : "contracts";
             const list = k === "pricing" ? agrData().pricing : agrData().contracts;
             const rec = id ? list.find(r => r.id === id) : null;
@@ -6517,7 +6675,7 @@
 
         function saveAgreement(event) {
             if (event) event.preventDefault();
-            if (!isAdmin()) { showToast("Contracting & Agreements is available to the Admin role only.", "amber"); return; }
+            if (!(canAnyWrite("contracting"))) { showToast("Your role does not allow this in Contracting & Agreements.", "amber"); return; }
             const k = document.getElementById("agreement-kind").value === "pricing" ? "pricing" : "contracts";
             const data = agrData();
             const list = k === "pricing" ? data.pricing : data.contracts;
@@ -6585,7 +6743,7 @@
         }
 
         function deleteAgreement(kind, id) {
-            if (!isAdmin()) { showToast("Contracting & Agreements is available to the Admin role only.", "amber"); return; }
+            if (!(canDo("contracting", "delete"))) { showToast("Your role does not allow this in Contracting & Agreements.", "amber"); return; }
             const k = kind === "pricing" ? "pricing" : "contracts";
             const data = agrData();
             const list = k === "pricing" ? data.pricing : data.contracts;
@@ -6603,7 +6761,7 @@
         }
 
         function exportContractingExcel() {
-            if (!isAdmin()) { showToast("Contracting & Agreements is available to the Admin role only.", "amber"); return; }
+            if (!(canDo("contracting", "view"))) { showToast("Your role does not allow this in Contracting & Agreements.", "amber"); return; }
             if (typeof XLSX === "undefined") { showToast("Excel library unavailable.", "amber"); return; }
             const data = agrData();
             const wb = XLSX.utils.book_new();
@@ -6683,6 +6841,7 @@
         }
 
         function switchInventoryTab(tab) {
+            tab = firstVisibleTab("inventory", tab, ["dashboard", "suppliers", "items"]);
             inventoryTab = tab;
             ["dashboard", "suppliers", "items"].forEach(t => {
                 const panel = document.getElementById("inventory-panel-" + t);
@@ -6736,8 +6895,8 @@
                     <td class="px-3 py-2 text-right font-bold text-teal-700">${itemCount}</td>
                     <td class="px-3 py-2">
                         <div class="flex items-center gap-2">
-                            <button onclick="openSupplierModal('${escapeAttr(s.id)}')" class="btn-write text-blue-600 hover:text-blue-800" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                            <button onclick="deleteSupplier('${escapeAttr(s.id)}')" class="btn-write text-rose-600 hover:text-rose-800" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                            <button onclick="openSupplierModal('${escapeAttr(s.id)}')" class="btn-write${pv("inventory", "edit")} text-blue-600 hover:text-blue-800" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteSupplier('${escapeAttr(s.id)}')" class="btn-write${pv("inventory", "delete")} text-rose-600 hover:text-rose-800" title="Delete"><i class="fa-solid fa-trash"></i></button>
                         </div>
                     </td>
                 </tr>`;
@@ -6769,8 +6928,8 @@
                         : `<span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-full px-2 py-0.5 text-[10px] font-bold"><i class="fa-solid fa-check"></i> OK</span>`}</td>
                     <td class="px-3 py-2">
                         <div class="flex items-center gap-2">
-                            <button onclick="openInventoryItemModal('${escapeAttr(i.id)}')" class="btn-write text-blue-600 hover:text-blue-800" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                            <button onclick="deleteInventoryItem('${escapeAttr(i.id)}')" class="btn-write text-rose-600 hover:text-rose-800" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                            <button onclick="openInventoryItemModal('${escapeAttr(i.id)}')" class="btn-write${pv("inventory", "edit")} text-blue-600 hover:text-blue-800" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteInventoryItem('${escapeAttr(i.id)}')" class="btn-write${pv("inventory", "delete")} text-rose-600 hover:text-rose-800" title="Delete"><i class="fa-solid fa-trash"></i></button>
                         </div>
                     </td>
                 </tr>`;
@@ -6900,7 +7059,7 @@
 
         // ---- supplier CRUD ----
         function openSupplierModal(id) {
-            if (!canWrite()) { showToast("Your role cannot edit inventory.", "amber"); return; }
+            if (!(canDo("inventory", id ? "edit" : "add"))) { showToast("Your role cannot edit inventory.", "amber"); return; }
             const s = id ? invData().suppliers.find(x => x.id === id) : null;
             document.getElementById("supplier-modal-title").innerText = s ? "Edit Supplier" : "Add Supplier";
             document.getElementById("supplier-id").value = s ? s.id : "";
@@ -6917,7 +7076,7 @@
 
         function saveSupplier(event) {
             if (event) event.preventDefault();
-            if (!canWrite()) { showToast("Your role cannot edit inventory.", "amber"); return; }
+            if (!(canAnyWrite("inventory"))) { showToast("Your role cannot edit inventory.", "amber"); return; }
             const data = invData();
             const id = document.getElementById("supplier-id").value;
             const name = document.getElementById("supplier-name").value.trim();
@@ -6947,7 +7106,7 @@
         }
 
         function deleteSupplier(id) {
-            if (!canWrite()) { showToast("Your role cannot edit inventory.", "amber"); return; }
+            if (!(canDo("inventory", "delete"))) { showToast("Your role cannot edit inventory.", "amber"); return; }
             const s = invData().suppliers.find(x => x.id === id);
             if (!s) return;
             const linked = invData().items.filter(i => (i.supplierIds || []).includes(id));
@@ -6967,7 +7126,7 @@
 
         // ---- inventory item CRUD ----
         function openInventoryItemModal(id) {
-            if (!canWrite()) { showToast("Your role cannot edit inventory.", "amber"); return; }
+            if (!(canDo("inventory", id ? "edit" : "add"))) { showToast("Your role cannot edit inventory.", "amber"); return; }
             const data = invData();
             const item = id ? data.items.find(x => x.id === id) : null;
             document.getElementById("inventory-item-modal-title").innerText = item ? "Edit Inventory Item" : "Add Inventory Item";
@@ -7032,7 +7191,7 @@
 
         function saveInventoryItem(event) {
             if (event) event.preventDefault();
-            if (!canWrite()) { showToast("Your role cannot edit inventory.", "amber"); return; }
+            if (!(canAnyWrite("inventory"))) { showToast("Your role cannot edit inventory.", "amber"); return; }
             const data = invData();
             const id = document.getElementById("inventory-item-id").value;
             const name = document.getElementById("inventory-item-name").value.trim();
@@ -7067,7 +7226,7 @@
         }
 
         function deleteInventoryItem(id) {
-            if (!canWrite()) { showToast("Your role cannot edit inventory.", "amber"); return; }
+            if (!(canDo("inventory", "delete"))) { showToast("Your role cannot edit inventory.", "amber"); return; }
             const data = invData();
             const item = data.items.find(x => x.id === id);
             if (!item) return;
@@ -7716,7 +7875,7 @@
 
         // ---------- Report: role filtering ----------
         function reportRole() { return appState.currentUser ? appState.currentUser.role : "Viewer"; }
-        function reportFinAllowed() { const r = reportRole(); return r === "Admin" || r === "Editor"; }
+        function reportFinAllowed() { return canDo("financial", "view") && tabVisible("reports", "financial"); }
         function reportItemVisible(x) {
             if (!x) return false;
             if (x.fin && !reportFinAllowed()) return false;
@@ -7724,7 +7883,7 @@
             if (x.mod && !roleCanAccessModule(reportRole(), x.mod)) return false;
             return true;
         }
-        function reportTeamVisible() { return reportRole() !== "External View"; }
+        function reportTeamVisible() { return tabVisible("reports", "team"); }
 
         // The view of a model this person may see; everything renders and exports from this.
         function reportView(model) {
@@ -8015,12 +8174,12 @@
             if (!box) return;
             const list = reportState.savedList || [];
             if (!list.length) { box.innerHTML = '<p class="text-xs text-slate-400">No saved reports yet. Generate a report and click <strong>Save report</strong> to keep it exactly as it is.</p>'; return; }
-            const w = canWrite();
+            const w = canDo("reports", "delete");
             box.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-slate-500 border-b border-slate-200"><th class="text-left py-1.5 pr-3">Report</th><th class="text-left py-1.5 pr-3">Period</th><th class="text-left py-1.5 pr-3">Saved</th><th class="text-right py-1.5">Actions</th></tr></thead><tbody class="divide-y divide-slate-100">${list.map(r => `<tr class="${reportState.saved && reportState.saved.id === r.id ? "bg-violet-50" : ""}"><td class="py-1.5 pr-3 font-semibold text-slate-800">${escapeHtml(r.title || r.id)}</td><td class="py-1.5 pr-3 text-slate-600">${escapeHtml(rpFmtDT(r.model.from))} → ${escapeHtml(rpFmtDT(r.model.to))}</td><td class="py-1.5 pr-3 text-slate-600">${escapeHtml(rpFmtDT(Date.parse(r.savedAt)))} · ${escapeHtml(r.savedBy || "")}</td><td class="py-1.5 text-right whitespace-nowrap"><button onclick="openSavedReport('${escapeAttr(r.id)}')" class="px-2 py-1 rounded bg-indigo-50 text-indigo-700 font-bold hover:bg-indigo-100" title="Open"><i class="fa-solid fa-eye"></i></button> <button onclick="openSavedReport('${escapeAttr(r.id)}');downloadReportWord()" class="px-2 py-1 rounded bg-blue-50 text-blue-700 font-bold hover:bg-blue-100" title="Word"><i class="fa-solid fa-file-word"></i></button> <button onclick="openSavedReport('${escapeAttr(r.id)}');downloadReportPdf()" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold hover:bg-rose-100" title="PDF"><i class="fa-solid fa-file-pdf"></i></button>${w ? ` <button onclick="deleteSavedReport('${escapeAttr(r.id)}')" class="px-2 py-1 rounded bg-slate-100 text-slate-600 font-bold hover:bg-rose-100 hover:text-rose-700" title="Delete"><i class="fa-solid fa-trash"></i></button>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
         }
 
         function saveCurrentReport() {
-            if (!canWrite()) { showToast("Your role cannot save reports.", "amber"); return; }
+            if (!(canDo("reports", "add"))) { showToast("Your role cannot save reports.", "amber"); return; }
             const model = reportState.saved ? null : reportState.model;
             if (!model) { showToast(reportState.saved ? "This report is already saved." : "Generate a report first.", "amber"); return; }
             if (!db) { showToast("Firebase is not connected, so the report cannot be saved.", "rose"); return; }
@@ -8048,7 +8207,7 @@
         }
 
         function deleteSavedReport(id) {
-            if (!canWrite()) return;
+            if (!(canDo("reports", "delete"))) return;
             const r = (reportState.savedList || []).find(x => x.id === id);
             if (!r) return;
             askConfirm("Delete the saved report \"" + (r.title || id) + "\"? The live report is not affected.", () => {
@@ -8410,7 +8569,7 @@
         }
 
         function requestClearFilteredAudit() {
-            if (!isAdmin()) {
+            if (!(canDo("admin", "delete"))) {
                 showToast("Only an Admin can clear the audit trail.", "amber");
                 return;
             }
@@ -8437,7 +8596,7 @@
         }
 
         function requestClearAuditLog() {
-            if (!isAdmin()) {
+            if (!(canDo("admin", "delete"))) {
                 showToast("Only an Admin can clear the audit trail.", "amber");
                 return;
             }
@@ -8577,13 +8736,18 @@
             normalizeSourcingSheets();
             const container = document.getElementById("sourcing-sheet-tabs");
             if (!container) return;
-            const allCount = Object.keys(SOURCING_REF_SPECS).reduce((n, k) => n + ((appState.sourcing[k].rows || []).length), 0);
-            container.innerHTML = [SOURCING_ALL].concat(Object.keys(SOURCING_REF_SPECS)).map(sheetName => {
+            const allCount = sourcingVisibleSheets().reduce((n, k) => n + ((appState.sourcing[k].rows || []).length), 0);
+            const visibleTabs = [SOURCING_ALL].concat(Object.keys(SOURCING_REF_SPECS)).filter(k => tabVisible("sourcing", k));
+            if (visibleTabs.length && visibleTabs.indexOf(appState.sourcingSheet) === -1) appState.sourcingSheet = visibleTabs[0];
+            container.innerHTML = visibleTabs.map(sheetName => {
                 const active = sheetName === appState.sourcingSheet;
                 const count = sheetName === SOURCING_ALL ? allCount : (appState.sourcing[sheetName].rows || []).length;
                 return `<button onclick="selectSourcingSheet('${sheetName.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${active ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${escapeHtml(sheetName)} (${count})</button>`;
             }).join("");
         }
+
+        // Sheets this role may see (hidden sub-tabs are left out of the All tab too).
+        function sourcingVisibleSheets() { return Object.keys(SOURCING_REF_SPECS).filter(k => tabVisible("sourcing", k)); }
 
         function selectSourcingSheet(name) {
             appState.sourcingSheet = name;
@@ -8609,7 +8773,7 @@
             const typeHeader = isAll ? `<th class="px-4 py-3 text-left whitespace-nowrap">Type</th>` : "";
             document.getElementById("sourcing-thead").innerHTML = `<tr>${typeHeader}${spec.map(f => `<th style="${getDynamicHeaderStyle(f.label)}" class="px-4 py-3 text-left">${escapeHtml(f.label)}</th>`).join("")}<th class="px-4 py-3 text-right whitespace-nowrap">Actions</th></tr>`;
 
-            const sources = isAll ? Object.keys(SOURCING_REF_SPECS) : [sheetName];
+            const sources = isAll ? sourcingVisibleSheets() : [sheetName];
             const filtered = [];
             sources.forEach(sh => (appState.sourcing[sh].rows || []).forEach((r, idx) => filtered.push({ r, idx, sh })));
             const visible = filtered.filter(({ r, sh }) => {
@@ -8633,8 +8797,8 @@
                     return `<td style="${getDynamicCellStyle(f.label, display)}" class="px-4 py-3 whitespace-pre-line break-words align-top">${escapeHtml(display)}</td>`;
                 }).join("");
                 return `<tr ondblclick="handleRowDoubleClick(event, () => openSourcingModal(${idx}, ${shArg}))" class="hover:bg-slate-50/90 transition-colors cursor-pointer" title="Double-click to edit">${typeCell}${cells}<td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
-                    <button onclick="openSourcingModal(${idx}, ${shArg})" class="btn-write px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 font-bold" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                    <button onclick="deleteSourcingRow(${idx}, ${shArg})" class="btn-write px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 hover:bg-rose-200 font-bold" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                    <button onclick="openSourcingModal(${idx}, ${shArg})" class="btn-write${pv("sourcing", "edit")} px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 font-bold" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                    <button onclick="deleteSourcingRow(${idx}, ${shArg})" class="btn-write${pv("sourcing", "delete")} px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 hover:bg-rose-200 font-bold" title="Delete"><i class="fa-solid fa-trash"></i></button>
                 </td></tr>`;
             }).join("");
             applyRolePermissions();
@@ -8677,7 +8841,7 @@
         }
 
         function openSourcingModal(rowIdx = null, sheetOverride = null) {
-            if (!canWrite()) return;
+            if (!(canDo("sourcing", rowIdx === null || rowIdx === undefined ? "add" : "edit"))) return;
             normalizeSourcingSheets();
             // On the All tab a new record needs a type; default to the first one and
             // let the user switch with the selector at the top of the form.
@@ -8711,7 +8875,7 @@
         }
 
         function deleteSourcingRow(idx, sheetOverride = null) {
-            if (!canWrite()) return;
+            if (!(canDo("sourcing", "delete"))) return;
             const sheetName = sheetOverride || appState.sourcingSheet;
             if (!SOURCING_REF_SPECS[sheetName]) return;
             const row = appState.sourcing[sheetName].rows[idx];
@@ -8993,8 +9157,8 @@
                     return `<td style="${getDynamicCellStyle(f.label, String(display))}" class="px-4 py-3 whitespace-pre-line break-words align-top ${mono}">${escapeHtml(display)}</td>`;
                 }).join("");
                 return `<tr ondblclick="handleRowDoubleClick(event, () => openPatientModal(${idx}))" class="hover:bg-slate-50/90 transition-colors cursor-pointer" title="Double-click to edit">${cells}<td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
-                    <button onclick="openPatientModal(${idx})" class="btn-write px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 font-bold" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                    <button onclick="deletePatient(${idx})" class="btn-write px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 hover:bg-rose-200 font-bold" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                    <button onclick="openPatientModal(${idx})" class="btn-write${pv("pipeline", "edit")} px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 font-bold" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                    <button onclick="deletePatient(${idx})" class="btn-write${pv("pipeline", "delete")} px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 hover:bg-rose-200 font-bold" title="Delete"><i class="fa-solid fa-trash"></i></button>
                 </td></tr>`;
             }).join("");
             applyRolePermissions();
@@ -9034,7 +9198,7 @@
         }
 
         function openPatientModal(idx = null) {
-            if (!canWrite()) return;
+            if (!(canDo("pipeline", idx === null || idx === undefined ? "add" : "edit"))) return;
             normalizePatients();
             const isNew = idx === null;
             const existing = isNew ? {
@@ -9122,7 +9286,7 @@
         }
 
         function deletePatient(idx) {
-            if (!canWrite()) return;
+            if (!(canDo("pipeline", "delete"))) return;
             const p = appState.patients[idx];
             const code = (p && p.patientCode) ? p.patientCode : "this patient";
             askConfirm("Delete patient " + code + " from the pipeline? This cannot be undone.", function () {
@@ -9149,7 +9313,7 @@
 
         // Open the pipeline and highlight one patient — used by "Show Patient Data".
         function showPatientData(code) {
-            if (!isAdmin()) { showToast("Only an Admin can open the patient record.", "amber"); return; }
+            if (!(canDo("patientDashboard", "view"))) { showToast("Your role cannot open the patient record.", "amber"); return; }
             openModule("pipeline");
             const idx = (appState.patients || []).findIndex(p => String(p.patientCode || "").toUpperCase() === String(code || "").toUpperCase());
             if (idx < 0) { showToast("Patient " + code + " is not in the pipeline.", "amber"); return; }
@@ -9162,16 +9326,22 @@
         }
 
         // ==================== OPTION B: PATIENT RECRUITMENT ====================
+        // Disease tabs this role may see (hidden ones are left out of the All tab too).
+        function recruitmentVisibleSheets() { return Object.keys(appState.recruitment.sheets || {}).filter(k => tabVisible("recruitment", k)); }
+
         function renderRecruitmentTabs() {
             const container = document.getElementById("recruitment-sheet-tabs");
-            const sheetNames = Object.keys(appState.recruitment.sheets || {});
+            const sheetNames = recruitmentVisibleSheets();
             if (!sheetNames.includes(appState.recruitmentSheet) && sheetNames.length) {
                 appState.recruitmentSheet = sheetNames[0];
             }
+            const allAllowed = tabVisible("recruitment", "__all");
+            if (!allAllowed) appState.recruitmentShowAll = false;
+            if (!sheetNames.length && allAllowed) appState.recruitmentShowAll = true;
             const showAll = !!appState.recruitmentShowAll;
             const allCount = sheetNames.reduce((n, k) => n + ((appState.recruitment.sheets[k].cases || []).length), 0);
             const allBtn = `<button onclick="selectRecruitmentAll()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${showAll ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">All (${allCount})</button>`;
-            container.innerHTML = allBtn + sheetNames.map(sheetName => {
+            container.innerHTML = (allAllowed ? allBtn : "") + sheetNames.map(sheetName => {
                 const active = !showAll && sheetName === appState.recruitmentSheet;
                 const count = (appState.recruitment.sheets[sheetName].cases || []).length;
                 return `<button onclick="selectRecruitmentSheet('${sheetName.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${active ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${escapeHtml(sheetName)} (${count})</button>`;
@@ -9328,7 +9498,7 @@
 
         // Toggle a single inclusion or exclusion criterion directly from the patient recruitment table
         function toggleRecruitmentCriterionInTable(caseIdx, kind, criterionText, isChecked) {
-            if (!canWrite()) {
+            if (!(canDo("recruitment", "edit"))) {
                 renderRecruitmentTable();
                 return;
             }
@@ -9377,7 +9547,7 @@
                     <td class="px-2 py-1 text-center w-7 align-top">
                         <input
                             type="checkbox"
-                            class="btn-write w-3.5 h-3.5 ${accentClass} cursor-pointer rounded"
+                            class="w-3.5 h-3.5 ${accentClass} ${canDo("recruitment", "edit") ? "cursor-pointer" : "cursor-not-allowed opacity-60"} rounded" ${canDo("recruitment", "edit") ? "" : "disabled"}
                             ${item.checked ? "checked" : ""}
                             onchange="toggleRecruitmentCriterionInTable(${caseIdx}, '${kind}', decodeURIComponent('${encodeURIComponent(item.text)}'), this.checked)"
                         >
@@ -9620,7 +9790,7 @@
             document.getElementById("recruitment-thead").innerHTML = `<tr>${showAll ? `<th class="px-4 py-3 text-left whitespace-nowrap">Disease</th>` : ""}${sheet.headers.map(h => `<th style="${getDynamicHeaderStyle(h)}" class="px-4 py-3 text-left">${escapeHtml(h)}</th>`).join("")}<th class="px-4 py-3 text-right whitespace-nowrap">Actions</th></tr>`;
 
             const rowSource = [];
-            (showAll ? Object.keys(appState.recruitment.sheets) : [appState.recruitmentSheet]).forEach(sh => {
+            (showAll ? recruitmentVisibleSheets() : (tabVisible("recruitment", appState.recruitmentSheet) ? [appState.recruitmentSheet] : [])).forEach(sh => {
                 ((appState.recruitment.sheets[sh] || {}).cases || []).forEach((c, idx) => rowSource.push({ c, idx, sh }));
             });
             ensureRecruitmentFilterOptions(rowSource);
@@ -9670,8 +9840,8 @@
                     return `<td style="${getDynamicCellStyle(h, String(cellContent))}" class="px-4 py-3 whitespace-pre-line break-words align-top">${escapeHtml(cellContent)}</td>`;
                 }).join("");
                 return `<tr data-rec-sheet="${escapeAttr(sh)}" ondblclick="handleRowDoubleClick(event, () => openRecruitmentModal(${idx}))" class="hover:bg-slate-50/90 transition-colors cursor-pointer" title="Double-click to edit">${tds}<td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5 align-top">
-                    <button onclick="openRecruitmentModal(${idx})" class="btn-write px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 font-bold" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                    <button onclick="deleteRecruitmentCase(${idx})" class="btn-write px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 hover:bg-rose-200 font-bold" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                    <button onclick="openRecruitmentModal(${idx})" class="btn-write${pv("recruitment", "edit")} px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 font-bold" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                    <button onclick="deleteRecruitmentCase(${idx})" class="btn-write${pv("recruitment", "delete")} px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 hover:bg-rose-200 font-bold" title="Delete"><i class="fa-solid fa-trash"></i></button>
                 </td></tr>`;
             }).join("");
             applyRolePermissions();
@@ -9930,7 +10100,7 @@
 
             if (patient || demo) {
                 if (link) {
-                    if (isAdmin() && typed) link.classList.remove("hidden");
+                    if ((canDo("patientDashboard", "view")) && typed) link.classList.remove("hidden");
                     else link.classList.add("hidden");
                 }
                 if (note) {
@@ -10003,7 +10173,7 @@
         }
 
         function openRecruitmentModal(idx = null) {
-            if (!canWrite()) return;
+            if (!(canDo("recruitment", idx === null || idx === undefined ? "add" : "edit"))) return;
             normalizeRecruitmentSheets();
             const sheet = appState.recruitment.sheets[appState.recruitmentSheet];
             const isNew = idx === null;
@@ -10076,7 +10246,7 @@
                     <select name="patientCode" id="rec-patient-code" class="table-input font-mono" required>${recruitmentPatientOptionsHtml(selectedDisease, existing.patientCode || "", appState.recruitmentSheet, idx)}</select>
                     <div class="flex flex-wrap items-center justify-between gap-2 mt-1">
                         <p class="text-[11px] text-slate-500">Only patients tagged with the selected disease are listed.</p>
-                        <button type="button" id="rec-show-patient-link" onclick="showPatientData(document.getElementById('rec-patient-code').value)" class="${isAdmin() && existing.patientCode ? "" : "hidden"} inline-flex items-center gap-1.5 text-[11px] font-bold text-fuchsia-700 underline hover:text-fuchsia-900">
+                        <button type="button" id="rec-show-patient-link" onclick="showPatientData(document.getElementById('rec-patient-code').value)" class="${(canDo("patientDashboard", "view")) && existing.patientCode ? "" : "hidden"} inline-flex items-center gap-1.5 text-[11px] font-bold text-fuchsia-700 underline hover:text-fuchsia-900">
                             <i class="fa-solid fa-arrow-up-right-from-square"></i><span>Show Patient Data</span>
                         </button>
                     </div>
@@ -10187,7 +10357,7 @@
         }
 
         function deleteRecruitmentCase(idx) {
-            if (!canWrite()) return;
+            if (!(canDo("recruitment", "delete"))) return;
             const target = appState.recruitment.sheets[appState.recruitmentSheet].cases[idx];
             const label = (target && target.patientCode) ? target.patientCode : "this case";
             askConfirm("Delete recruitment case " + label + "? This cannot be undone.", function () {
@@ -10392,7 +10562,7 @@
 
         function renderRecruitmentStatsAndCharts() {
             ensureRecordStatusFilter();
-            const sheetNames = Object.keys(appState.recruitment.sheets);
+            const sheetNames = recruitmentVisibleSheets();
             const totalSheetCases = sheetNames.reduce((sum, k) => sum + appState.recruitment.sheets[k].cases.length, 0);
             const allCases = sheetNames.reduce((acc, k) => acc.concat(appState.recruitment.sheets[k].cases), []);
             const currentCases = appState.recruitmentShowAll ? allCases : ((appState.recruitment.sheets[appState.recruitmentSheet] || {}).cases || []);
@@ -10487,7 +10657,7 @@
 
         // ---------- Sourcing Reference ----------
         function downloadSourcingTemplate() {
-            if (!canWrite()) return;
+            if (!(canDo("sourcing", "add"))) return;
             const sheetName = appState.sourcingSheet;
             if (!SOURCING_REF_SPECS[sheetName]) { showToast("Open the Doctors, Groups & Communities or Medical Centers tab to download its template.", "amber"); return; }
             const spec = sourcingSpec(sheetName);
@@ -10540,7 +10710,7 @@
             const input = event.target;
             const file = input.files && input.files[0];
             if (!file) return;
-            if (!canWrite()) { input.value = ""; return; }
+            if (!(canDo("sourcing", "add"))) { input.value = ""; return; }
             normalizeSourcingSheets();
             if (!SOURCING_REF_SPECS[appState.sourcingSheet]) { input.value = ""; showToast("Open the Doctors, Groups & Communities or Medical Centers tab to bulk upload into it.", "amber"); return; }
             readWorkbookFromFile(file, function (rows) {
@@ -10577,7 +10747,7 @@
 
         // ---------- Patients Pipeline ----------
         function downloadPipelineTemplate() {
-            if (!canWrite()) return;
+            if (!(canDo("pipeline", "add"))) return;
             const headers = ["Patient Name", "Sourcing Type", "Disease", "Additional Diseases", "Address/ Location",
                              "Contact Number", "Contact E-mail", "National ID", "Gender", "Age", "Record Date"];
             const diseaseOptions = (appState.lookups.diseases || []).map(d => d.name).filter(Boolean);
@@ -10624,7 +10794,7 @@
             const input = event.target;
             const file = input.files && input.files[0];
             if (!file) return;
-            if (!canWrite()) { input.value = ""; return; }
+            if (!(canDo("pipeline", "add"))) { input.value = ""; return; }
             normalizePatients();
             const diseaseOptions = (appState.lookups.diseases || []).map(d => d.name);
             readWorkbookFromFile(file, function (rows) {
@@ -10716,7 +10886,7 @@
         const RECRUITMENT_UPLOAD_DEFAULTS = { bsStatus: "Pending", axiomStatus: "Pending", recordStatus: "In-Progress" };
 
         function downloadRecruitmentTemplate() {
-            if (!canWrite()) return;
+            if (!(canDo("recruitment", "add"))) return;
             if (typeof XLSX === "undefined") { showToast("Excel library unavailable.", "amber"); return; }
             const headers = ["Patient Code", "Patient Profile (Drive Link)"];
             const wb = XLSX.utils.book_new();
@@ -10794,7 +10964,7 @@
             const input = event.target;
             const file = input.files && input.files[0];
             if (!file) return;
-            if (!canWrite()) { input.value = ""; return; }
+            if (!(canDo("recruitment", "add"))) { input.value = ""; return; }
             normalizeRecruitmentSheets();
 
             readWorkbookFromFile(file, function (rows) {
@@ -11160,8 +11330,8 @@
                     })()}</td>
                     <td class="px-4 py-2.5 text-slate-500">${escapeHtml(item.updatedAt || "")}</td>
                     <td class="px-4 py-2.5 text-right space-x-1 whitespace-nowrap">
-                        <button onclick="openRepoModal(${realIdx})" class="btn-write px-2 py-1 rounded bg-amber-100 text-amber-800 font-bold" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                        <button onclick="deleteRepoItem(${realIdx})" class="btn-write px-2 py-1 rounded bg-rose-100 text-rose-800 font-bold" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                        <button onclick="openRepoModal(${realIdx})" class="btn-write${pv("repository", "edit")} px-2 py-1 rounded bg-amber-100 text-amber-800 font-bold" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteRepoItem(${realIdx})" class="btn-write${pv("repository", "delete")} px-2 py-1 rounded bg-rose-100 text-rose-800 font-bold" title="Delete"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 </tr>
             `;
@@ -11170,7 +11340,7 @@
         }
 
         function openRepoModal(idx = null) {
-            if (!canWrite()) return;
+            if (!(canDo("repository", idx === null || idx === undefined ? "add" : "edit"))) return;
             const existing = idx !== null ? appState.repository[idx] : {
                 disease: "",
                 driveUrl: appState.config.driveUrl,
@@ -11209,7 +11379,7 @@
         }
 
         function deleteRepoItem(idx) {
-            if (!canWrite()) return;
+            if (!(canDo("repository", "delete"))) return;
             const item = appState.repository[idx];
             const label = (item && item.disease) ? item.disease : "this entry";
             const nProfiles = (appState.patientProfiles || []).filter(pp => item && sameDisease(pp.disease, item.disease)).length;
@@ -11279,7 +11449,7 @@
 
         // presetIdx: repository row; presetCode: patient to pre-select.
         function openCreateProfileModal(presetIdx = null, presetCode = "") {
-            if (!canWrite()) return;
+            if (!(canDo("repository", "add"))) return;
             // A bulk run still going (form was closed): show it instead of starting over.
             if (profileRunning) { document.getElementById("profile-modal").classList.remove("hidden"); return; }
             profileModalSession++;
@@ -11638,7 +11808,7 @@
         }
 
         function createPatientProfile() {
-            if (!canWrite() || profileRunning) return;
+            if (!(canDo("repository", "add")) || profileRunning) return;
             const repo = appState.repository[profileRepoIdx];
             const codes = selectedProfileCodes();
             if (!repo) { showToast("Select a disease.", "amber"); return; }
@@ -11802,7 +11972,7 @@
         let repoTab = "diseases";
 
         function switchRepoTab(tab) {
-            repoTab = ["diseases", "patients", "dashboard"].includes(tab) ? tab : "diseases";
+            repoTab = firstVisibleTab("repository", ["diseases", "patients", "dashboard"].includes(tab) ? tab : "diseases", ["diseases", "patients", "dashboard"]);
             ["diseases", "patients", "dashboard"].forEach(t => {
                 const panel = document.getElementById("repo-panel-" + t);
                 if (panel) panel.classList.toggle("hidden", t !== repoTab);
@@ -11884,9 +12054,9 @@
                     <td class="px-4 py-2.5 max-w-xs">${chips}</td>
                     <td class="px-4 py-2.5 text-slate-500">${escapeHtml(fmtDateShort(p.createdAt))}</td>
                     <td class="px-4 py-2.5 text-right whitespace-nowrap space-x-1">
-                        <button onclick="openDocUploadModal(${diseaseArg}, ${codeArg})" class="btn-write px-2 py-1 rounded bg-blue-100 text-blue-800 font-bold" title="Upload documents for this patient"><i class="fa-solid fa-cloud-arrow-up"></i></button>
-                        <button onclick="openCreateProfileModal(repoIdxForDisease(${diseaseArg}), ${codeArg})" class="btn-write px-2 py-1 rounded bg-emerald-100 text-emerald-800 font-bold" title="Check the folders again and add anything missing (sub-folders, survey)"><i class="fa-solid fa-rotate"></i></button>
-                        <button onclick="openDeletePatientProfile(${codeArg})" class="btn-write px-2 py-1 rounded bg-rose-100 text-rose-800 font-bold" title="Delete this patient profile"><i class="fa-solid fa-trash"></i></button>
+                        <button onclick="openDocUploadModal(${diseaseArg}, ${codeArg})" class="btn-write${pv("repository", "add")} px-2 py-1 rounded bg-blue-100 text-blue-800 font-bold" title="Upload documents for this patient"><i class="fa-solid fa-cloud-arrow-up"></i></button>
+                        <button onclick="openCreateProfileModal(repoIdxForDisease(${diseaseArg}), ${codeArg})" class="btn-write${pv("repository", "add")} px-2 py-1 rounded bg-emerald-100 text-emerald-800 font-bold" title="Check the folders again and add anything missing (sub-folders, survey)"><i class="fa-solid fa-rotate"></i></button>
+                        <button onclick="openDeletePatientProfile(${codeArg})" class="btn-write${pv("repository", "delete")} px-2 py-1 rounded bg-rose-100 text-rose-800 font-bold" title="Delete this patient profile"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 </tr>`;
             }).join("");
@@ -11897,7 +12067,7 @@
         let docUploadCategory = "";
 
         function openDocUploadModal(presetDisease = "", presetCode = "") {
-            if (!canWrite()) return;
+            if (!(canDo("repository", "add"))) return;
             const idx = presetDisease ? repoIdxForDisease(presetDisease) : null;
             docUploadRepoIdx = idx;
             document.getElementById("doc-disease").innerHTML = repoDiseaseOptionsHtml(idx);
@@ -12028,7 +12198,7 @@
         }
 
         function uploadPatientDocuments() {
-            if (!canWrite()) return;
+            if (!(canDo("repository", "add"))) return;
             const repo = appState.repository[docUploadRepoIdx];
             const code = document.getElementById("doc-patient-code").value;
             const profile = findPatientProfile(code);
@@ -12097,7 +12267,7 @@
         let scanRunning = false;
 
         function openDriveScanModal() {
-            if (!canWrite()) return;
+            if (!(canDo("repository", "edit"))) return;
             document.getElementById("scan-modal").classList.remove("hidden");
             if (scanRunning) return;
             const rows = appState.repository.slice().sort((a, b) => String(a.disease).localeCompare(String(b.disease)));
@@ -12234,7 +12404,7 @@
         }
 
         function runDriveScan() {
-            if (!canWrite() || scanRunning) return;
+            if (!(canDo("repository", "edit")) || scanRunning) return;
             const repos = scanTargetRepos();
             if (!repos.length) { showToast("No disease with a Drive folder link to scan.", "amber"); return; }
             const adopt = document.getElementById("scan-adopt").checked;
@@ -12316,7 +12486,7 @@
 
         // ---- Delete one patient profile (Patients Repository row) ----
         function openDeletePatientProfile(code) {
-            if (!canWrite()) return;
+            if (!(canDo("repository", "delete"))) return;
             const p = findPatientProfile(code);
             if (!p) return;
             const docs = docsForPatient(code).length;
@@ -12383,7 +12553,7 @@
 
         // ---- Reset (Administration, Admin only) ----
         function openRepositoryResetModal() {
-            if (!appState.currentUser || appState.currentUser.role !== "Admin") { showToast("Only an Admin can reset the Patient Repository.", "rose"); return; }
+            if (!(canDo("admin", "delete") && canDo("repository", "delete"))) { showToast("Your role cannot reset the Patient Repository.", "rose"); return; }
             const profiles = appState.patientProfiles || [];
             const docs = appState.patientDocuments || [];
             const urls = new Set(profiles.map(p => p.url).filter(Boolean));
@@ -12420,7 +12590,7 @@
         }
 
         function runRepositoryReset(form) {
-            if (!appState.currentUser || appState.currentUser.role !== "Admin") return;
+            if (!(canDo("admin", "delete") && canDo("repository", "delete"))) return;
             if (String(form.querySelector('[name="confirmText"]').value || "").trim().toUpperCase() !== "RESET") {
                 showToast("Type RESET to confirm.", "amber");
                 return;
@@ -12661,18 +12831,22 @@
             </div>`;
         }
 
+        // Built from the live role definitions, so it always matches Roles & Permissions.
         function helpRolesTable() {
-            const y = '<i class="fa-solid fa-check text-emerald-600"></i>', n = '<i class="fa-solid fa-minus text-slate-300"></i>', v = '<span class="text-[11px] text-slate-500">view</span>';
-            const rows = [
-                ["Sourcing Reference, Patients Pipeline, Patient Scheduling", y, y, v, n],
-                ["Recruitment, Repository, Templates, SOP, Inventory, Financial", y, y, v, v],
-                ["Patients Dashboard, Contracting & Agreements", y, n, n, n],
-                ["Administration (users, lookups, configuration, reset)", y, n, n, n]
-            ];
+            const y = '<i class="fa-solid fa-check text-emerald-600" title="View, add, edit and delete"></i>', n = '<i class="fa-solid fa-minus text-slate-300" title="No access"></i>', v = '<span class="text-[11px] text-slate-500">view</span>';
+            const roles = [SUPER_ADMIN_ROLE].concat(getRoleDefs().map(r => r.name));
+            const cell = (role, m) => {
+                if (!roleCan(role, m.key, "view")) return n;
+                const acts = m.actions.filter(a => a !== "view");
+                const has = acts.filter(a => roleCan(role, m.key, a));
+                if (!acts.length || !has.length) return v;
+                if (has.length === acts.length) return y;
+                return '<span class="text-[11px] text-slate-600">view + ' + has.map(a => PERM_ACTION_LABEL[a].toLowerCase()).join(", ") + "</span>";
+            };
             return `<div class="overflow-x-auto my-3"><table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
-                <thead class="bg-slate-100 text-slate-700"><tr><th class="px-3 py-2 text-left">Area</th><th class="px-3 py-2">Admin</th><th class="px-3 py-2">Editor</th><th class="px-3 py-2">Viewer</th><th class="px-3 py-2">External View</th></tr></thead>
-                <tbody class="divide-y divide-slate-100">${rows.map(r => `<tr><td class="px-3 py-2 text-slate-700">${r[0]}</td>${r.slice(1).map(c => `<td class="px-3 py-2 text-center">${c}</td>`).join("")}</tr>`).join("")}</tbody>
-            </table><p class="text-[11px] text-slate-500 mt-1">${y} add, edit and delete &nbsp;·&nbsp; view = read only &nbsp;·&nbsp; ${n} not available</p></div>`;
+                <thead class="bg-slate-100 text-slate-700"><tr><th class="px-3 py-2 text-left">Module</th>${roles.map(r => `<th class="px-3 py-2">${escapeHtml(r)}</th>`).join("")}</tr></thead>
+                <tbody class="divide-y divide-slate-100">${permModules().map(m => `<tr><td class="px-3 py-2 text-slate-700">${escapeHtml(m.name)}</td>${roles.map(r => `<td class="px-3 py-2 text-center">${cell(r, m)}</td>`).join("")}</tr>`).join("")}</tbody>
+            </table><p class="text-[11px] text-slate-500 mt-1">${y} view, add, edit and delete &nbsp;\u00b7&nbsp; view = read only &nbsp;\u00b7&nbsp; ${n} not available. Roles may also hide some sub-tabs. The Super Admin sets all of this under Administration \u2192 Roles &amp; Permissions.</p></div>`;
         }
 
         function helpList(items, ordered) {
@@ -12868,7 +13042,7 @@
             },
             {
                 id: "help-patient-dashboard", group: "Modules", icon: "fa-id-card", title: "Patients Dashboard", module: "patientDashboard",
-                body: () => helpP("<strong>Admin only.</strong> One patient across every module on a single page.") + helpOpenBtn("patientDashboard") +
+                body: () => helpP("One patient across every module on a single page. By default only the Admin role opens it.") + helpOpenBtn("patientDashboard") +
                     helpList([
                         "Type a Patient Code or name and click <strong>View</strong>.",
                         "See the pipeline details, recruitment case and progress, appointments, the repository and Patient Profile folder, the survey document, SOP records and the patient's activity history."
@@ -12927,12 +13101,12 @@
                     ], true) +
                     helpH("Where the numbers come from") +
                     helpP("Every save by an Admin or Editor records what changed (record created, field old \u2192 new, record deleted) in Firebase <span class='font-mono'>axiomHistory</span>, and the main totals are stored once a day in <span class='font-mono'>axiomSnapshots</span>. Financial figures use each transaction's, payment's and invoice's own date; profiles and documents use their creation and upload time; team activity uses the audit log.") +
-                    helpTip("Financial figures are shown to <strong>Admin</strong> and <strong>Editor</strong> only. Viewer and External View see the report without them, and External View also without the modules that role cannot open.") +
+                    helpTip("Financial figures appear only for roles that can view the Financial module and have the report's <em>Financial figures</em> tab switched on in Roles &amp; Permissions (by default Admin and Editor). Each role also sees only the modules it can open, in the report and in the Word and PDF files.") +
                     helpTip("Change history starts on the day this feature was first used. For earlier periods, status changes and the start position are not available; the report says so.", "warn")
             },
             {
                 id: "help-contracting", group: "Modules", icon: "fa-file-contract", title: "Contracting & Agreements", module: "contracting",
-                body: () => helpP("<strong>Admin only.</strong> Contracts and pricing agreements with their attachments.") + helpOpenBtn("contracting") +
+                body: () => helpP("Contracts and pricing agreements with their attachments. By default only the Admin role opens it.") + helpOpenBtn("contracting") +
                     helpH("Contracting") + helpP("<strong>Add Contract</strong>: Batch ID, Contract Date, Contract Value, the number of cases agreed per disease, and attachments. The Contract ID is generated.") +
                     helpH("Pricing Agreement") +
                     helpList([
@@ -12943,8 +13117,15 @@
             },
             {
                 id: "help-admin", group: "Modules", icon: "fa-user-shield", title: "Administration", module: "admin",
-                body: () => helpP("<strong>Admin only.</strong> Users, lookup lists, configuration and maintenance.") + helpOpenBtn("admin") +
-                    helpH("User accounts") + helpP("Add a user with a username, password and role (Admin, Editor, Viewer, External View); delete with the bin. Accounts are stored in the cloud, so a deleted account stops working everywhere at once.") +
+                body: () => helpP("Users, roles, lookup lists, configuration and maintenance. By default only the Admin role opens it; <strong>Roles &amp; Permissions</strong> and passwords are for the Super Admin only.") + helpOpenBtn("admin") +
+                    helpH("Roles & Permissions (Super Admin)") + helpList([
+                        "Pick a role on the left, or <strong>New role</strong> / <strong>Duplicate</strong>.",
+                        "For each module tick <strong>View</strong> (opens it), <strong>Add</strong>, <strong>Edit</strong> and <strong>Delete</strong>. <em>Full</em>, <em>View</em> and <em>None</em> set a whole row; the buttons above the table set every module.",
+                        "Click a sub-tab chip to hide it (struck through) or show it again. For Sourcing and Recruitment, a hidden tab is also left out of the All tab.",
+                        "<strong>Save role</strong>. Renaming a role keeps its accounts. A role can only be deleted when no account uses it.",
+                        "The Super Admin role itself is fixed and always has every permission."
+                    ], true) +
+                    helpH("User accounts") + helpP("Add a user with a username, password and role; remove with <strong>Remove</strong>. The <strong>Super Admin</strong> also sees each account's password (eye icon, hidden again after 30 seconds), resets it (key icon, with a Generate option) and changes an account's role from the list. Viewing and resetting passwords is recorded in the audit trail. Accounts are stored in the cloud, so a deleted account stops working everywhere at once.") +
                     helpH("Lookup tables") + helpP("Choose a list (Diseases, Sourcing Types, Medical Specialties, Visit Statuses, Sample Types, Core Tests, Sample Requirements, Inclusion and Exclusion Criteria, Appointment Statuses, Visit Models) and add, edit or delete entries. Per-disease lists drive what the Recruitment form fills in.") +
                     helpH("System Configuration") + helpP("Site number, sponsor, the main Drive link and the <strong>Google OAuth Client ID</strong> used for Google Drive. Click <strong>Save Configuration</strong>.") +
                     helpH("Reset Patient Repository") +
@@ -12980,11 +13161,13 @@
             { cat: "Data & saving", q: "The cloud badge says “Local only” or “Cloud save failed”", a: helpP("The change is not in the cloud yet. Check the internet connection and keep the page open; it retries automatically and shows “Saved to cloud” when done.") },
             { cat: "Data & saving", q: "How is the Patient Code created?", a: helpP("From the patient's main disease: its acronym and the next free number, e.g. <span class='font-mono'>APS-004</span>.") },
             { cat: "Access", q: "I cannot see Administration, Contracting or the Patients Dashboard", a: helpP("These are for the Admin role only. Ask an Admin if you need access.") },
-            { cat: "Access", q: "I cannot add or edit anything", a: helpP("Your role is Viewer or External View, which is read-only. An Admin can change your role.") },
+            { cat: "Access", q: "I cannot add or edit anything", a: helpP("Your role does not include Add, Edit or Delete for that module. The Super Admin can change your role, or the permissions of your role, under Administration \u2192 Roles & Permissions.") },
+            { cat: "Access", q: "What is the Super Admin?", a: helpP("A built-in role with access to everything. It is the only role that can create and edit roles, see and reset passwords, and give the Super Admin role to another account. There must always be at least one Super Admin.") },
+            { cat: "Access", q: "How do I create a new role?", a: helpP("Sign in as the Super Admin, open Administration \u2192 Roles & Permissions and click <strong>New role</strong> (or <strong>Duplicate</strong> an existing one). Name it, tick View, Add, Edit and Delete for each module, click a sub-tab to hide or show it, then <strong>Save role</strong>. Assign it to accounts in User & Role Management. Changes reach signed-in users straight away.") },
             { cat: "Templates", q: "A template card says “No file attached”", a: helpP("The card has no document yet. Survey Templates: click Edit and upload the file. ICF Templates: use the card's upload option.") },
             { cat: "SOP", q: "Some values are empty in an old SOP record", a: helpP("Records saved before the full-form update did not store every field (for example the 5.4 initials or the section 9 checklist). Newer records store every field.") },
             { cat: "Reports", q: "Why does an older period show few status changes?", a: helpP("Status changes are recorded from the day the Executive Reports feature was first used. Before that, the report can still count profiles, documents, financial records and audit-log actions by their own dates, but not which reviews changed. The report shows a note when the period starts before the history does.") },
-            { cat: "Reports", q: "Why can't I see financial figures in the report?", a: helpP("Financial figures are limited to the Admin and Editor roles. Viewer and External View accounts get the same report without the financial numbers, also in the Word and PDF files.") },
+            { cat: "Reports", q: "Why can't I see financial figures in the report?", a: helpP("Your role either cannot view the Financial module or has the report's <em>Financial figures</em> tab hidden in Roles & Permissions. You get the same report without the financial numbers, also in the Word and PDF files.") },
             { cat: "Reports", q: "How do I get the report as a PDF?", a: helpP("Click <strong>PDF</strong>. The browser's print dialog opens on a clean copy of the report; choose <strong>Save as PDF</strong> as the destination and save.") },
             { cat: "Financial", q: "Why is a transaction missing from my invoice?", a: helpP("An invoice lists only <strong>Pending</strong> transactions inside the From\u2013To range, of the kinds ticked (Patient / Batch), that are not already on another invoice. The note under the list says how many were left out and why \u2014 widen the range, tick the kind, or change the status. A new invoice starts with a range covering every pending transaction not yet invoiced.") },
             { cat: "Financial", q: "The Medical Tests list is empty", a: helpP("Only Pricing Agreement items marked <strong>Is Medical Test</strong> appear. An Admin ticks it in Contracting &amp; Agreements → Pricing Agreement → Pricing Scope.") }
@@ -13140,7 +13323,7 @@
                             <i class="fa-solid fa-download"></i><span>Download</span>
                        </button>`;
                 const editBtn = isSurveys
-                    ? `<button onclick="openSurveyTemplateModal(${idx})" class="btn-write px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold flex items-center space-x-1"><i class="fa-solid fa-pen"></i><span>Edit</span></button>`
+                    ? `<button onclick="openSurveyTemplateModal(${idx})" class="btn-write${pv("surveys", "edit")} px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold flex items-center space-x-1"><i class="fa-solid fa-pen"></i><span>Edit</span></button>`
                     : "";
                 let mapWarn = "";
                 if (isSurveys) {
@@ -13149,7 +13332,7 @@
                     if (!known) mapWarn = `<div class="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1"><i class="fa-solid fa-link-slash mr-1"></i>Not mapped to a disease \u2014 use Edit to choose one.</div>`;
                     else if (sameCount > 1) mapWarn = `<div class="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${sameCount} templates for this disease \u2014 keep one (delete or re-map the others).</div>`;
                 }
-                const attachBtn = `<button onclick="attachTemplateFile('${kind}', ${idx})" class="btn-write px-3 py-1.5 rounded-lg ${hasFile ? "bg-slate-100 hover:bg-slate-200 text-slate-700" : "bg-blue-600 hover:bg-blue-700 text-white"} text-xs font-bold flex items-center space-x-1">
+                const attachBtn = `<button onclick="attachTemplateFile('${kind}', ${idx})" class="btn-write${pv(kind === "icf" ? "icf" : "surveys", "edit")} px-3 py-1.5 rounded-lg ${hasFile ? "bg-slate-100 hover:bg-slate-200 text-slate-700" : "bg-blue-600 hover:bg-blue-700 text-white"} text-xs font-bold flex items-center space-x-1">
                         <i class="fa-solid fa-${hasFile ? "arrows-rotate" : "paperclip"}"></i><span>${hasFile ? "Replace" : "Attach file"}</span>
                    </button>`;
 
@@ -13172,7 +13355,7 @@
                             ${editBtn}
                             ${isSurveys ? "" : attachBtn}
                         </div>
-                        <button onclick="deleteTemplateFile('${kind}', ${idx})" class="btn-write px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center space-x-1">
+                        <button onclick="deleteTemplateFile('${kind}', ${idx})" class="btn-write${pv(kind === "icf" ? "icf" : "surveys", "delete")} px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center space-x-1">
                             <i class="fa-solid fa-trash"></i><span>Delete</span>
                         </button>
                     </div>
@@ -13184,7 +13367,7 @@
 
         // Upload a NEW template, or attach/replace the document bytes of an EXISTING card (idx given).
         function handleTemplateUpload(event, kind, idx = null) {
-            if (!canWrite()) return;
+            if (!(canDo(kind === "icf" ? "icf" : "surveys", idx === null || idx === undefined ? "add" : "edit"))) return;
             const file = event.target.files && event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
@@ -13269,7 +13452,7 @@
         }
 
         function openSurveyTemplateModal(idx = null) {
-            if (!canWrite()) return;
+            if (!(canDo("surveys", idx === null || idx === undefined ? "add" : "edit"))) return;
             const tpl = idx !== null ? appState.surveyTemplates[idx] : null;
             if (idx !== null && !tpl) return;
             modalContext = { type: "surveyTemplate", idx };
@@ -13357,7 +13540,7 @@
 
         // Lets a card without bytes (or any card) receive a real document.
         function attachTemplateFile(kind, idx) {
-            if (!canWrite()) return;
+            if (!(canDo(kind === "icf" ? "icf" : "surveys", "edit"))) return;
             const input = document.createElement("input");
             input.type = "file";
             input.style.display = "none";
@@ -13419,7 +13602,7 @@
         }
 
         function deleteTemplateFile(kind, idx) {
-            if (!canWrite()) return;
+            if (!(canDo(kind === "icf" ? "icf" : "surveys", "delete"))) return;
             const list = kind === "surveys" ? appState.surveyTemplates : appState.icfTemplates;
             const tpl = list[idx];
             const label = (tpl && (tpl.title || tpl.fileName)) ? (tpl.title || tpl.fileName) : "this template";
@@ -13487,7 +13670,7 @@
         }
 
         function openNewMonthModal(editCurrent) {
-            if (!canWrite()) return;
+            if (!(canDo("scheduling", editCurrent ? "edit" : "add"))) return;
             const editing = !!editCurrent;
             if (editing && !appState.scheduling[appState.schedulingMonth]) { showToast("Select a month tab to edit first.", "amber"); return; }
             const now = new Date();
@@ -13542,15 +13725,15 @@
                     return `<td style="${getDynamicCellStyle(h, textVal)}" class="px-4 py-3 whitespace-pre-line break-words">${escapeHtml(textVal)}</td>`;
                 }).join("");
                 return `<tr ondblclick="handleRowDoubleClick(event, () => openSchedulingModal(${idx}))" class="hover:bg-slate-50/90 transition-colors cursor-pointer" title="Double-click to edit">${tds}<td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
-                    <button onclick="openSchedulingModal(${idx})" class="btn-write px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 font-bold"><i class="fa-solid fa-pen"></i></button>
-                    <button onclick="deleteSchedulingRow(${idx})" class="btn-write px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 font-bold"><i class="fa-solid fa-trash"></i></button>
+                    <button onclick="openSchedulingModal(${idx})" class="btn-write${pv("scheduling", "edit")} px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 font-bold"><i class="fa-solid fa-pen"></i></button>
+                    <button onclick="deleteSchedulingRow(${idx})" class="btn-write${pv("scheduling", "delete")} px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 font-bold"><i class="fa-solid fa-trash"></i></button>
                 </td></tr>`;
             }).join("");
             applyRolePermissions();
         }
 
         function openSchedulingModal(idx = null) {
-            if (!canWrite()) return;
+            if (!(canDo("scheduling", idx === null || idx === undefined ? "add" : "edit"))) return;
             const sheet = appState.scheduling[appState.schedulingMonth];
             const existing = idx !== null ? sheet.rows[idx] : {};
             modalContext = { type: "scheduling", idx };
@@ -13689,7 +13872,7 @@
         }
 
         function deleteSchedulingRow(idx) {
-            if (!canWrite()) return;
+            if (!(canDo("scheduling", "delete"))) return;
             const row = appState.scheduling[appState.schedulingMonth].rows[idx];
             const label = (row && row["Patient Code"]) ? row["Patient Code"] : "this appointment";
             askConfirm("Delete appointment " + label + " from " + appState.schedulingMonth + "? This cannot be undone.", function () {
@@ -14145,7 +14328,7 @@ const defaultMaterials = [
 
 
         function createNewRecordMode() {
-            if (appState.currentUser && appState.currentUser.role === 'Viewer') return;
+            if (!canDo("sop", "add")) return;
             cancelEditMode();
             switchSopTab('entry');
         }
@@ -14216,7 +14399,7 @@ const defaultMaterials = [
                 }
                 tbody.appendChild(tr);
             });
-            if (appState.currentUser && appState.currentUser.role === 'Viewer') applySopRolePermissions();
+            if (!canAnyWrite("sop")) applySopRolePermissions();
         }
 
 
@@ -14227,7 +14410,7 @@ const defaultMaterials = [
             for (let i = 1; i <= 5; i++) {
                 addCryovialRow(i);
             }
-            if (appState.currentUser && appState.currentUser.role === 'Viewer') applySopRolePermissions();
+            if (!canAnyWrite("sop")) applySopRolePermissions();
         }
 
 
@@ -14269,7 +14452,7 @@ const defaultMaterials = [
                     '<button onclick="this.closest(\'tr\').remove()" class="text-rose-500 hover:text-rose-700 p-1"><i class="fa-solid fa-trash"></i></button>' +
                 '</td>';
             tbody.appendChild(tr);
-            if (appState.currentUser && appState.currentUser.role === 'Viewer') applySopRolePermissions();
+            if (!canAnyWrite("sop")) applySopRolePermissions();
         }
 
 
@@ -14286,7 +14469,7 @@ const defaultMaterials = [
                     '<button onclick="this.closest(\'tr\').remove()" class="text-rose-500 hover:text-rose-700 p-1"><i class="fa-solid fa-trash"></i></button>' +
                 '</td>';
             tbody.appendChild(tr);
-            if (appState.currentUser && appState.currentUser.role === 'Viewer') applySopRolePermissions();
+            if (!canAnyWrite("sop")) applySopRolePermissions();
         }
 
 
@@ -14304,7 +14487,7 @@ const defaultMaterials = [
                     '<button onclick="this.closest(\'tr\').remove()" class="text-rose-500 hover:text-rose-700 p-1"><i class="fa-solid fa-trash"></i></button>' +
                 '</td>';
             tbody.appendChild(tr);
-            if (appState.currentUser && appState.currentUser.role === 'Viewer') applySopRolePermissions();
+            if (!canAnyWrite("sop")) applySopRolePermissions();
         }
 
 
@@ -14494,7 +14677,10 @@ const defaultMaterials = [
         });
 
         function saveRecordToFirebase() {
-            if (appState.currentUser && appState.currentUser.role === 'Viewer') return;
+            {
+                const editingId = sopEditingRecordId || (document.getElementById('active-edit-id') || {}).value;
+                if (!canDo("sop", editingId ? "edit" : "add")) { showToast("Your role cannot " + (editingId ? "edit" : "add") + " SOP records.", "amber"); return; }
+            }
             if (sopViewOnly) { showToast("This record is open in read-only view. Use \u201cEdit This Record\u201d to change it.", "amber"); return; }
 
             const activeEditId = sopEditingRecordId || document.getElementById('active-edit-id')?.value;
@@ -14737,16 +14923,14 @@ const defaultMaterials = [
         }
 
         function switchSopViewToEdit() {
-            const role = appState.currentUser ? appState.currentUser.role : "Viewer";
-            if (role !== "Admin" && role !== "Editor") return;
+            if (!canDo("sop", "edit")) return;
             if (sopEditingRecordId) editRecord(sopEditingRecordId);
         }
 
         function editRecord(id, opts) {
             const rec = sopRecordsList.find(r => r.id === id);
             if (!rec) return;
-            const role = appState.currentUser ? appState.currentUser.role : "Viewer";
-            const canEdit = role === "Admin" || role === "Editor";
+            const canEdit = canDo("sop", "edit");
             // Viewers can only ever view.
             sopViewOnly = !!(opts && opts.viewOnly) || !canEdit;
 
@@ -14985,7 +15169,7 @@ const defaultMaterials = [
 
 
         function deleteRecord(id) {
-            if (appState.currentUser && appState.currentUser.role === 'Viewer') return;
+            if (!canDo("sop", "delete")) return;
             if (confirm("Are you sure you want to delete this record?")) {
                 sopRecordsList = sopRecordsList.filter(r => r.id !== id);
                 if (Array.isArray(appState.sopRecords) && appState.sopRecords.some(r => r && r.id === id)) {
@@ -15019,7 +15203,7 @@ const defaultMaterials = [
                 if (rec.status === 'Deviation pending') badgeClass = "bg-rose-100 text-rose-800 border-rose-200";
 
                 const createdTime = rec.createdAt || (rec.timestamp ? new Date(rec.timestamp).toLocaleString() : 'N/A');
-                const isViewer = appState.currentUser && appState.currentUser.role === 'Viewer';
+                const sopCanEdit = canDo("sop", "edit"), sopCanDelete = canDo("sop", "delete");
 
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-slate-50 transition-colors";
@@ -15036,10 +15220,10 @@ const defaultMaterials = [
                             '<button onclick="viewSopRecord(\'' + rec.id + '\')" title="View Record (Read-Only)" class="w-7 h-7 bg-slate-50 text-slate-600 hover:bg-slate-700 hover:text-white rounded flex items-center justify-center transition-colors border border-slate-200 shadow-sm">' +
                                 '<i class="fa-solid fa-eye text-xs"></i>' +
                             '</button>' +
-                            (!isViewer ? '<button onclick="editRecord(\'' + rec.id + '\')" title="Edit Record" class="w-7 h-7 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white rounded flex items-center justify-center transition-colors border border-blue-200 shadow-sm">' +
+                            (sopCanEdit ? '<button onclick="editRecord(\'' + rec.id + '\')" title="Edit Record" class="w-7 h-7 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white rounded flex items-center justify-center transition-colors border border-blue-200 shadow-sm">' +
                                 '<i class="fa-solid fa-pen text-xs"></i>' +
                             '</button>' : '') +
-                            (!isViewer ? '<button onclick="deleteRecord(\'' + rec.id + '\')" title="Delete Record" class="w-7 h-7 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white rounded flex items-center justify-center transition-colors border border-rose-200 shadow-sm">' +
+                            (sopCanDelete ? '<button onclick="deleteRecord(\'' + rec.id + '\')" title="Delete Record" class="w-7 h-7 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white rounded flex items-center justify-center transition-colors border border-rose-200 shadow-sm">' +
                                 '<i class="fa-solid fa-trash text-xs"></i>' +
                             '</button>' : '') +
                         '</div>' +
@@ -15091,7 +15275,7 @@ const defaultMaterials = [
 
 
         function clearSopForm(skipConfirm) {
-            if (appState.currentUser && appState.currentUser.role === 'Viewer' && !skipConfirm) return;
+            if (!canAnyWrite("sop") && !skipConfirm) return;
             if (skipConfirm === true || confirm("Are you sure you want to clear the entry form?")) {
                 if (sopPristineSnapshot) {
                     // Back to the form's original defaults (e.g. Processing status = Released).
@@ -15294,6 +15478,7 @@ const defaultMaterials = [
 
 
         function switchSopTab(tab) {
+            tab = firstVisibleTab("sop", tab, ["entry", "historical", "analytics"]);
             ["entry", "historical", "analytics"].forEach(t => {
                 const panelEl = document.getElementById("sop-panel-" + t);
                 if (panelEl) panelEl.classList.toggle("hidden", t !== tab);
@@ -15308,8 +15493,8 @@ const defaultMaterials = [
         }
 
         function applySopRolePermissions() {
-            const role = appState.currentUser ? appState.currentUser.role : "Viewer";
-            const isViewer = role === "Viewer" || role === "External View";
+            // Locked when the role cannot add (new record) or edit (record open for editing).
+            const isViewer = !canDo("sop", sopEditingRecordId ? "edit" : "add");
             const locked = isViewer || (typeof sopViewOnly !== "undefined" && sopViewOnly);
             const panel = document.getElementById("sop-panel-entry");
             if (panel) panel.classList.toggle("sop-readonly", locked);
@@ -15328,7 +15513,7 @@ const defaultMaterials = [
                 if (el) el.classList.toggle("hidden", locked);
             });
             const newBtn = document.getElementById("toolbar-new-btn");
-            if (newBtn) newBtn.classList.toggle("hidden", isViewer);
+            if (newBtn) newBtn.classList.toggle("hidden", !canDo("sop", "add"));
             renderLogsTable(sopRecordsList);
         }
 
@@ -15502,7 +15687,7 @@ const defaultMaterials = [
 
         function selectSopPatient(patientCode) {
             const role = appState.currentUser ? appState.currentUser.role : null;
-            if (role !== "Admin" && role !== "Editor") return;
+            if (!canDo("sop", "add") && !canDo("sop", "edit")) return;
             const input = document.getElementById("sop-patient-code");
             const patient = findPatient(patientCode);
             if (!patient) return;
@@ -15631,8 +15816,8 @@ const defaultMaterials = [
 
         function lookupActionCells(idx) {
             return '<td class="px-3 py-2 text-right space-x-1">' +
-                '<button onclick="openLookupItemModal(' + idx + ')" class="btn-write px-2 py-1 rounded bg-amber-100 text-amber-800 font-bold"><i class="fa-solid fa-pen"></i></button>' +
-                '<button onclick="deleteLookupItem(' + idx + ')" class="btn-write px-2 py-1 rounded bg-rose-100 text-rose-800 font-bold"><i class="fa-solid fa-trash"></i></button>' +
+                '<button onclick="openLookupItemModal(' + idx + ')" class="btn-write' + pv("admin", "edit") + ' px-2 py-1 rounded bg-amber-100 text-amber-800 font-bold"><i class="fa-solid fa-pen"></i></button>' +
+                '<button onclick="deleteLookupItem(' + idx + ')" class="btn-write' + pv("admin", "delete") + ' px-2 py-1 rounded bg-rose-100 text-rose-800 font-bold"><i class="fa-solid fa-trash"></i></button>' +
             '</td>';
         }
 
@@ -15812,7 +15997,7 @@ const defaultMaterials = [
         }
 
         function openLookupItemModal(idx = null) {
-            if (!canWrite()) return;
+            if (!(canDo("admin", idx === null || idx === undefined ? "add" : "edit"))) return;
             const cat = appState.activeLookupCategory;
             const list = appState.lookups[cat] || [];
             const existing = idx !== null ? list[idx] : {};
@@ -15850,7 +16035,7 @@ const defaultMaterials = [
         }
 
         function openCriteriaBatchModal() {
-            if (!canWrite()) return;
+            if (!(canDo("admin", "add"))) return;
             const cat = appState.activeLookupCategory;
             if (!isCriteriaLookupCategory(cat)) return;
 
@@ -15924,7 +16109,7 @@ const defaultMaterials = [
         }
 
         function deleteLookupItem(idx) {
-            if (!canWrite()) return;
+            if (!(canDo("admin", "delete"))) return;
             const cat = appState.activeLookupCategory;
             if (!appState.lookups[cat]) return;
             const item = appState.lookups[cat][idx];
@@ -15938,32 +16123,60 @@ const defaultMaterials = [
             });
         }
 
+        // ---------- User accounts ----------
+        // Role choices for an account; only the Super Admin may hand out the Super Admin role.
+        function userRoleOptionsHtml(selected) {
+            const names = getRoleDefs().map(r => r.name);
+            if (isSuperAdmin()) names.unshift(SUPER_ADMIN_ROLE);
+            if (selected && names.indexOf(selected) === -1) names.push(selected);
+            return names.map(n => `<option value="${escapeAttr(n)}" ${n === selected ? "selected" : ""}>${escapeHtml(n)}</option>`).join("");
+        }
+
+        function superAdminCount() { return (appState.users || []).filter(u => u.role === SUPER_ADMIN_ROLE).length; }
+
+        let revealedPasswords = {};
+
         function renderAdminUsers() {
             const tbody = document.getElementById("admin-users-tbody");
-            const isAdmin = appState.currentUser && appState.currentUser.role === "Admin";
-            tbody.innerHTML = appState.users.map((u, idx) => `
-                <tr>
-                    <td class="px-3 py-2 font-semibold">${escapeHtml(u.username)}</td>
-                    <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-800">${escapeHtml(u.role)}</span></td>
-                    <td class="px-3 py-2 text-right">
-                        ${isAdmin && appState.users.length > 1
-                            ? `<button onclick="deleteUser(${idx})" class="px-2 py-1 rounded bg-rose-100 text-rose-800 font-bold">Remove</button>`
-                            : `<span class="text-slate-400">Protected</span>`}
-                    </td>
-                </tr>
-            `).join("");
+            if (!tbody) return;
+            const sel = document.getElementById("new-user-role");
+            if (sel) { const cur = sel.value; sel.innerHTML = userRoleOptionsHtml(cur || "Viewer"); }
+            const sup = isSuperAdmin();
+            const thPass = document.getElementById("admin-users-th-pass");
+            if (thPass) thPass.classList.toggle("hidden", !sup);
+            const meUser = appState.currentUser;
+            tbody.innerHTML = (appState.users || []).map((u, idx) => {
+                const isMe = !!meUser && (meUser.key ? u.key === meUser.key : u.username === meUser.username);
+                const protectedSuper = u.role === SUPER_ADMIN_ROLE && !sup;
+                const lastSuper = u.role === SUPER_ADMIN_ROLE && superAdminCount() <= 1;
+                const unknown = u.role !== SUPER_ADMIN_ROLE && !findRoleDef(u.role);
+                const roleCell = sup && !(isMe && lastSuper)
+                    ? `<select onchange="changeUserRole(${idx}, this.value)" class="table-input text-xs py-1 max-w-[180px]">${userRoleOptionsHtml(u.role)}</select>`
+                    : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${u.role === SUPER_ADMIN_ROLE ? "bg-violet-100 text-violet-800" : "bg-slate-100 text-slate-800"}">${escapeHtml(u.role || "")}</span>`;
+                const shown = revealedPasswords[u.key];
+                const passCell = sup ? `<td class="px-3 py-2 whitespace-nowrap"><span class="font-mono text-xs ${shown !== undefined ? "text-slate-900" : "text-slate-400"}">${shown !== undefined ? escapeHtml(shown) : "••••••"}</span>
+                        <button onclick="toggleUserPassword(${idx})" class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700" title="${shown !== undefined ? "Hide" : "Show"} password"><i class="fa-solid ${shown !== undefined ? "fa-eye-slash" : "fa-eye"}"></i></button>
+                        <button onclick="openResetPasswordModal(${idx})" class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold" title="Reset password"><i class="fa-solid fa-key"></i></button></td>` : "";
+                const canRemove = canDo("admin", "delete") && !isMe && !protectedSuper && !lastSuper;
+                return `<tr>
+                    <td class="px-3 py-2 font-semibold">${escapeHtml(u.username)}${isMe ? ' <span class="text-[10px] text-slate-400 font-normal">(you)</span>' : ""}</td>
+                    <td class="px-3 py-2">${roleCell}${unknown ? ' <span class="text-[10px] text-rose-600" title="No role with this name exists, so this account has no access.">undefined role</span>' : ""}</td>
+                    ${passCell}
+                    <td class="px-3 py-2 text-right">${canRemove
+                        ? `<button onclick="deleteUser(${idx})" class="px-2 py-1 rounded bg-rose-100 text-rose-800 font-bold">Remove</button>`
+                        : `<span class="text-slate-400">${isMe ? "Your account" : "Protected"}</span>`}</td>
+                </tr>`;
+            }).join("");
         }
 
         function handleCreateUser(event) {
             event.preventDefault();
-            if (!appState.currentUser || appState.currentUser.role !== "Admin") {
-                showToast("Only Admin users can create accounts.", "amber");
-                return;
-            }
+            if (!canDo("admin", "add")) { showToast("Your role cannot create accounts.", "amber"); return; }
             const username = document.getElementById("new-user-name").value.trim();
             const password = document.getElementById("new-user-pass").value;
             const role = document.getElementById("new-user-role").value;
             if (!username || !password) return;
+            if (role === SUPER_ADMIN_ROLE && !isSuperAdmin()) { showToast("Only the Super Admin can create Super Admin accounts.", "amber"); return; }
             if (appState.users.some(u => String(u.username).toLowerCase() === username.toLowerCase())) {
                 showToast("Username already exists.", "amber");
                 return;
@@ -15982,20 +16195,291 @@ const defaultMaterials = [
         }
 
         function deleteUser(idx) {
-            if (!appState.currentUser || appState.currentUser.role !== "Admin") return;
+            if (!canDo("admin", "delete")) return;
             const removed = appState.users[idx];
-            const who = removed ? removed.username : "this user";
-            askConfirm("Delete the user account \u201c" + who + "\u201d? They will no longer be able to sign in.", function () {
-                if (!db || !removed) { showToast("Cloud database unavailable — the account was not deleted.", "rose"); return; }
+            if (!removed) return;
+            const who = removed.username;
+            if (removed.role === SUPER_ADMIN_ROLE && (!isSuperAdmin() || superAdminCount() <= 1)) { showToast("This Super Admin account is protected.", "amber"); return; }
+            const meUser = appState.currentUser;
+            if (meUser && (meUser.key ? removed.key === meUser.key : removed.username === meUser.username)) { showToast("You cannot delete your own account.", "amber"); return; }
+            askConfirm("Delete the user account “" + who + "”? They will no longer be able to sign in.", function () {
+                if (!db) { showToast("Cloud database unavailable — the account was not deleted.", "rose"); return; }
                 db.ref("users").child(removed.key || encodeFirebaseKey(removed.username)).remove().catch((err) => {
                     showToast("Could not delete the account in Firebase: " + ((err && err.message) || "unknown error"), "rose");
                 });
                 appState.users.splice(idx, 1);
                 renderAdminUsers();
-                logAudit("Administration", "Delete", "Deleted user account " + who +
-                    (removed && removed.role ? " (role " + removed.role + ")" : ""), { entity: who });
+                logAudit("Administration", "Delete", "Deleted user account " + who + (removed.role ? " (role " + removed.role + ")" : ""), { entity: who });
                 showToast("User " + who + " removed.", "amber");
             });
+        }
+
+        function changeUserRole(idx, role) {
+            const u = appState.users[idx];
+            if (!u || !isSuperAdmin() || !db) { renderAdminUsers(); return; }
+            if (u.role === role) return;
+            if (u.role === SUPER_ADMIN_ROLE && superAdminCount() <= 1) { showToast("There must always be at least one Super Admin.", "amber"); renderAdminUsers(); return; }
+            const old = u.role;
+            db.ref("users/" + (u.key || encodeFirebaseKey(u.username)) + "/role").set(role).then(() => {
+                u.role = role;
+                renderAdminUsers();
+                logAudit("Administration", "Update", "Changed role of " + u.username + " from " + old + " to " + role, { entity: u.username });
+                showToast(u.username + " is now " + role + ".", "emerald");
+            }).catch(err => { showToast("Could not change the role: " + ((err && err.message) || err), "rose"); renderAdminUsers(); });
+        }
+
+        // Passwords are read from Firebase only when the Super Admin asks, and are never kept in app data.
+        function toggleUserPassword(idx) {
+            const u = appState.users[idx];
+            if (!u || !isSuperAdmin() || !db) return;
+            if (revealedPasswords[u.key] !== undefined) { delete revealedPasswords[u.key]; renderAdminUsers(); return; }
+            db.ref("users/" + (u.key || encodeFirebaseKey(u.username)) + "/password").once("value").then(snap => {
+                revealedPasswords[u.key] = String(snap.val() ?? "");
+                renderAdminUsers();
+                logAudit("Administration", "View", "Viewed the password of " + u.username, { entity: u.username });
+                setTimeout(() => { if (revealedPasswords[u.key] !== undefined) { delete revealedPasswords[u.key]; renderAdminUsers(); } }, 30000);
+            }).catch(err => showToast("Could not read the password: " + ((err && err.message) || err), "rose"));
+        }
+
+        function openResetPasswordModal(idx) {
+            const u = appState.users[idx];
+            if (!u || !isSuperAdmin()) return;
+            document.getElementById("pw-reset-user").innerText = u.username;
+            document.getElementById("pw-reset-idx").value = idx;
+            const inp = document.getElementById("pw-reset-input");
+            inp.value = "";
+            inp.type = "text";
+            document.getElementById("pw-reset-error").classList.add("hidden");
+            document.getElementById("pw-reset-modal").classList.remove("hidden");
+            setTimeout(() => inp.focus(), 50);
+        }
+
+        function closeResetPasswordModal() { document.getElementById("pw-reset-modal").classList.add("hidden"); }
+
+        function generatePassword() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+            const buf = new Uint32Array(10);
+            (window.crypto || window.msCrypto).getRandomValues(buf);
+            document.getElementById("pw-reset-input").value = Array.from(buf, n => chars[n % chars.length]).join("");
+        }
+
+        function saveResetPassword(event) {
+            event.preventDefault();
+            const u = appState.users[Number(document.getElementById("pw-reset-idx").value)];
+            const pw = document.getElementById("pw-reset-input").value.trim();
+            const err = document.getElementById("pw-reset-error");
+            if (!u || !isSuperAdmin() || !db) return;
+            if (pw.length < 4) { err.innerText = "Use at least 4 characters."; err.classList.remove("hidden"); return; }
+            db.ref("users/" + (u.key || encodeFirebaseKey(u.username)) + "/password").set(pw).then(() => {
+                closeResetPasswordModal();
+                if (revealedPasswords[u.key] !== undefined) revealedPasswords[u.key] = pw;
+                renderAdminUsers();
+                logAudit("Administration", "Update", "Reset the password of " + u.username, { entity: u.username });
+                showToast("Password for " + u.username + " has been reset.", "emerald");
+            }).catch(e => { err.innerText = "Could not save: " + ((e && e.message) || e); err.classList.remove("hidden"); });
+        }
+
+        // ---------- Roles & Permissions editor (Super Admin) ----------
+        let roleEditor = { id: null, draft: null, dirty: false };
+
+        function roleUserCount(name) { return (appState.users || []).filter(u => u.role === name).length; }
+
+        function renderRolesManager() {
+            const box = document.getElementById("roles-manager");
+            if (!box || !isSuperAdmin()) return;
+            const roles = getRoleDefs();
+            if (!roleEditor.draft || (roleEditor.id && !roleEditor.dirty && !roles.some(r => r.id === roleEditor.id))) selectRoleForEdit(roles[0] ? roles[0].id : null, true);
+            const list = `<div class="space-y-1.5">
+                <div class="rounded-xl border border-violet-200 bg-violet-50 px-3 py-2.5"><div class="flex items-center justify-between"><span class="text-xs font-bold text-violet-900"><i class="fa-solid fa-crown mr-1"></i>${SUPER_ADMIN_ROLE}</span><span class="text-[10px] text-violet-700">${roleUserCount(SUPER_ADMIN_ROLE)} user${roleUserCount(SUPER_ADMIN_ROLE) === 1 ? "" : "s"}</span></div><div class="text-[10px] text-violet-700 mt-0.5">Everything, including roles and passwords. Fixed.</div></div>
+                ${roles.map(r => `<button onclick="selectRoleForEdit('${escapeAttr(r.id)}')" class="w-full text-left rounded-xl border px-3 py-2.5 ${roleEditor.id === r.id ? "border-indigo-500 bg-indigo-50" : "border-slate-200 bg-white hover:bg-slate-50"}"><div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-900">${escapeHtml(r.name)}</span><span class="text-[10px] text-slate-500">${roleUserCount(r.name)} user${roleUserCount(r.name) === 1 ? "" : "s"}</span></div>${r.description ? `<div class="text-[10px] text-slate-500 mt-0.5 line-clamp-2">${escapeHtml(r.description)}</div>` : ""}</button>`).join("")}
+                <button onclick="newRoleDraft()" class="w-full rounded-xl border border-dashed border-indigo-300 text-indigo-700 hover:bg-indigo-50 px-3 py-2 text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i>New role</button>
+            </div>`;
+            box.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-4 gap-4"><div>${list}</div><div class="lg:col-span-3" id="role-editor"></div></div>`;
+            renderRoleEditor();
+        }
+
+        function selectRoleForEdit(id, silent) {
+            if (!silent && roleEditor.dirty && !confirm("Discard the unsaved changes to this role?")) return;
+            const r = getRoleDefs().find(x => x.id === id);
+            roleEditor = { id: r ? r.id : null, draft: r ? JSON.parse(JSON.stringify(r)) : null, dirty: false, isNew: false };
+            if (!silent) renderRolesManager();
+        }
+
+        function newRoleDraft(copyFrom) {
+            if (roleEditor.dirty && !confirm("Discard the unsaved changes to this role?")) return;
+            const base = copyFrom ? JSON.parse(JSON.stringify(copyFrom)) : { perms: {} };
+            if (!copyFrom) permModules().forEach(m => { base.perms[m.key] = permNone(); });
+            roleEditor = { id: null, isNew: true, dirty: true, draft: { id: "", name: copyFrom ? copyFrom.name + " (copy)" : "", description: copyFrom ? copyFrom.description || "" : "", perms: base.perms } };
+            renderRolesManager();
+            const n = document.getElementById("role-edit-name");
+            if (n) n.focus();
+        }
+
+        function duplicateRole() { if (roleEditor.draft) newRoleDraft(roleEditor.draft); }
+
+        function rolePermOf(mod) {
+            const d = roleEditor.draft;
+            if (!d.perms) d.perms = {};
+            if (!d.perms[mod]) d.perms[mod] = permNone();
+            return d.perms[mod];
+        }
+
+        function setRolePerm(mod, action, on) {
+            const p = rolePermOf(mod);
+            p[action] = !!on;
+            if (action === "view" && !on) { p.add = false; p.edit = false; p.delete = false; }
+            if (action !== "view" && on) p.view = true;
+            roleEditor.dirty = true;
+            renderRoleEditor();
+        }
+
+        function setRoleRow(mod, preset) {
+            const m = permModules().find(x => x.key === mod);
+            const p = rolePermOf(mod);
+            PERM_ACTIONS.forEach(a => { p[a] = preset === "full" ? m.actions.indexOf(a) !== -1 : preset === "view" ? a === "view" : false; });
+            roleEditor.dirty = true;
+            renderRoleEditor();
+        }
+
+        function setRoleAll(preset) {
+            permModules().forEach(m => {
+                const p = rolePermOf(m.key);
+                PERM_ACTIONS.forEach(a => { p[a] = preset === "full" ? m.actions.indexOf(a) !== -1 : preset === "view" ? a === "view" : false; });
+                if (preset === "full") p.hidden = [];
+            });
+            roleEditor.dirty = true;
+            renderRoleEditor();
+        }
+
+        function setRoleTab(mod, tab, show) {
+            const p = rolePermOf(mod);
+            const hidden = permHidden(p);
+            const i = hidden.indexOf(tab);
+            if (show && i !== -1) hidden.splice(i, 1);
+            if (!show && i === -1) hidden.push(tab);
+            p.hidden = hidden;
+            roleEditor.dirty = true;
+            renderRoleEditor();
+        }
+
+        function setRoleField(field, value) {
+            if (!roleEditor.draft) return;
+            roleEditor.draft[field] = value;
+            roleEditor.dirty = true;
+            const st = document.getElementById("role-edit-status");
+            if (st) st.innerHTML = '<span class="text-amber-700"><i class="fa-solid fa-circle-exclamation mr-1"></i>Unsaved changes</span>';
+        }
+
+        function renderRoleEditor() {
+            const box = document.getElementById("role-editor");
+            if (!box) return;
+            const d = roleEditor.draft;
+            if (!d) { box.innerHTML = '<p class="text-xs text-slate-500">Select a role or create a new one.</p>'; return; }
+            const users = roleEditor.isNew ? 0 : roleUserCount((getRoleDefs().find(r => r.id === roleEditor.id) || {}).name);
+            const rows = permModules().map(m => {
+                const p = rolePermOf(m.key);
+                const hidden = permHidden(p);
+                const cells = PERM_ACTIONS.map(a => m.actions.indexOf(a) === -1
+                    ? `<td class="px-2 py-2 text-center text-slate-300">—</td>`
+                    : `<td class="px-2 py-2 text-center"><input type="checkbox" class="w-4 h-4 accent-indigo-600 cursor-pointer" ${p[a] ? "checked" : ""} onchange="setRolePerm('${m.key}','${a}',this.checked)" aria-label="${escapeAttr(m.name + " " + PERM_ACTION_LABEL[a])}"></td>`).join("");
+                const tabs = m.tabs.length ? `<div class="flex flex-wrap gap-1 mt-1.5">${m.tabs.map(([k, label]) => {
+                    const on = hidden.indexOf(k) === -1;
+                    return `<button type="button" onclick="setRoleTab('${m.key}', decodeURIComponent('${encodeURIComponent(k).replace(/'/g, "%27")}'), ${!on})" ${p.view ? "" : "disabled"} class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${!p.view ? "opacity-40 cursor-not-allowed border-slate-200 text-slate-400" : on ? "bg-emerald-50 border-emerald-300 text-emerald-800" : "bg-slate-50 border-slate-200 text-slate-400 line-through"}" title="${on ? "Shown — click to hide" : "Hidden — click to show"}"><i class="fa-solid ${on ? "fa-eye" : "fa-eye-slash"} mr-1"></i>${escapeHtml(label)}</button>`;
+                }).join("")}</div>` : "";
+                return `<tr class="align-top ${p.view ? "" : "bg-slate-50/60"}">
+                    <td class="px-3 py-2"><div class="text-xs font-bold ${p.view ? "text-slate-900" : "text-slate-400"}">${escapeHtml(m.name)}</div>${tabs}</td>
+                    ${cells}
+                    <td class="px-2 py-2 text-right whitespace-nowrap"><button type="button" onclick="setRoleRow('${m.key}','full')" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700">Full</button> <button type="button" onclick="setRoleRow('${m.key}','view')" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700">View</button> <button type="button" onclick="setRoleRow('${m.key}','none')" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700">None</button></td>
+                </tr>`;
+            }).join("");
+            box.innerHTML = `<div class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <label class="text-xs font-bold text-slate-700">Role name<input id="role-edit-name" value="${escapeAttr(d.name || "")}" oninput="setRoleField('name', this.value)" class="table-input mt-1" placeholder="e.g. Lab Analyst"></label>
+                    <label class="text-xs font-bold text-slate-700 sm:col-span-2">Description<input value="${escapeAttr(d.description || "")}" oninput="setRoleField('description', this.value)" class="table-input mt-1" placeholder="What this role is for (shown in the banner after sign-in)"></label>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 text-[11px]"><span class="text-slate-500 font-semibold">Set every module:</span>
+                        <button type="button" onclick="setRoleAll('full')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">Full access</button>
+                        <button type="button" onclick="setRoleAll('view')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">View only</button>
+                        <button type="button" onclick="setRoleAll('none')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">No access</button></div>
+                    <span id="role-edit-status" class="text-[11px]">${roleEditor.dirty ? '<span class="text-amber-700"><i class="fa-solid fa-circle-exclamation mr-1"></i>Unsaved changes</span>' : roleEditor.isNew ? "" : `<span class="text-slate-500">${users} user${users === 1 ? "" : "s"} with this role</span>`}</span>
+                </div>
+                <div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-xs">
+                    <thead class="bg-slate-800 text-white"><tr><th class="px-3 py-2 text-left">Module and its sub-tabs <span class="font-normal text-slate-300">(click a tab to show or hide it)</span></th>${PERM_ACTIONS.map(a => `<th class="px-2 py-2 text-center w-14">${PERM_ACTION_LABEL[a]}</th>`).join("")}<th class="px-2 py-2"></th></tr></thead>
+                    <tbody class="divide-y divide-slate-100">${rows}</tbody></table></div>
+                <p class="text-[11px] text-slate-500">View opens the module. Add, Edit and Delete each need View. <strong>Add</strong> also covers bulk upload, templates, creating profiles and uploading documents; <strong>Edit</strong> covers Drive scan and ticking criteria. The Executive Reports' financial figures also need View on Financial. Help is open to every role.</p>
+                <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                    ${roleEditor.isNew ? "" : `<button type="button" onclick="duplicateRole()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"><i class="fa-solid fa-copy mr-1"></i>Duplicate</button>
+                    <button type="button" onclick="deleteRoleDef()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold"><i class="fa-solid fa-trash mr-1"></i>Delete role</button>`}
+                    ${roleEditor.dirty ? `<button type="button" onclick="selectRoleForEdit(roleEditor.id || ((getRoleDefs()[0] || {}).id), true); renderRolesManager();" class="px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold">Discard</button>` : ""}
+                    <button type="button" onclick="saveRoleDef()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i>Save role</button>
+                </div>
+            </div>`;
+        }
+
+        function saveRoleDef() {
+            if (!isSuperAdmin() || !roleEditor.draft) return;
+            if (!db) { showToast("Cloud database unavailable — the role was not saved.", "rose"); return; }
+            const d = JSON.parse(JSON.stringify(roleEditor.draft));
+            d.name = String(d.name || "").trim();
+            d.description = String(d.description || "").trim();
+            if (!d.name) { showToast("Give the role a name.", "amber"); return; }
+            if (d.name.toLowerCase() === SUPER_ADMIN_ROLE.toLowerCase()) { showToast("“Super Admin” is built in and cannot be used as a role name.", "amber"); return; }
+            const clash = getRoleDefs().find(r => r.name.toLowerCase() === d.name.toLowerCase() && r.id !== roleEditor.id);
+            if (clash) { showToast("A role named “" + d.name + "” already exists.", "amber"); return; }
+            const old = roleEditor.isNew ? null : getRoleDefs().find(r => r.id === roleEditor.id);
+            d.id = old ? old.id : "role_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            d.updatedAt = new Date().toISOString();
+            d.updatedBy = appState.currentUser.username;
+            db.ref("roles/" + d.id).set(sanitizeForFirebase(d)).then(() => {
+                // A renamed role keeps its accounts.
+                if (old && old.name !== d.name) {
+                    (appState.users || []).filter(u => u.role === old.name).forEach(u => {
+                        db.ref("users/" + (u.key || encodeFirebaseKey(u.username)) + "/role").set(d.name).catch(() => {});
+                        u.role = d.name;
+                    });
+                }
+                const others = getRoleDefs().filter(r => r.id !== d.id);
+                roleDefs = others.concat([d]).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+                roleEditor = { id: d.id, draft: JSON.parse(JSON.stringify(d)), dirty: false, isNew: false };
+                logAudit("Administration", old ? "Update" : "Create", (old ? "Updated" : "Created") + " role " + d.name + (old && old.name !== d.name ? " (renamed from " + old.name + ")" : ""), { entity: d.name });
+                showToast("Role “" + d.name + "” saved.", "emerald");
+                refreshPermissionsEverywhere();
+                renderRolesManager();
+            }).catch(err => showToast("Could not save the role: " + ((err && err.message) || err), "rose"));
+        }
+
+        function deleteRoleDef() {
+            if (!isSuperAdmin() || !roleEditor.id) return;
+            const r = getRoleDefs().find(x => x.id === roleEditor.id);
+            if (!r) return;
+            const n = roleUserCount(r.name);
+            if (n) { showToast(n + " user" + (n === 1 ? " has" : "s have") + " this role. Move them to another role first.", "amber"); return; }
+            askConfirm("Delete the role “" + r.name + "”? This cannot be undone.", () => {
+                db.ref("roles/" + r.id).remove().then(() => {
+                    roleDefs = getRoleDefs().filter(x => x.id !== r.id);
+                    roleEditor = { id: null, draft: null, dirty: false };
+                    logAudit("Administration", "Delete", "Deleted role " + r.name, { entity: r.name });
+                    showToast("Role deleted.", "amber");
+                    renderRolesManager();
+                    renderAdminUsers();
+                }).catch(err => showToast("Could not delete the role: " + ((err && err.message) || err), "rose"));
+            });
+        }
+
+        // No Super Admin yet: offer it to the first Admin who signs in.
+        function offerSuperAdminClaim(accounts, user) {
+            if (!db || !user || user.role !== "Admin") return;
+            if ((accounts || []).some(a => a && a.role === SUPER_ADMIN_ROLE)) return;
+            askConfirm("There is no Super Admin yet. Make your account “" + user.username + "” the Super Admin? The Super Admin has access to everything, and is the only role that can manage roles and see or reset passwords.", () => {
+                db.ref("users/" + (user.key || encodeFirebaseKey(user.username)) + "/role").set(SUPER_ADMIN_ROLE).then(() => {
+                    appState.currentUser.role = SUPER_ADMIN_ROLE;
+                    document.getElementById("current-role-pill").innerText = SUPER_ADMIN_ROLE;
+                    logAudit("Administration", "Update", user.username + " became the Super Admin", { entity: user.username });
+                    showToast("You are now the Super Admin.", "emerald");
+                    refreshPermissionsEverywhere();
+                });
+            }, { title: "Set up the Super Admin", okLabel: "Make me Super Admin" });
         }
 
         function loadAdminConfigInputs() {
@@ -16007,7 +16491,7 @@ const defaultMaterials = [
         }
 
         function saveAdminConfig() {
-            if (!canWrite()) return;
+            if (!(canDo("admin", "edit"))) return;
             appState.config.siteNumber = document.getElementById("cfg-site-number").value.trim() || "962001";
             appState.config.sponsorName = document.getElementById("cfg-sponsor-name").value.trim() || "Axiom Bioregistry";
             appState.config.driveUrl = document.getElementById("cfg-drive-url").value.trim() || "https://drive.google.com/drive/folders/1PwlZRf9EnH2h4JNL0idrVc9ksIh4TLjd";
