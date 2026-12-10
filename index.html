@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BioSenses | AXIOM Bioregistry Operations Hub</title>
+    <title>BioSenses Operations Hub</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -97,7 +97,7 @@
                     <i class="fa-solid fa-shield-halved text-2xl"></i>
                 </div>
                 <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">BioSenses SOP Portal</h2>
-                <p class="text-xs text-slate-500">AXIOM PBMC Isolation Security Access Layer</p>
+                <p class="text-xs text-slate-500">BioSenses Security Gate</p>
             </div>
 
             <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
@@ -129,7 +129,7 @@
             </form>
 
             <div class="text-center border-t border-slate-100 pt-4">
-                <p class="text-[11px] text-slate-400">Authorized personnel only. Activity is logged in Firebase.</p>
+                <p class="text-[11px] text-slate-400">Authorized personnel only.</p>
                 <p class="text-[10px] text-slate-400 mt-1">Version <span class="app-version font-mono"></span></p>
             </div>
         </div>
@@ -193,7 +193,7 @@
         <section id="home-view" class="space-y-6">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-extrabold text-slate-900">Operations &amp; Bioregistry Home</h1>
+                    <h1 class="text-2xl font-extrabold text-slate-900">BioSenses Operations Hub | Home</h1>
                     <p class="text-sm text-slate-500 mt-1">Choose a module below. To switch to another module at any time, return to Home first and select the desired module.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -3712,7 +3712,7 @@
 
     <footer class="bg-white border-t border-slate-200 py-4 mt-auto no-print">
         <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
-            BioSenses &amp; AXIOM Bioregistry Operations Hub | Navigate via Home Hub
+            BioSenses &amp; AXIOM Bioregistry Operations Hub | © 2026 BioSenses Medical Labs. All Rights Reserved.
         </div>
     </footer>
 
@@ -9792,7 +9792,7 @@
         const RECORD_STATUS_ALIASES = { "accepted": "Pending Scheduling" };
 
         // Shown on the sign-in screen and in Help, to confirm which copy of the app a browser is running.
-        const APP_VERSION = "2026-12-10.3 (home stats, frozen patient code)";
+        const APP_VERSION = "2026-12-10.3";
         document.addEventListener("DOMContentLoaded", () => document.querySelectorAll(".app-version").forEach(el => { el.innerText = APP_VERSION; }));
 
         // Automatic statuses, applied in the form, on save and to existing cases:
