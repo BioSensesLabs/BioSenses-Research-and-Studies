@@ -354,6 +354,8 @@
                         "Click <strong>Save</strong>."
                     ], true) +
                     helpP("Patients Transactions are <strong>grouped by Patient Code</strong>: each patient has a summary row (count, Paid, Pending, Total) with their transactions under it. Click the summary row to fold or unfold it.") +
+                    helpH("Patients Consolidation") +
+                    helpP("Lists every patient code processed in <strong>SOP Execution</strong> with the patient's Total Paid, Total Pending and Total Transactions Amount from Patients Transactions. Patients with no transaction show <strong>Missing input</strong> in red, so nothing is left unrecorded. Cancelled and Waved Off transactions are not counted. Use the search and the All / Recorded / Missing input filter; <strong>Export</strong> downloads the view to Excel.") +
                     helpH("Medical Tests") +
                     helpSteps(["Type = Medical Tests", "Search tests", "Pick one or more", "Amount = total"], "emerald") +
                     helpP("The list shows every Pricing Agreement item marked <strong>Is Medical Test</strong> (Contracting &amp; Agreements). The amount is the sum of the selected tests' prices and cannot be typed over; the description fills itself unless you write your own. Each transaction keeps the price at the time it was saved.") +
