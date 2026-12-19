@@ -169,6 +169,38 @@
                     </div>
                 </div>
 
+                <!-- Patients consolidation: patients processed in SOP Execution vs their patient transactions (read-only) -->
+                <div id="financial-panel-consolidation" class="hidden space-y-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden max-w-4xl">
+                        <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center gap-2">
+                            <div class="mr-auto">
+                                <h4 class="text-sm font-bold text-slate-900">Patients processed in SOP Execution</h4>
+                                <p id="fin-consol-summary" class="text-[11px] text-slate-500"></p>
+                            </div>
+                            <input type="text" id="fin-consol-search" oninput="renderFinancialConsolidation()" placeholder="Search patient code..." class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-40">
+                            <select id="fin-consol-filter" onchange="renderFinancialConsolidation()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+                                <option value="">All</option>
+                                <option value="recorded">Recorded</option>
+                                <option value="missing">Missing input</option>
+                            </select>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-[13px]">
+                                <thead class="bg-slate-800 text-white font-semibold">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left">Patient Code</th>
+                                        <th class="px-4 py-2 text-right">Total Paid (JOD)</th>
+                                        <th class="px-4 py-2 text-right">Total Pending (JOD)</th>
+                                        <th class="px-4 py-2 text-right">Total Transactions Amount (JOD)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fin-consol-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                                <tfoot id="fin-consol-tfoot" class="bg-slate-50 border-t border-slate-200 font-bold"></tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Batch transactions -->
                 <div id="financial-panel-batch" class="hidden space-y-6">
                     <div id="financial-batch-cards" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>

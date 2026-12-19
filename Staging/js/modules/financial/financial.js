@@ -8,7 +8,8 @@
             { key: "payments", label: "AXIOM Payments" },
             { key: "invoices", label: "Invoices" },
             { key: "patients", label: "Patients Transactions" },
-            { key: "batch", label: "Batch Transactions" }
+            { key: "batch", label: "Batch Transactions" },
+            { key: "consolidation", label: "Patients Consolidation" }
         ];
         let financialTab = "dashboard";
 
@@ -68,9 +69,9 @@
         }
 
         function switchFinancialTab(tab) {
-            tab = firstVisibleTab("financial", tab, ["dashboard", "payments", "invoices", "patients", "batch"]);
+            tab = firstVisibleTab("financial", tab, ["dashboard", "payments", "invoices", "patients", "batch", "consolidation"]);
             financialTab = tab;
-            ["dashboard", "payments", "invoices", "patients", "batch"].forEach(t => {
+            ["dashboard", "payments", "invoices", "patients", "batch", "consolidation"].forEach(t => {
                 const panel = document.getElementById("financial-panel-" + t);
                 if (panel) panel.classList.toggle("hidden", t !== tab);
                 const btn = document.getElementById("financial-tab-" + t);
@@ -85,11 +86,13 @@
                 if (lbl) lbl.textContent = tab === "payments" ? "Add Payment" : tab === "invoices" ? "New Invoice" : "Add Transaction";
             }
             const stFilter = document.getElementById("financial-status-filter");
-            if (stFilter) stFilter.style.display = tab === "payments" || tab === "invoices" ? "none" : "";
+            if (stFilter) stFilter.style.display = tab === "payments" || tab === "invoices" || tab === "consolidation" ? "none" : "";
             const search = document.getElementById("financial-search");
             if (search) search.placeholder = tab === "invoices" ? "Search invoice no., attn., summary..." : tab === "payments" ? "Search payment ID, description, notes..." : tab === "patients" ? "Search patient code, name, description..." : "Search description, type...";
+            // Patients Consolidation is read-only and has its own search: no top search or Add button.
+            if (search) search.style.display = tab === "consolidation" ? "none" : "";
             applyRolePermissions();
-            if (addBtn) addBtn.style.display = tab === "dashboard" ? "none" : "";
+            if (addBtn) addBtn.style.display = tab === "dashboard" || tab === "consolidation" ? "none" : "";
             renderFinancialCurrentTab();
         }
 
@@ -108,6 +111,7 @@
             else if (financialTab === "payments") renderAxiomPaymentsTable();
             else if (financialTab === "invoices") renderInvoicesTable();
             else if (financialTab === "patients") renderFinancialTxTable("patients");
+            else if (financialTab === "consolidation") renderFinancialConsolidation();
             else renderFinancialTxTable("batch");
         }
 
@@ -1170,6 +1174,7 @@
 
         function exportFinancialExcel() {
             if (typeof XLSX === "undefined") { showToast("Excel library unavailable.", "amber"); return; }
+            if (financialTab === "consolidation") { exportFinancialConsolidation(); return; }
             const wb = XLSX.utils.book_new();
             const build = (list, withPatient) => list.map(t => {
                 const row = { "Transaction Type": t.type };
@@ -1193,4 +1198,109 @@
             XLSX.writeFile(wb, "Financial_Transactions_Export.xlsx");
             logAudit("Financial", "Export", "Financial transactions exported to Excel");
             showToast("Financial export downloaded.", "emerald");
+        }
+
+
+        // ==================== PATIENTS CONSOLIDATION (read-only) ====================
+        // Every patient code processed in SOP Execution, with the patient's Paid, Pending and total
+        // transaction amounts from Patients Transactions, or "Missing input" when nothing is recorded.
+        // Cancelled and Waved Off transactions are not counted (Total = Paid + Pending).
+        function finConsolidationRows() {
+            const seen = new Set(), sop = [];
+            const addRecords = list => (Array.isArray(list) ? list : []).forEach(r => {
+                if (!r || typeof r !== "object") return;
+                const key = r.id ? "id:" + r.id : null;
+                if (key && seen.has(key)) return;
+                if (key) seen.add(key);
+                sop.push(r);
+            });
+            addRecords(typeof sopRecordsList !== "undefined" ? sopRecordsList : []);
+            addRecords(appState.sopRecords);
+
+            const patients = new Map();       // upper-case code -> { code, paid, pending, count }
+            let withoutCode = 0;
+            sop.forEach(r => {
+                const code = String(r.patientCode || "").trim();
+                if (!code) { withoutCode++; return; }
+                const k = code.toUpperCase();
+                if (!patients.has(k)) patients.set(k, { code: code, paid: 0, pending: 0, count: 0 });
+            });
+            finData().patientTxns.forEach(t => {
+                const p = patients.get(String((t && t.patientCode) || "").trim().toUpperCase());
+                if (!p) return;
+                const st = normalizeFinStatus(t.status);
+                const amt = Number(t.amount) || 0;
+                if (st === "Paid") { p.paid += amt; p.count++; }
+                else if (st === "Pending") { p.pending += amt; p.count++; }
+            });
+            const rows = [...patients.values()].sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true, sensitivity: "base" }));
+            rows.forEach(p => { p.recorded = p.count > 0; p.total = p.paid + p.pending; });
+            return { rows: rows, withoutCode: withoutCode };
+        }
+
+        function finConsolidationFiltered() {
+            const data = finConsolidationRows();
+            const q = ((document.getElementById("fin-consol-search") || {}).value || "").trim().toLowerCase();
+            const f = ((document.getElementById("fin-consol-filter") || {}).value || "");
+            data.shown = data.rows.filter(p =>
+                (!q || p.code.toLowerCase().includes(q)) &&
+                (!f || (f === "recorded" ? p.recorded : !p.recorded)));
+            return data;
+        }
+
+        function renderFinancialConsolidation() {
+            const tbody = document.getElementById("fin-consol-tbody");
+            if (!tbody) return;
+            const data = finConsolidationFiltered();
+            const all = data.rows, rows = data.shown;
+            const missing = all.filter(p => !p.recorded).length;
+            const summary = document.getElementById("fin-consol-summary");
+            if (summary) {
+                summary.innerHTML = `${all.length} patient${all.length === 1 ? "" : "s"} \u00b7 ${all.length - missing} recorded \u00b7 ` +
+                    `<span class="${missing ? "text-rose-600 font-bold" : ""}">${missing} missing input</span>` +
+                    (data.withoutCode ? ` \u00b7 <span class="text-amber-700">${data.withoutCode} SOP record${data.withoutCode === 1 ? "" : "s"} without a patient code</span>` : "");
+            }
+            const dash = '<span class="text-slate-300">\u2014</span>';
+            const missingBadge = '<span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200"><i class="fa-solid fa-triangle-exclamation"></i>Missing input</span>';
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-8 text-center text-slate-500">${all.length ? "No patients match the current filters." : "No patients have been processed in SOP Execution yet."}</td></tr>`;
+            } else {
+                tbody.innerHTML = rows.map(p => `
+                    <tr class="${p.recorded ? "" : "bg-rose-50/40"}">
+                        <td class="px-4 py-2.5 font-mono font-extrabold text-indigo-700">${escapeHtml(p.code)}</td>
+                        <td class="px-4 py-2.5 text-right">${p.recorded ? `<span class="font-mono font-bold text-emerald-700">${money(p.paid)}</span>` : dash}</td>
+                        <td class="px-4 py-2.5 text-right">${p.recorded ? `<span class="font-mono font-bold text-amber-700">${money(p.pending)}</span>` : dash}</td>
+                        <td class="px-4 py-2.5 text-right">${p.recorded ? `<span class="font-mono font-extrabold text-slate-900">${money(p.total)}</span>` : missingBadge}</td>
+                    </tr>`).join("");
+            }
+            const tfoot = document.getElementById("fin-consol-tfoot");
+            if (tfoot) {
+                const sum = k => rows.reduce((a, p) => a + p[k], 0);
+                tfoot.innerHTML = rows.length ? `<tr>
+                    <td class="px-4 py-3 text-slate-700">Total</td>
+                    <td class="px-4 py-3 text-right font-mono text-emerald-700">${money(sum("paid"))}</td>
+                    <td class="px-4 py-3 text-right font-mono text-amber-700">${money(sum("pending"))}</td>
+                    <td class="px-4 py-3 text-right font-mono text-slate-900">${money(sum("total"))}</td></tr>` : "";
+            }
+        }
+
+        function exportFinancialConsolidation() {
+            const rows = finConsolidationFiltered().shown.map(p => ({
+                "Patient Code": p.code,
+                "Total Paid (JOD)": p.recorded ? Number(p.paid.toFixed(2)) : "",
+                "Total Pending (JOD)": p.recorded ? Number(p.pending.toFixed(2)) : "",
+                "Total Transactions Amount (JOD)": p.recorded ? Number(p.total.toFixed(2)) : "Missing input"
+            }));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ "Patient Code": "", "Total Paid (JOD)": "", "Total Pending (JOD)": "", "Total Transactions Amount (JOD)": "" }]), "Patients Consolidation");
+            XLSX.writeFile(wb, "Financial_Patients_Consolidation.xlsx");
+            logAudit("Financial", "Export", "Patients Consolidation exported to Excel");
+            showToast("Patients Consolidation export downloaded.", "emerald");
+        }
+
+        // Called when SOP Execution records change, so an open Consolidation tab stays current.
+        function refreshFinancialConsolidationIfOpen() {
+            const panel = document.getElementById("financial-panel-consolidation");
+            const mod = document.getElementById("mod-financial");
+            if (financialTab === "consolidation" && panel && mod && !mod.classList.contains("hidden")) renderFinancialConsolidation();
         }
