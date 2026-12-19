@@ -1,0 +1,16 @@
+
+            <!-- ---------------- OPTION D: SURVEY TEMPLATES ---------------- -->
+            <div id="mod-surveys" class="module-panel hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Axiom Case Report Form (CRF v1.0) Templates</h3>
+                        <p class="text-xs text-slate-500">One survey template per disease. It is copied into each new Patient Profile's Survey folder.</p>
+                    </div>
+                    <button type="button" onclick="openSurveyTemplateModal()" data-perm="surveys:add" class="btn-write px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center space-x-2">
+                        <i class="fa-solid fa-upload"></i>
+                        <span>Upload Survey Template</span>
+                    </button>
+                </div>
+
+                <div id="survey-templates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+            </div>

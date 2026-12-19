@@ -6,11 +6,13 @@ using Firebase (Realtime Database + Authentication) from Google's servers.
 ## Folder layout
 
 ```
-index.html              Page layout (all screens and pop-ups) and the list of files to load
-css/                    Styles (loaded in the order shown in index.html)
+index.html              Page head and the ordered list of the app's parts (BS_PARTS); no layout or code
+js/boot/loader.js       Assembles the page from the parts, in order (see "How the page is assembled")
+css/                    Styles
 js/core/                Shared code: settings, data, sync, sign-in, permissions, audit, save handler, helpers
-js/modules/<module>/    One folder per module
-js/addons/              Later additions (side menu, backup, admin tabs, home dashboard)
+js/core/layout/         Shared screens: sign-in, header, Home, module frame, shared pop-ups, footer
+js/modules/<module>/    One folder per module: its screen (.html), its pop-ups (-modals.html) and its code (.js)
+js/addons/              Later additions (side menu, backup, admin tabs, home dashboard): layout notes + code
 assets/                 Logo and tab icons
 legacy/index.html       The previous single-file version (instant rollback, see below)
 docs/                   This document and the change log
@@ -18,10 +20,67 @@ tests/                  Automated checks used before every release
 database.rules.json     Firebase Realtime Database rules (paste into the Firebase console to apply)
 ```
 
+## How the page is assembled
+
+`index.html` keeps the page head (styles, Google libraries, Firebase) and a list of the app's parts in order
+(`window.BS_PARTS`). `js/boot/loader.js` then:
+
+1. downloads all the screen files in parallel;
+2. joins neighbouring screen files back into one text and inserts it, so the browser reads exactly the same layout
+   as the old single file (a screen file can therefore open a container that a later file closes, for example
+   `main-open.html` ... `module-shell-close.html`);
+3. runs the code files in the listed order (neighbouring code files download in parallel, but always run in order);
+4. holds the browser's "page ready" signals (DOMContentLoaded / load, and `document.readyState`) while it works and
+   releases them, in their original order, once everything is in place, as the old page did.
+
+If a file cannot be downloaded, the page shows "The app could not finish loading" with a Reload button.
+Because the parts are downloaded, the app must be opened through a web server (GitHub Pages, or
+`python3 -m http.server` locally), not by double-clicking `index.html`.
+
+### Screens (in page order)
+
+| File | Contains |
+|------|----------|
+| `js/core/layout/login.html` | Sign-in screen |
+| `js/core/layout/header.html` | Top header |
+| `js/core/layout/main-open.html` | Opens the main area; role banner |
+| `js/core/layout/home.html` | Home (dashboard area and module cards) |
+| `js/core/layout/module-shell-open.html` | Module frame: Back to Home, title, Help (opens the module area) |
+| `js/modules/reports/executive-reports.html` | Executive Reports |
+| `js/modules/risks/risks.html` | Risks & Callouts |
+| `js/modules/help/help.html` | Help & Guide |
+| `js/modules/sourcing/sourcing-reference.html` | Sourcing Reference |
+| `js/modules/pipeline/pipeline.html` | Patients Pipeline |
+| `js/modules/recruitment/recruitment.html` | Patient Recruitment |
+| `js/modules/repository/repository.html` | Patient Repository |
+| `js/modules/templates/survey-templates.html` | Survey Templates |
+| `js/modules/templates/icf-templates.html` | ICF Templates |
+| `js/modules/scheduling/scheduling.html` | Patient Scheduling |
+| `js/modules/sop/sop-execution.html` | SOP Execution |
+| `js/modules/patient-dashboard/patient-dashboard.html` | Patients Dashboard |
+| `js/modules/inventory/inventory.html` | Inventory |
+| `js/modules/financial/financial.html` | Financial |
+| `js/modules/contracting/contracting.html` | Contracting & Agreements |
+| `js/modules/admin/administration.html` | Administration |
+| `js/core/layout/module-shell-close.html` | Closes the module area and the main area |
+| `js/core/layout/account-modals.html` | Switch to email sign-in, reset password pop-ups |
+| `js/core/layout/record-modal.html` | Shared add/edit record pop-up |
+| `js/core/layout/bulk-upload-inputs.html` | Hidden file pickers for bulk uploads |
+| `js/modules/inventory/inventory-modals.html` | Supplier and inventory item pop-ups |
+| `js/modules/financial/financial-modals.html` | Invoice and financial transaction pop-ups |
+| `js/modules/repository/repository-modals.html` | Patient profile, Drive scan and document upload pop-ups |
+| `js/modules/risks/risks-modals.html` | Risk and risk update pop-ups |
+| `js/modules/contracting/contracting-modals.html` | Agreement pop-up |
+| `js/core/layout/confirm-and-toast.html` | Confirmation pop-up and notification toast |
+| `js/core/layout/footer.html` | Footer |
+
+Then the code files below run in order. The add-ons each bring a small layout file (`js/addons/*.html`, the side
+menu itself and notes) and a style sheet, inserted at the same point as in the old page.
+
 ## Load order (important)
 
 The JavaScript files are classic scripts that share one global scope, exactly like the single file they came from.
-Buttons in `index.html` call functions by name (for example `onclick="openModule('sop')"`), so those functions are global.
+Buttons in the screen files call functions by name (for example `onclick="openModule('sop')"`), so those functions are global.
 **The files must load in this order**; a later file may use anything from an earlier one.
 
 | # | File | Contains |
@@ -73,16 +132,17 @@ Buttons in `index.html` call functions by name (for example `onclick="openModule
 
 ## Releasing a change
 
-1. Change the files.
-2. Raise the version in `index.html` (the `?v=` value on every file link, for example `?v=2026.12.19-2`),
-   so browsers never mix old and new files.
-3. Upload to GitHub. GitHub Pages publishes within a minute or two; reload with Ctrl+F5.
-4. Add a line to `docs/CHANGELOG.md`.
+1. Change the files (a module's screen and code are both in `js/modules/<module>/`).
+2. Raise the version in `index.html`: replace the old version text everywhere in the file (the `?v=` values in the
+   head and `BS_APP_VERSION`, for example `2026.12.19-2` → `2026.12.19-3`), so browsers never mix old and new files.
+3. Run the automated checks in `tests/`.
+4. Upload to GitHub. GitHub Pages publishes within a minute or two; reload with Ctrl+F5.
+5. Add a line to `docs/CHANGELOG.md`.
 
 ## Rolling back
 
 - Fastest: in GitHub, open the commit history and click **Revert** on the last change.
-- Emergency: `legacy/index.html` is the complete previous version (same Firebase data). Open
+- Emergency: `legacy/index.html` is the complete single-file version from before the restructuring (same Firebase data). Open
   `https://hub.biosenseslabs.com/legacy/` to keep working, or copy it over `index.html` in the repository root.
 
 ## How the split was verified
@@ -91,3 +151,13 @@ Buttons in `index.html` call functions by name (for example `onclick="openModule
 - An automatic check confirmed no code that runs while the page loads depends on a file loaded after it.
 - With the same test data, every screen (sign-in, Home, all 15 modules, the recruitment form) produced
   identical content in the old and new versions, and the full regression suite passed.
+
+## How the screen split was verified (2026.12.19-2)
+
+- Joining the screen files and code links in order reproduces the previous page layout exactly.
+- Right after start-up, the complete page is identical to the previous version; every screen (sign-in, Home,
+  side menu, all 15 modules, the recruitment form) and the app data are identical to both the previous version and
+  `legacy/index.html` (apart from the random id of audit entries, which differs on every run).
+- Screenshots are pixel-identical; the full regression suite passes.
+- `tests/t_loader.py` checks the loader against the browser's own behaviour, with slow files and slow images,
+  and checks the Reload message when a file cannot be downloaded.

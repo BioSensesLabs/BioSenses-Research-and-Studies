@@ -1,0 +1,1504 @@
+
+<!-- ---------------- OPTION G: SOP EXECUTION (LOGIC PORTED FROM index (18).html) ---------------- -->
+            <div id="mod-sop" class="module-panel hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-2 no-print">
+                    <div class="flex flex-wrap gap-2">
+                        <button id="sop-tab-entry" onclick="switchSopTab('entry')" class="px-4 py-2 rounded-lg text-xs font-bold bg-blue-600 text-white">SOP Execution Form</button>
+                        <button id="sop-tab-historical" onclick="switchSopTab('historical')" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Historical Logs</button>
+                        <button id="sop-tab-analytics" onclick="switchSopTab('analytics')" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Analytics Dashboard</button>
+                    </div>
+                    <span class="text-[11px] font-semibold text-slate-500">Doc ID: AXIOM-PBMC-SOP-001 &middot; Steps 1&ndash;53</span>
+                </div>
+
+<!-- ==================== TAB 1: SOP ENTRY FORM ==================== -->
+    <div id="sop-panel-entry" class="space-y-6">
+        <input type="hidden" id="active-edit-id" value="">
+        <input type="hidden" id="permanent-edit-key" value="">
+        
+        <!-- EDITING STATUS / ACTION BANNER -->
+        <div id="edit-mode-banner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 flex justify-between items-center no-print">
+            <div class="flex items-center space-x-3">
+                <div class="bg-amber-500 text-white p-2 rounded-lg">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+                <div>
+                    <h4 id="edit-mode-title" class="font-bold text-amber-900 text-sm">Editing Existing Record</h4>
+                    <p class="text-xs text-amber-700"><span id="edit-mode-subtitle">You are currently modifying record ID:</span> <span id="editing-sample-id-label" class="font-mono font-bold"></span></p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <button id="banner-save-btn" onclick="saveRecordToFirebase()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow transition-colors">
+                    <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Changes
+                </button>
+                <button id="banner-edit-btn" onclick="switchSopViewToEdit()" class="hidden px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow transition-colors">
+                    <i class="fa-solid fa-pen mr-1.5"></i> Edit This Record
+                </button>
+                <button id="banner-close-btn" onclick="cancelEditMode()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-lg transition-colors">
+                    <i class="fa-solid fa-xmark mr-1.5"></i> Close / Cancel Edit
+                </button>
+            </div>
+        </div>
+
+        <!-- HEADER SECTION -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+            <div class="space-y-1.5">
+                <div class="flex items-center gap-2">
+                    <span class="inline-block bg-blue-50 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-full border border-blue-200 tracking-wide uppercase">Standard Operating Procedure</span>
+                    <span class="text-xs text-slate-400 font-medium">Doc ID: AXIOM-PBMC-SOP-001</span>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">PBMC Isolation and Cryopreservation</h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 w-full lg:w-auto justify-end">
+                <div class="bg-slate-900 text-white px-4 py-2.5 rounded-xl flex items-center space-x-3 shadow-sm border border-slate-800">
+                    <div class="bg-blue-600 text-white p-2 rounded-lg flex items-center justify-center">
+                        <i class="fa-solid fa-barcode text-base"></i>
+                    </div>
+                    <div>
+                        <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Active Sample ID</div>
+                        <div class="font-mono font-bold tracking-wider text-sm text-blue-400 select-all" id="barcode-display-box">XX-RA-001-PBMC</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 space-x-1 no-print">
+                    <button id="toolbar-new-btn" onclick="createNewRecordMode()" title="Create New Record" class="group relative px-3 h-10 flex items-center space-x-1.5 rounded-lg hover:bg-white text-blue-600 font-semibold text-xs transition-all shadow-sm">
+                        <i class="fa-solid fa-plus text-sm"></i>
+                        <span>New Record</span>
+                    </button>
+                    <div class="w-[1px] h-5 bg-slate-300"></div>
+                    <button id="toolbar-clear-btn" onclick="clearSopForm()" title="Clear Form" class="group relative w-10 h-10 flex items-center justify-center rounded-lg hover:bg-white text-slate-600 hover:text-rose-600 transition-all shadow-sm">
+                        <i class="fa-solid fa-rotate-left text-sm"></i>
+                        <span class="absolute -bottom-8 bg-slate-800 text-white text-[10px] px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-20">Clear Form</span>
+                    </button>
+                    <div class="w-[1px] h-5 bg-slate-300"></div>
+                    <button onclick="window.print()" title="Print Document" class="group relative w-10 h-10 flex items-center justify-center rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 transition-all shadow-sm">
+                        <i class="fa-solid fa-print text-sm"></i>
+                        <span class="absolute -bottom-8 bg-slate-800 text-white text-[10px] px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-20">Print Document</span>
+                    </button>
+                    <div class="w-[1px] h-5 bg-slate-300"></div>
+                    <button id="toolbar-save-btn" onclick="saveRecordToFirebase()" title="Save Record" class="group relative w-10 h-10 flex items-center justify-center rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition-all shadow-sm">
+                        <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
+                        <span class="absolute -bottom-8 bg-slate-800 text-white text-[10px] px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-20">Save Record</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 0: PATIENT SELECTION (disease -> eligible patient code) -->
+        <div id="sop-patient-panel" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center border-b pb-3">
+                <span class="w-7 h-7 bg-slate-900 text-white rounded-full flex items-center justify-center text-sm mr-2.5">0</span>
+                Patient Selection
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1 text-sm">Disease <span class="text-[10px] font-semibold text-rose-600">choose first</span></label>
+                    <select id="sop-disease-select" onchange="onSopDiseaseChange()" class="table-input">
+                        <option value="">-- Select Disease --</option>
+                    </select>
+                    <p class="text-[11px] text-slate-500 mt-1">Patient codes are filtered to this disease.</p>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1 text-sm">Patient Code</label>
+                    <input type="text" id="sop-patient-code" list="sop-patient-code-options" oninput="onSopPatientCodeInput()"
+                           onchange="onSopPatientCodeInput()" autocomplete="off" disabled
+                           class="table-input font-mono font-bold text-blue-700 bg-slate-50"
+                           placeholder="Select a disease first">
+                    <datalist id="sop-patient-code-options"></datalist>
+                    <p class="text-[11px] text-slate-500 mt-1">Type part or all of the code — matches appear below.</p>
+                </div>
+            </div>
+
+            <div id="sop-patient-matches" class="hidden border border-slate-200 rounded-xl overflow-hidden">
+                <div class="bg-slate-100 px-3 py-2 text-[11px] font-bold text-slate-600 uppercase tracking-wide">Matching patient codes</div>
+                <div id="sop-patient-match-list" class="max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+            </div>
+
+            <div id="sop-patient-note" class="text-xs font-semibold text-slate-500"></div>
+
+            <div id="sop-autofill-summary" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+                <div><div class="text-[10px] font-bold text-slate-500 uppercase">Site Code</div><div id="sop-autofill-site" class="font-mono font-bold text-slate-900">BS</div></div>
+                <div><div class="text-[10px] font-bold text-slate-500 uppercase">Condition / Disease Code</div><div id="sop-autofill-condition" class="font-mono font-bold text-slate-900">—</div></div>
+                <div><div class="text-[10px] font-bold text-slate-500 uppercase">Patient Identifier</div><div id="sop-autofill-patient" class="font-mono font-bold text-slate-900">—</div></div>
+            </div>
+        </div>
+
+        <!-- SECTION 1: CRITICAL RULES -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center border-b pb-3">
+                <span class="w-7 h-7 bg-amber-500 text-white rounded-full flex items-center justify-center text-sm mr-2.5">1</span>
+                Critical Rules - Mandatory Before Processing
+            </h3>
+            <div class="grid grid-cols-1 gap-3 text-sm text-slate-700">
+                <label class="flex items-start space-x-3 p-2.5 bg-amber-50/50 rounded-lg border border-amber-100 cursor-pointer">
+                    <input type="checkbox" id="rule-1" class="mt-1 h-4 w-4 rounded text-blue-600 focus:ring-blue-500">
+                    <span>All reagents and collected blood must be at room temperature (RT) before PBMC isolation.</span>
+                </label>
+                <label class="flex items-start space-x-3 p-2.5 bg-amber-50/50 rounded-lg border border-amber-100 cursor-pointer">
+                    <input type="checkbox" id="rule-2" class="mt-1 h-4 w-4 rounded text-blue-600 focus:ring-blue-500">
+                    <span>After blood collection, allow the blood to rest on the bench for 30 minutes before processing, ensuring the total resting time does not exceed 1 hour.</span>
+                </label>
+                <label class="flex items-start space-x-3 p-2.5 bg-amber-50/50 rounded-lg border border-amber-100 cursor-pointer">
+                    <input type="checkbox" id="rule-3" class="mt-1 h-4 w-4 rounded text-blue-600 focus:ring-blue-500">
+                    <span>If blood was collected a day earlier, place it on a shaker in the refrigerator overnight, then allow it to warm at the bench for 1–2 hours before processing so it reaches RT.</span>
+                </label>
+                <label class="flex items-start space-x-3 p-2.5 bg-amber-50/50 rounded-lg border border-amber-100 cursor-pointer">
+                    <input type="checkbox" id="rule-4" class="mt-1 h-4 w-4 rounded text-blue-600 focus:ring-blue-500">
+                    <span style="color: red; font-weight: bold;">All subsequent procedures must use sterile technique and sterile materials. Except for cell counting and centrifugation, perform the steps inside the Biosafety Cabinet.</span>
+                </label>
+                <label class="flex items-start space-x-3 p-2.5 bg-amber-50/50 rounded-lg border border-amber-100 cursor-pointer">
+                    <input type="checkbox" id="rule-5" class="mt-1 h-4 w-4 rounded text-blue-600 focus:ring-blue-500">
+                    <span>Label every tube. Cryovial nomenclature: Site Code – Condition – Patient Identifier # – Sample Type.<br><em class="text-slate-500 text-xs">Example: XX-RA-001-PBMC or XX-RA-001-Plasma or XX-RA-001-Serum.</em></span>
+                </label>
+                <label class="flex items-start space-x-3 p-2.5 bg-amber-50/50 rounded-lg border border-amber-100 cursor-pointer">
+                    <input type="checkbox" id="rule-6" class="mt-1 h-4 w-4 rounded text-blue-600 focus:ring-blue-500">
+                    <span>Prepare the waste container with 10% bleach solution.</span>
+                </label>
+                <label class="flex items-start space-x-3 p-2.5 bg-amber-50/50 rounded-lg border border-amber-100 cursor-pointer">
+                    <input type="checkbox" id="rule-7" class="mt-1 h-4 w-4 rounded text-blue-600 focus:ring-blue-500">
+                    <span>When layering diluted blood onto Ficoll, do not mix the layers. If the interface is disrupted, stop and follow the recovery instruction in this SOP.</span>
+                </label>
+                <label class="flex items-start space-x-3 p-2.5 bg-amber-50/50 rounded-lg border border-amber-100 cursor-pointer">
+                    <input type="checkbox" id="rule-8" class="mt-1 h-4 w-4 rounded text-blue-600 focus:ring-blue-500">
+                    <span>From Step 35 onward, keep cells on crushed ice at all times. During cell counting, keep the 10 mL cell suspension on ice until the final centrifugation in Step 44, after volume calculations are completed.</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- SECTION 2: SAMPLE IDENTIFICATION AND CHAIN OF CUSTODY -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center border-b pb-3">
+                <span class="w-7 h-7 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm mr-2.5">2</span>
+                Sample Identification and Chain of Custody
+            </h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                            <th class="p-2.5 w-1/3">Field</th>
+                            <th class="p-2.5">Record</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <tr>
+                            <td class="p-2.5 font-medium text-slate-700">Site Code</td>
+                            <td class="p-2"><input type="text" id="custody-site-code" class="table-input" value="BS" placeholder="e.g. XX"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2.5 font-medium text-slate-700">Condition / Disease Code</td>
+                            <td class="p-2"><input type="text" id="custody-condition" class="table-input" placeholder="e.g. RA"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2.5 font-medium text-slate-700">Patient Identifier</td>
+                            <td class="p-2"><input type="text" id="custody-patient-id" class="table-input" placeholder="e.g. 001"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2.5 font-medium text-slate-700">Sample Type</td>
+                            <td class="p-2">
+                                <select id="custody-sample-type" class="table-input">
+                                    <option value="Whole Blood">Whole Blood</option>
+                                    <option value="Plasma">Plasma</option>
+                                    <option value="PBMC">PBMC</option>
+                                    <option value="Urine">Urine</option>
+                                     <option value="Serum">Serum</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="p-2.5 font-medium text-slate-700">Collection Date</td>
+                            <td class="p-2"><input type="date" id="custody-collection-date" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2.5 font-medium text-slate-700">Collection Time</td>
+                            <td class="p-2"><input type="time" id="custody-collection-time" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2.5 font-medium text-slate-700">Processing Start Date</td>
+                            <td class="p-2"><input type="date" id="custody-proc-date" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2.5 font-medium text-slate-700">Processing Start Time</td>
+                            <td class="p-2"><input type="time" id="custody-proc-time" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2.5 font-medium text-slate-700">Operator</td>
+                            <td class="p-2"><input type="text" id="custody-operator" class="table-input" placeholder="Operator name/initials"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2.5 font-medium text-slate-700">Second Checker (if applicable)</td>
+                            <td class="p-2"><input type="text" id="custody-checker" class="table-input" placeholder="Second checker initials"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-xs text-slate-500 italic mt-2">
+                Collect 5 tubes per participant: 4 K2 EDTA tubes (10 mL) and 1 plain SST (10 mL) unless indicated otherwise in Disease's CRF/Survey sheet. Immediately label all tubes. Gently invert EDTA tubes after collection to mix with anticoagulants. Handle plain SST tubes according to the applicable serum-processing procedure. Record collection date and time.
+            </p>
+        </div>
+
+        <!-- SECTION 3: REAGENTS AND MATERIALS CHECKLIST -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center">
+                    <span class="w-7 h-7 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm mr-2.5">3</span>
+                    Required Materials and Equipment
+                </h3>
+                <button id="add-equipment-btn" onclick="addEquipmentRow()" class="text-xs bg-blue-50 text-blue-600 hover:bg-blue-100 font-semibold px-3 py-1.5 rounded-md border border-blue-200 transition-colors no-print">
+                    <i class="fa-solid fa-plus mr-1"></i> Add Custom Item
+                </button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                            <th class="p-2.5">Item</th>
+                            <th class="p-2.5">Pre-use QC / Status</th>
+                            <th class="p-2.5 w-12 text-center no-print"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="materials-tbody" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION 4: PRE-PROCESSING READINESS CHECKLIST -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center border-b pb-3">
+                <span class="w-7 h-7 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm mr-2.5">4</span>
+                Pre-Processing Readiness Checklist
+            </h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                            <th class="p-2.5">Pre-processing timestamp / check</th>
+                            <th class="p-2.5 w-64">Time / Result</th>
+                            <th class="p-2.5 w-36">Initials</th>
+                        </tr>
+                    </thead>
+                    <tbody id="readiness-tbody" class="divide-y divide-slate-200">
+                        <tr>
+                            <td class="p-2 font-medium">Reagent RT confirmed</td>
+                            <td class="p-2"><input type="time" id="ready-reagent-rt-time" class="table-input"></td>
+                            <td class="p-2"><input type="text" id="ready-reagent-rt-init" class="table-input" placeholder="Initials"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Blood RT confirmed</td>
+                            <td class="p-2"><input type="time" id="ready-blood-rt-time" class="table-input"></td>
+                            <td class="p-2"><input type="text" id="ready-blood-rt-init" class="table-input" placeholder="Initials"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">BSC ready</td>
+                            <td class="p-2"><input type="time" id="ready-bsc-time" class="table-input"></td>
+                            <td class="p-2"><input type="text" id="ready-bsc-init" class="table-input" placeholder="Initials"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Centrifuge set to 37°C</td>
+                            <td class="p-2"><input type="text" id="ready-cent-37-res" class="table-input" placeholder="Result/Time"></td>
+                            <td class="p-2"><input type="text" id="ready-cent-37-init" class="table-input" placeholder="Initials"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Centrifuge set to 4°C</td>
+                            <td class="p-2"><input type="text" id="ready-cent-4-res" class="table-input" placeholder="Result/Time"></td>
+                            <td class="p-2"><input type="text" id="ready-cent-4-init" class="table-input" placeholder="Initials"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Cryovials labeled</td>
+                            <td class="p-2"><input type="text" id="ready-cryovials-res" class="table-input" placeholder="Result/Time"></td>
+                            <td class="p-2"><input type="text" id="ready-cryovials-init" class="table-input" placeholder="Initials"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Freezing container ready</td>
+                            <td class="p-2"><input type="text" id="ready-freezer-res" class="table-input" placeholder="Result/Time"></td>
+                            <td class="p-2"><input type="text" id="ready-freezer-init" class="table-input" placeholder="Initials"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION 5: SAMPLE PROCESSING CHECKLIST -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-6">
+            <div class="border-b pb-3">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center">
+                    <span class="w-7 h-7 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm mr-2.5">5</span>
+                    Sample Processing Checklist
+                </h3>
+                <p class="text-xs text-slate-500 mt-1">Complete for Every Sample. Use one copy of Sections 5-8 for every participant/sample.</p>
+            </div>
+
+            <!-- Section 5 Header Table -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Sample ID</label>
+                    <input type="text" id="procHeaderSampleId" name="procHeaderSampleId" class="table-input bg-white font-mono font-bold text-blue-700" readonly>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Collection Time</label>
+                    <input type="time" name="procHeaderCollTime" class="table-input bg-white">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Processing Start</label>
+                    <input type="time" name="procHeaderStartTime" class="table-input bg-white">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Processing End</label>
+                    <input type="time" name="procHeaderEndTime" class="table-input bg-white">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Operator</label>
+                    <input type="text" name="procHeaderOperator" class="table-input bg-white" placeholder="Operator initials">
+                </div>
+            </div>
+               <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Observation through collection or processing </label>
+                    <input type="text" name="procHeaderObservations" class="table-input bg-white" placeholder="Please mention any observations through collection or processing ">
+                </div>
+
+            <!-- 5.1 Plasma Collection and Blood Dilution -->
+            <div class="space-y-3">
+                <h4 class="font-bold text-md text-blue-900 bg-blue-50 p-2.5 rounded-lg border border-blue-100">5.1 Plasma Collection and Blood Dilution</h4>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                                <th class="p-2 w-12 text-center">Step</th>
+                                <th class="p-2">Action</th>
+                                <th class="p-2 w-80">Record</th>
+                                <th class="p-2 w-16 text-center">Done</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            <tr data-step="1">
+                                <td class="p-2 text-center font-bold">1</td>
+                                <td class="p-2">Centrifuge 2 of the 4 EDTA blood tubes at 2000 rpm for 10 minutes. Unless indicated in the Disease's CRF/Survey sheet to collect plasma from all tubes.</td>
+                                <td class="p-2 flex gap-2">
+                                    <input type="time" class="table-input" placeholder="Start">
+                                    <input type="time" class="table-input" placeholder="End">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="2">
+                                <td class="p-2 text-center font-bold">2</td>
+                                <td class="p-2">Collect plasma (top layer) into a labeled tube and aliquot into 2–4 labeled cryovials, each containing 1 mL; store cryovials in the freezing container.</td>
+                                <td class="p-2"><input type="time" class="table-input"></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="3">
+                                <td class="p-2 text-center font-bold">3</td>
+                                <td class="p-2">Replace the same volume removed as plasma with sterile PBS or sterile NaCl 0.9%. Invert to mix.</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="text" class="table-input" placeholder="Volume removed: mL">
+                                    <input type="text" class="table-input" placeholder="Replacement: mL">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="4">
+                                <td class="p-2 text-center font-bold">4</td>
+                                <td class="p-2">Measure and record total blood volume in all tubes.</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="number" id="step-4-blood-vol" oninput="calculateFicoll()" class="table-input" placeholder="Total blood: mL">
+                                    <input type="time" class="table-input">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="5">
+                                <td class="p-2 text-center font-bold">5</td>
+                                <td class="p-2">Add an equal volume of sterile PBS or sterile NaCl 0.9% (1:1).</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="number" id="step-5-Sterile-vol" oninput="calculateFicoll()" class="table-input" placeholder="PBS/saline added: mL">
+                                    <input type="time" class="table-input">
+                                   
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="6">
+                                <td class="p-2 text-center font-bold">6</td>
+                                <td class="p-2">Mix gently by inversion. Do not vortex.</td>
+                                <td class="p-2"><input type="time" class="table-input"></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="7">
+                                <td class="p-2 text-center font-bold">7</td>
+                                <td class="p-2">Centrifuge the plain SST blood collection tube at 2000 rpm for 10 min.</td>
+                                <td class="p-2"><input type="time" class="table-input"></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="8">
+                                <td class="p-2 text-center font-bold">8</td>
+                                <td class="p-2">Collect serum from the serum layer. Transfer 1 mL of serum into each cryovial. ≥ 2 vials of 1 mL aliquots.</td>
+                                <td class="p-2"><input type="time" class="table-input"></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="9">
+                                <td class="p-2 text-center font-bold">9</td>
+                                <td class="p-2">Store cryovial in the freezing container.</td>
+                                <td class="p-2"><input type="time" class="table-input"></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5.2 Ficoll Tube Selection and Layering -->
+            <div class="space-y-3">
+                <h4 class="font-bold text-md text-blue-900 bg-blue-50 p-2.5 rounded-lg border border-blue-100">5.2 Ficoll Tube Selection and Layering</h4>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                                <th class="p-2 w-12 text-center">Step</th>
+                                <th class="p-2">Action</th>
+                                <th class="p-2 w-80">Record</th>
+                                <th class="p-2 w-16 text-center">Done</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            <tr data-step="10">
+                                <td class="p-2 text-center font-bold">10</td>
+                                <td class="p-2">Select tube according to diluted blood volume: &lt;9 mL diluted blood → 15 mL tube; ≥20 mL diluted blood → 50 mL tube.</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="text" id="step-10-dil-vol" class="table-input" placeholder="Diluted blood: mL" readonly>
+                                    <div class="flex gap-4 text-xs font-semibold mt-1">
+                                        <label><input type="radio" name="tube_size" value="15mL"> 15 mL tube</label>
+                                        <label><input type="radio" name="tube_size" value="50mL"> 50 mL tube</label>
+                                    </div>
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="11">
+                                <td class="p-2 text-center font-bold">11</td>
+                                <td class="p-2">Calculate Ficoll volume as diluted blood volume ÷ 2.</td>
+                                <td class="p-2"><input type="text" id="step-11-ficoll-calc" class="table-input font-semibold text-blue-700" placeholder="Calculation: ÷ 2 = mL" readonly></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="12">
+                                <td class="p-2 text-center font-bold">12</td>
+                                <td class="p-2">Add the calculated Ficoll volume to the appropriate empty centrifuge tube. Label the tube for the designated sample to be used.</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="text" id="step-12-ficoll-added" class="table-input" placeholder="Ficoll added: mL">
+                                    <input type="time" class="table-input">
+                                    <label class="flex items-center text-xs font-semibold"><input type="checkbox" class="mr-1.5"> Tube labeled with sample ID</label>
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="13">
+                                <td class="p-2 text-center font-bold">13</td>
+                                <td class="p-2">Set pipettor dispensing to gravity or the lowest speed.</td>
+                                <td class="p-2 space-y-1">
+                                    <label class="flex items-center text-xs font-semibold"><input type="checkbox" class="mr-1.5"> Setting verified</label>
+                                    <input type="time" class="table-input">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="14">
+                                <td class="p-2 text-center font-bold">14</td>
+                                <td class="p-2">Use suitable serological pipette: ≤9 mL diluted blood → 10 mL pipette; ≥13 mL → 25 mL pipette. Slowly layer diluted blood over Ficoll.</td>
+                                <td class="p-2 space-y-1">
+                                    <div class="flex gap-4 text-xs font-semibold">
+                                        <label><input type="radio" name="pipette_size" value="10mL"> 10 mL pipette</label>
+                                        <label><input type="radio" name="pipette_size" value="25mL"> 25 mL pipette</label>
+                                    </div>
+                                    <input type="time" class="table-input">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="15">
+                                <td class="p-2 text-center font-bold">15</td>
+                                <td class="p-2">Do not exceed 30 mL diluted blood in a 50 mL tube containing 15 mL Ficoll.</td>
+                                <td class="p-2"><input type="text" class="table-input" placeholder="Volume check: mL"></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="16">
+                                <td class="p-2 text-center font-bold">16</td>
+                                <td class="p-2">Add diluted blood slowly down the tube wall; establish an approximately 3 mL layer dropwise, then continue with slow steady flow.</td>
+                                <td class="p-2"><input type="time" class="table-input"></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="17">
+                                <td class="p-2 text-center font-bold">17</td>
+                                <td class="p-2">Confirm two distinct layers: Diluted blood on top, Ficoll at the bottom. Make sure to not disturb the interface.</td>
+                                <td class="p-2 space-y-1">
+                                    <div class="flex gap-4 text-xs font-semibold">
+                                        <label><input type="radio" name="interface_intact" value="Yes"> Interface intact: Yes</label>
+                                        <label><input type="radio" name="interface_intact" value="No"> No</label>
+                                    </div>
+                                    <input type="time" class="table-input">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5.3 Ficoll Centrifugation -->
+            <div class="space-y-3">
+                <h4 class="font-bold text-md text-blue-900 bg-blue-50 p-2.5 rounded-lg border border-blue-100">5.3 Ficoll Centrifugation</h4>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                                <th class="p-2 w-12 text-center">Step</th>
+                                <th class="p-2">Action</th>
+                                <th class="p-2 w-80">Record</th>
+                                <th class="p-2 w-16 text-center">Done</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            <tr data-step="18">
+                                <td class="p-2 text-center font-bold">18</td>
+                                <td class="p-2">Set centrifuge to LOWEST acceleration and LOWEST brake.</td>
+                                <td class="p-2"><label class="flex items-center text-xs font-semibold"><input type="checkbox" class="mr-1.5"> Verified</label></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="19">
+                                <td class="p-2 text-center font-bold">19</td>
+                                <td class="p-2">Confirm centrifuge is at least room temperature or warmed to 37°C as specified in the supplied SOP.</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="text" class="table-input" placeholder="Actual temp: °C">
+                                    <input type="time" class="table-input">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="20">
+                                <td class="p-2 text-center font-bold">20</td>
+                                <td class="p-2">Use the validated programmed centrifuge method for the instrument and double-check the selected program before START.</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="text" class="table-input" placeholder="Program ID:">
+                                    <input type="text" class="table-input" placeholder="Verified by:">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="21">
+                                <td class="p-2 text-center font-bold">21</td>
+                                <td class="p-2">Centrifuge at 2500 rpm for 20 minutes.</td>
+                                <td class="p-2 space-y-1">
+                                    <div class="flex gap-2">
+                                        <input type="time" class="table-input" placeholder="Start">
+                                        <input type="time" class="table-input" placeholder="End">
+                                    </div>
+                                    <input type="text" class="table-input" placeholder="Temp °C">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5.4 Separation QC Check -->
+            <div class="space-y-3">
+                <h4 class="font-bold text-md text-blue-900 bg-blue-50 p-2.5 rounded-lg border border-blue-100">5.4 Separation QC Check</h4>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                                <th class="p-2.5">QC Check</th>
+                                <th class="p-2.5">Result / Time / Initials</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr>
+                                <td class="p-2 font-medium">Plasma top layer visible</td>
+                                <td class="p-2 space-y-1">
+                                    <div class="flex items-center space-x-4 text-xs font-semibold">
+                                        <label><input type="radio" name="qc_plasma" value="Yes"> Yes</label>
+                                        <label><input type="radio" name="qc_plasma" value="No"> No</label>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <input type="time" class="table-input">
+                                        <input type="text" class="table-input" placeholder="Initials">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-medium">PBMC interface visible as a thin cloudy white layer</td>
+                                <td class="p-2 space-y-1">
+                                    <div class="flex items-center space-x-4 text-xs font-semibold">
+                                        <label><input type="radio" name="qc_pbmc" value="Yes"> Yes</label>
+                                        <label><input type="radio" name="qc_pbmc" value="No"> No</label>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <input type="time" class="table-input">
+                                        <input type="text" class="table-input" placeholder="Initials">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-medium">Ficoll layer visible</td>
+                                <td class="p-2 space-y-1">
+                                    <div class="flex items-center space-x-4 text-xs font-semibold">
+                                        <label><input type="radio" name="qc_ficoll" value="Yes"> Yes</label>
+                                        <label><input type="radio" name="qc_ficoll" value="No"> No</label>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <input type="time" class="table-input">
+                                        <input type="text" class="table-input" placeholder="Initials">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-medium">RBC/granulocyte layer visible at bottom</td>
+                                <td class="p-2 space-y-1">
+                                    <div class="flex items-center space-x-4 text-xs font-semibold">
+                                        <label><input type="radio" name="qc_rbc" value="Yes"> Yes</label>
+                                        <label><input type="radio" name="qc_rbc" value="No"> No</label>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <input type="time" class="table-input">
+                                        <input type="text" class="table-input" placeholder="Initials">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-medium">PBMC interface suitable for collection</td>
+                                <td class="p-2 space-y-1">
+                                    <div class="flex items-center space-x-4 text-xs font-semibold">
+                                        <label><input type="radio" name="qc_suitable" value="Yes"> Yes</label>
+                                        <label><input type="radio" name="qc_suitable" value="No"> No</label>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <input type="time" class="table-input">
+                                        <input type="text" class="table-input" placeholder="Initials">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-medium">If PBMC layer is not visible: supervisor notified</td>
+                                <td class="p-2 space-y-1">
+                                    <div class="flex items-center space-x-4 text-xs font-semibold">
+                                        <label><input type="radio" name="qc_supervisor" value="Yes"> Yes</label>
+                                        <label><input type="radio" name="qc_supervisor" value="N/A"> N/A</label>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <input type="time" class="table-input">
+                                        <input type="text" class="table-input" placeholder="Initials">
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5.5 PBMC Collection -->
+            <div class="space-y-3">
+                <h4 class="font-bold text-md text-blue-900 bg-blue-50 p-2.5 rounded-lg border border-blue-100">5.5 PBMC Collection</h4>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                                <th class="p-2 w-12 text-center">Step</th>
+                                <th class="p-2">Action</th>
+                                <th class="p-2 w-80">Record</th>
+                                <th class="p-2 w-16 text-center">Done</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            <tr data-step="22">
+                                <td class="p-2 text-center font-bold">22</td>
+                                <td class="p-2">Insert pipette tip carefully through the plasma layer.</td>
+                                <td class="p-2"><input type="time" class="table-input"></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="23">
+                                <td class="p-2 text-center font-bold">23</td>
+                                <td class="p-2">Collect ONLY the cloudy PBMC interface layer.</td>
+                                <td class="p-2"><input type="text" class="table-input" placeholder="Collected volume: mL"></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="24">
+                                <td class="p-2 text-center font-bold">24</td>
+                                <td class="p-2">Avoid collecting Ficoll or red cells.</td>
+                                <td class="p-2"><label class="flex items-center text-xs font-semibold"><input type="checkbox" class="mr-1.5"> Visual check</label></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="25">
+                                <td class="p-2 text-center font-bold">25</td>
+                                <td class="p-2">Transfer PBMCs to a new labeled 50 mL tube.</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="text" class="table-input" placeholder="Tube ID:">
+                                    <input type="time" class="table-input">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5.6 First Wash -->
+            <div class="space-y-3">
+                <h4 class="font-bold text-md text-blue-900 bg-blue-50 p-2.5 rounded-lg border border-blue-100">5.6 First Wash</h4>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                                <th class="p-2 w-12 text-center">Step</th>
+                                <th class="p-2">Action</th>
+                                <th class="p-2 w-80">Record</th>
+                                <th class="p-2 w-16 text-center">Done</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            <tr data-step="26">
+                                <td class="p-2 text-center font-bold">26</td>
+                                <td class="p-2">Fill the tube to 50 mL with PBS.</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="text" class="table-input" placeholder="Final volume: mL">
+                                    <input type="time" class="table-input">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="27">
+                                <td class="p-2 text-center font-bold">27</td>
+                                <td class="p-2">Use HIGHEST acceleration and HIGHEST brake.</td>
+                                <td class="p-2"><label class="flex items-center text-xs font-semibold"><input type="checkbox" class="mr-1.5"> Verified</label></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="28">
+                                <td class="p-2 text-center font-bold">28</td>
+                                <td class="p-2">Centrifuge at 1700 rpm for 10 minutes at 4°C.</td>
+                                <td class="p-2 space-y-1">
+                                    <div class="flex gap-2">
+                                        <input type="time" class="table-input" placeholder="Start">
+                                        <input type="time" class="table-input" placeholder="End">
+                                    </div>
+                                    <input type="text" class="table-input" placeholder="Temp °C">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="29">
+                                <td class="p-2 text-center font-bold">29</td>
+                                <td class="p-2">Discard supernatant carefully without disturbing the pellet.</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="time" class="table-input">
+                                    <label class="flex items-center text-xs font-semibold"><input type="checkbox" class="mr-1.5"> Pellet intact</label>
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="30">
+                                <td class="p-2 text-center font-bold">30</td>
+                                <td class="p-2">Resuspend pellet in PBS equal to half the tube fill volume (25 mL cold PBS when using a 50 mL tube).</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="text" class="table-input" placeholder="PBS: mL">
+                                    <input type="time" class="table-input">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5.7 Second Wash -->
+            <div class="space-y-3">
+                <h4 class="font-bold text-md text-blue-900 bg-blue-50 p-2.5 rounded-lg border border-blue-100">5.7 Second Wash</h4>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                                <th class="p-2 w-12 text-center">Step</th>
+                                <th class="p-2">Action</th>
+                                <th class="p-2 w-80">Record</th>
+                                <th class="p-2 w-16 text-center">Done</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            <tr data-step="31">
+                                <td class="p-2 text-center font-bold">31</td>
+                                <td class="p-2">Use MIDDLE acceleration and MIDDLE brake.</td>
+                                <td class="p-2"><label class="flex items-center text-xs font-semibold"><input type="checkbox" class="mr-1.5"> Verified</label></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="32">
+                                <td class="p-2 text-center font-bold">32</td>
+                                <td class="p-2">Centrifuge at 600 rpm for 10 minutes at 4°C.</td>
+                                <td class="p-2 space-y-1">
+                                    <div class="flex gap-2">
+                                        <input type="time" class="table-input" placeholder="Start">
+                                        <input type="time" class="table-input" placeholder="End">
+                                    </div>
+                                    <input type="text" class="table-input" placeholder="Temp °C">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="33">
+                                <td class="p-2 text-center font-bold">33</td>
+                                <td class="p-2">Carefully aspirate supernatant without disturbing the pellet.</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="time" class="table-input">
+                                    <label class="flex items-center text-xs font-semibold"><input type="checkbox" class="mr-1.5"> Pellet intact</label>
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5.8 Final Resuspension -->
+            <div class="space-y-3">
+                <h4 class="font-bold text-md text-blue-900 bg-blue-50 p-2.5 rounded-lg border border-blue-100">5.8 Final Resuspension</h4>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                                <th class="p-2 w-12 text-center">Step</th>
+                                <th class="p-2">Action</th>
+                                <th class="p-2 w-80">Record</th>
+                                <th class="p-2 w-16 text-center">Done</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            <tr data-step="34">
+                                <td class="p-2 text-center font-bold">34</td>
+                                <td class="p-2">Resuspend pellet in 10 mL PBS or normal saline.</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="text" class="table-input" placeholder="Final volume: mL">
+                                    <input type="time" class="table-input">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="35">
+                                <td class="p-2 text-center font-bold">35</td>
+                                <td class="p-2">Mix gently.</td>
+                                <td class="p-2"><input type="time" class="table-input"></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5.9 Cell Counting and QC -->
+            <div class="space-y-3">
+                <h4 class="font-bold text-md text-blue-900 bg-blue-50 p-2.5 rounded-lg border border-blue-100">5.9 Cell Counting and QC</h4>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                                <th class="p-2 w-12 text-center">Step</th>
+                                <th class="p-2">Action</th>
+                                <th class="p-2 w-80">Record</th>
+                                <th class="p-2 w-16 text-center">Done</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            <tr data-step="36">
+                                <td class="p-2 text-center font-bold">36</td>
+                                <td class="p-2">Keep cell suspension on ice or at 4°C throughout counting process.</td>
+                                <td class="p-2"><input type="time" class="table-input"></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="37">
+                                <td class="p-2 text-center font-bold">37</td>
+                                <td class="p-2">Into a separate labeled Eppendorf tube: Add 20 µL of the cell suspension.</td>
+                                <td class="p-2"><input type="time" class="table-input"></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="38">
+                                <td class="p-2 text-center font-bold">38</td>
+                                <td class="p-2">Into the labeled Eppendorf tube, add 20 µL of 0.04% "Dilute 0.4% stock 1:10" Trypan blue solution (one to one ratio) and gently mix the cells.</td>
+                                <td class="p-2"><input type="time" class="table-input"></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="39">
+                                <td class="p-2 text-center font-bold">39</td>
+                                <td class="p-2">Load 10 µL of the cell suspension - Trypan blue mixture into the hemocytometer chamber. If overcrowded perform dilution as needed.</td>
+                                <td class="p-2 space-y-1">
+                                    <div class="flex gap-4 text-xs font-semibold">
+                                        <label><input type="radio" name="cell_dist" value="Well distributed"> Well distributed cells</label>
+                                        <label><input type="radio" name="cell_dist" value="Overcrowded"> Overcrowded cells</label>
+                                    </div>
+                                    <input type="number" id="dilution-factor" oninput="calculateCellMetrics()" class="table-input" placeholder="Dilution factor (default 2)" value="2">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="40">
+                                <td class="p-2 text-center font-bold">40</td>
+                                <td class="p-2">Count unstained cells as viable cells and blue stained as non-viable/dead cells.</td>
+                                <td class="p-2"><input type="time" class="table-input"></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="41">
+                                <td class="p-2 text-center font-bold">41</td>
+                                <td class="p-2">Count 3 large diagonal boxes (Each containing 9 small boxes).</td>
+                                <td class="p-2 space-y-2">
+                                    <div class="grid grid-cols-2 gap-1 text-xs">
+                                        <span>Box 1 Viable:</span><input type="number" id="box1-v" oninput="calculateCellMetrics()" class="table-input py-0.5">
+                                        <span>Box 1 Non-Viable:</span><input type="number" id="box1-nv" oninput="calculateCellMetrics()" class="table-input py-0.5">
+                                        <span>Box 2 Viable:</span><input type="number" id="box2-v" oninput="calculateCellMetrics()" class="table-input py-0.5">
+                                        <span>Box 2 Non-Viable:</span><input type="number" id="box2-nv" oninput="calculateCellMetrics()" class="table-input py-0.5">
+                                        <span>Box 3 Viable:</span><input type="number" id="box3-v" oninput="calculateCellMetrics()" class="table-input py-0.5">
+                                        <span>Box 3 Non-Viable:</span><input type="number" id="box3-nv" oninput="calculateCellMetrics()" class="table-input py-0.5">
+                                    </div>
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="42">
+                                <td class="p-2 text-center font-bold">42</td>
+                                <td class="p-2">Average the viable & non-viable cell counts across 3 counted boxes.<br><em class="text-xs text-slate-500">Cell Viability (%) = (Avg Viable / Total Cells) × 100</em></td>
+                                <td class="p-2 space-y-1">
+                                    <div class="font-bold text-xs text-emerald-700">Cell Viability (%): <span id="res-viability-pct">--</span> %</div>
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="43">
+                                <td class="p-2 text-center font-bold">43</td>
+                                <td class="p-2">Calculate PBMC concentration (cells/mL) & total cell count.</td>
+                                <td class="p-2 space-y-1">
+                                    <div class="text-xs font-semibold">Cells/mL: <span id="res-conc" class="text-blue-800">--</span></div>
+                                    <div class="text-xs font-semibold">Total cell count: <span id="res-total-yield" class="text-indigo-800">--</span></div>
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5.10 Preparation for Freezing -->
+            <div class="space-y-3">
+                <h4 class="font-bold text-md text-blue-900 bg-blue-50 p-2.5 rounded-lg border border-blue-100">5.10 Preparation for Freezing</h4>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                                <th class="p-2 w-12 text-center">Step</th>
+                                <th class="p-2">Action</th>
+                                <th class="p-2 w-80">Record</th>
+                                <th class="p-2 w-16 text-center">Done</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            <tr data-step="44">
+                                <td class="p-2 text-center font-bold">44</td>
+                                <td class="p-2">Centrifuge the 10 mL cell suspension at 1500 rpm at 4°C for 5 minutes.</td>
+                                <td class="p-2 flex gap-2">
+                                    <input type="time" class="table-input" placeholder="Start">
+                                    <input type="time" class="table-input" placeholder="End">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="45">
+                                <td class="p-2 text-center font-bold">45</td>
+                                <td class="p-2">Decant supernatant without reverting the tube. Keep tilted and flip tube onto a clean alcohol-sprayed paper towel.</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="time" class="table-input">
+                                    <label class="flex items-center text-xs font-semibold"><input type="checkbox" class="mr-1.5"> Pellet intact</label>
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="46">
+                                <td class="p-2 text-center font-bold">46</td>
+                                <td class="p-2">Calculate volume needed to resuspend cells at a concentration of 10 million cells/mL.</td>
+                                <td class="p-2 font-bold text-xs text-purple-800">
+                                    Calculation: ÷ 10,000,000 = <span id="res-macs-vol">--</span> mL
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="47">
+                                <td class="p-2 text-center font-bold">47</td>
+                                <td class="p-2">Confirm freezing container is pre-chilled.</td>
+                                <td class="p-2"><input type="time" class="table-input"></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="48">
+                                <td class="p-2 text-center font-bold">48</td>
+                                <td class="p-2">Confirm MACS Freezing Solution is cold and ready to use.</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="text" class="table-input" placeholder="Lot:">
+                                    <input type="text" class="table-input" placeholder="Exp:">
+                                    <input type="time" class="table-input">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5.11 Cryopreservation and Storage -->
+            <div class="space-y-3">
+                <h4 class="font-bold text-md text-blue-900 bg-blue-50 p-2.5 rounded-lg border border-blue-100">5.11 Cryopreservation and Storage</h4>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                                <th class="p-2 w-12 text-center">Step</th>
+                                <th class="p-2">Action</th>
+                                <th class="p-2 w-80">Record</th>
+                                <th class="p-2 w-16 text-center">Done</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            <tr data-step="49">
+                                <td class="p-2 text-center font-bold">49</td>
+                                <td class="p-2">Resuspend cell pellet with calculated volume using MACS Freezing Solution.</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="text" id="step-49-vol-used" class="table-input" placeholder="Volume used: mL">
+                                    <input type="time" class="table-input">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="50">
+                                <td class="p-2 text-center font-bold">50</td>
+                                <td class="p-2">Aliquot cell suspension into cryovials each containing 1mL. Determine number of full cryovials and any partial aliquot.</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="number" id="step-50-full-vials" oninput="syncFinalVials()" class="table-input" placeholder="Full vials:">
+                                    <input type="number" id="step-50-partial-vials" oninput="syncFinalVials()" class="table-input" placeholder="Partial:">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="51">
+                                <td class="p-2 text-center font-bold">51</td>
+                                <td class="p-2">Place cryovials in isopropanol freezing container.</td>
+                                <td class="p-2"><input type="time" class="table-input"></td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="52">
+                                <td class="p-2 text-center font-bold">52</td>
+                                <td class="p-2">Store at -80°C for 24 hours.</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="time" class="table-input" placeholder="Time">
+                                    <input type="date" class="table-input">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                            <tr data-step="53">
+                                <td class="p-2 text-center font-bold">53</td>
+                                <td class="p-2">After 24 hours, transfer cryovials to liquid nitrogen.</td>
+                                <td class="p-2 space-y-1">
+                                    <input type="time" class="table-input" placeholder="Transfer time">
+                                    <input type="text" class="table-input" placeholder="LN2 location:">
+                                </td>
+                                <td class="p-2 text-center"><input type="checkbox" class="w-4 h-4"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 6: CRYOVIAL-LEVEL TRACEABILITY RECORD -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center">
+                    <span class="w-7 h-7 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm mr-2.5">6</span>
+                    Cryovial-Level Traceability Record
+                </h3>
+                <button id="add-cryovial-btn" onclick="addCryovialRow()" class="text-xs bg-blue-50 text-blue-600 hover:bg-blue-100 font-semibold px-3 py-1.5 rounded-md border border-blue-200 transition-colors no-print">
+                    <i class="fa-solid fa-plus mr-1"></i> Add Cryovial Row
+                </button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                            <th class="p-2 w-16 text-center">Vial #</th>
+                            <th class="p-2">Cryovial ID</th>
+                            <th class="p-2 w-24">Vol (mL)</th>
+                            <th class="p-2 w-32">Target Cells</th>
+                            <th class="p-2 w-28">-80°C Time</th>
+                            <th class="p-2 w-32">LN2 Transfer</th>
+                            <th class="p-2">Storage Location</th>
+                            <th class="p-2 w-20">Initials</th>
+                            <th class="p-2 w-12 text-center no-print"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="cryovial-tbody" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION 7: QUALITY CONTROL -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center border-b pb-3">
+                <span class="w-7 h-7 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm mr-2.5">7</span>
+                Quality Control
+            </h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                            <th class="p-2.5">QC / Control Point</th>
+                            <th class="p-2.5">Result / Observation</th>
+                            <th class="p-2.5 w-44">Pass / Hold / Deviation</th>
+                            <th class="p-2.5 w-24">Initials</th>
+                        </tr>
+                    </thead>
+                    <tbody id="qc-tbody" class="divide-y divide-slate-200">
+                        <tr>
+                            <td class="p-2 font-medium">Sample identity and labels verified</td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                            <td class="p-2"><select class="table-input"><option>Pass</option><option>Hold</option><option>Deviation</option></select></td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Collection-to-processing time verified</td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                            <td class="p-2"><select class="table-input"><option>Pass</option><option>Hold</option><option>Deviation</option></select></td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Reagent temperature status verified</td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                            <td class="p-2"><select class="table-input"><option>Pass</option><option>Hold</option><option>Deviation</option></select></td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Ficoll layering/interface acceptable</td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                            <td class="p-2"><select class="table-input"><option>Pass</option><option>Hold</option><option>Deviation</option></select></td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Centrifuge program and parameters verified</td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                            <td class="p-2"><select class="table-input"><option>Pass</option><option>Hold</option><option>Deviation</option></select></td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">PBMC layer visible</td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                            <td class="p-2"><select class="table-input"><option>Pass</option><option>Hold</option><option>Deviation</option></select></td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Pellet recovered without visible loss</td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                            <td class="p-2"><select class="table-input"><option>Pass</option><option>Hold</option><option>Deviation</option></select></td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Cell count documented</td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                            <td class="p-2"><select class="table-input"><option>Pass</option><option>Hold</option><option>Deviation</option></select></td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Viability documented</td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                            <td class="p-2"><select class="table-input"><option>Pass</option><option>Hold</option><option>Deviation</option></select></td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Final concentration calculation checked</td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                            <td class="p-2"><select class="table-input"><option>Pass</option><option>Hold</option><option>Deviation</option></select></td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Cryovial volume/identity verified</td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                            <td class="p-2"><select class="table-input"><option>Pass</option><option>Hold</option><option>Deviation</option></select></td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">-80°C placement documented</td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                            <td class="p-2"><select class="table-input"><option>Pass</option><option>Hold</option><option>Deviation</option></select></td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">24-hour transfer to LN2 documented</td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                            <td class="p-2"><select class="table-input"><option>Pass</option><option>Hold</option><option>Deviation</option></select></td>
+                            <td class="p-2"><input type="text" class="table-input"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION 8: DEVIATION RECORD -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-6">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center">
+                    <span class="w-7 h-7 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm mr-2.5">8</span>
+                    Deviation Record and Troubleshooting
+                </h3>
+                <button id="add-deviation-btn" onclick="addDeviationRow()" class="text-xs bg-rose-50 text-rose-600 hover:bg-rose-100 font-semibold px-3 py-1.5 rounded-md border border-rose-200 transition-colors no-print">
+                    <i class="fa-solid fa-plus mr-1"></i> Add New Deviation Record
+                </button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                            <th class="p-2 w-32">Deviation ID</th>
+                            <th class="p-2 w-44">Date/Time</th>
+                            <th class="p-2">Description / Action Taken</th>
+                            <th class="p-2 w-48">Supervisor Review</th>
+                            <th class="p-2 w-12 text-center no-print"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="deviation-tbody" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION 9: FINAL SAMPLE RELEASE -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center border-b pb-3">
+                <span class="w-7 h-7 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm mr-2.5">9</span>
+                Final Sample Release / Documentation Checklist
+            </h3>
+
+            <div id="final-checkboxes" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-slate-700 mb-4">
+                <label class="flex items-center space-x-2"><input type="checkbox" class="h-4 w-4 text-blue-600"> <span>Each cryovial is labeled using required nomenclature.</span></label>
+                <label class="flex items-center space-x-2"><input type="checkbox" class="h-4 w-4 text-blue-600"> <span>Storage location is recorded.</span></label>
+                <label class="flex items-center space-x-2"><input type="checkbox" class="h-4 w-4 text-blue-600"> <span>Operator initials are recorded.</span></label>
+                <label class="flex items-center space-x-2"><input type="checkbox" class="h-4 w-4 text-blue-600"> <span>Any deviation or unusual observation has been documented.</span></label>
+                <label class="flex items-center space-x-2 md:col-span-2"><input type="checkbox" class="h-4 w-4 text-blue-600"> <span>Supervisor / reviewer has completed the required review.</span></label>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                            <th class="p-2.5 w-1/2">Final Documentation</th>
+                            <th class="p-2.5 w-1/2">Value</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <tr>
+                            <td class="p-2 font-medium">Sample ID</td>
+                            <td class="p-2"><input type="text" id="final-sample-id" class="table-input" readonly></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Starting blood volume</td>
+                            <td class="p-2"><input type="text" id="final-start-vol" class="table-input" readonly placeholder="mL"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Total viable cell count</td>
+                            <td class="p-2"><input type="text" id="final-total-cells" class="table-input" readonly placeholder="cells"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Final concentration</td>
+                            <td class="p-2"><input type="text" id="final-conc" class="table-input" readonly placeholder="cells/mL"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Number of full cryovials</td>
+                            <td class="p-2"><input type="number" id="final-full-vials" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Number of partial cryovials</td>
+                            <td class="p-2"><input type="number" id="final-partial-vials" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Storage location</td>
+                            <td class="p-2"><input type="text" id="final-storage-loc" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Operator initials</td>
+                            <td class="p-2"><input type="text" id="final-operator" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Reviewer initials</td>
+                            <td class="p-2"><input type="text" id="final-reviewer" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Processing status</td>
+                            <td class="p-2">
+                                <div class="flex gap-4">
+                                    <label class="inline-flex items-center text-emerald-700 font-medium"><input type="radio" name="proc_status" value="Released" class="mr-1.5" checked> Released</label>
+                                    <label class="inline-flex items-center text-amber-700 font-medium"><input type="radio" name="proc_status" value="Hold" class="mr-1.5"> Hold</label>
+                                    <label class="inline-flex items-center text-rose-700 font-medium"><input type="radio" name="proc_status" value="Deviation pending" class="mr-1.5"> Deviation pending</label>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION 10: AUTHORIZATION AND SIGN-OFF -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center border-b pb-3">
+                <span class="w-7 h-7 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm mr-2.5">10</span>
+                Authorization and Sign-Off
+            </h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-xs font-bold uppercase text-slate-600 border-b">
+                            <th class="p-2.5 w-48">Role</th>
+                            <th class="p-2.5">Name</th>
+                            <th class="p-2.5">Signature</th>
+                            <th class="p-2.5 w-48">Date / Time</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <tr>
+                            <td class="p-2 font-medium">Processing Operator</td>
+                            <td class="p-2"><input type="text" id="sign-op-name" class="table-input"></td>
+                            <td class="p-2"><input type="text" id="sign-op-sig" class="table-input" placeholder="Digital Sign Initials"></td>
+                            <td class="p-2"><input type="datetime-local" id="sign-op-date" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">Reviewer / Supervisor</td>
+                            <td class="p-2"><input type="text" id="sign-rev-name" class="table-input"></td>
+                            <td class="p-2"><input type="text" id="sign-rev-sig" class="table-input" placeholder="Digital Sign Initials"></td>
+                            <td class="p-2"><input type="datetime-local" id="sign-rev-date" class="table-input"></td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-medium">QA / Final Review</td>
+                            <td class="p-2"><input type="text" id="sign-qa-name" class="table-input"></td>
+                            <td class="p-2"><input type="text" id="sign-qa-sig" class="table-input" placeholder="Digital Sign Initials"></td>
+                            <td class="p-2"><input type="datetime-local" id="sign-qa-date" class="table-input"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="footer-action-container" class="pt-4 flex justify-between items-center no-print">
+                <button id="footer-new-btn" onclick="createNewRecordMode()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-sm transition-colors flex items-center">
+                    <i class="fa-solid fa-plus mr-2"></i> Create New Record Form
+                </button>
+                <button id="footer-save-btn" onclick="saveRecordToFirebase()" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shadow-md transition-colors flex items-center text-base">
+                    <i class="fa-solid fa-cloud-arrow-up mr-2 text-lg"></i> Submit &amp; Save Record to Database
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    
+
+<!-- ==================== TAB 2: HISTORICAL DATA & LOGS ==================== -->
+    <div id="sop-panel-historical" class="hidden space-y-6">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Historical Processing Logs</h2>
+                    <p class="text-xs text-slate-500">All recorded PBMC isolation runs stored in database session.</p>
+                </div>
+                <div class="flex items-center space-x-3 w-full md:w-auto">
+                    <button onclick="exportSopLogsToExcel()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors flex items-center">
+                        <i class="fa-solid fa-file-excel mr-2"></i> Export to Excel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter / Search Bar -->
+            <div class="flex flex-col md:flex-row gap-3">
+                <div class="relative flex-grow">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400"></i>
+                    <input type="text" id="log-search-input" onkeyup="filterLogsTable()" placeholder="Search by Sample ID, Patient ID, or Operator..." class="pl-9 pr-4 py-2 border rounded-lg w-full text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <select id="log-status-filter" onchange="filterLogsTable()" class="px-3 py-2 border rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="ALL">All Statuses</option>
+                    <option value="Released">Released</option>
+                    <option value="Hold">Hold</option>
+                    <option value="Deviation pending">Deviation Pending</option>
+                </select>
+            </div>
+
+            <!-- Data Table -->
+            <div class="overflow-x-auto rounded-lg border border-slate-200">
+                <table class="w-full text-left text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 text-xs font-bold uppercase">
+                            <th class="p-3">Sample ID</th>
+                            <th class="p-3">Patient ID</th>
+                            <th class="p-3">Created At</th>
+                            <th class="p-3">Operator</th>
+                            <th class="p-3">Viability (%)</th>
+                            <th class="p-3">Total Cells</th>
+                            <th class="p-3">Cryovials</th>
+                            <th class="p-3">Status</th>
+                            <th class="p-3 text-center w-24">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logs-tbody" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    
+
+<!-- ==================== TAB 3: ANALYTICS & DASHBOARD ==================== -->
+    <div id="sop-panel-analytics" class="hidden space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-slate-500 uppercase">Total Samples</p>
+                    <h3 id="kpi-total-samples" class="text-2xl font-bold text-slate-900 mt-1">0</h3>
+                </div>
+                <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-vial"></i>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-slate-500 uppercase">Avg Viability</p>
+                    <h3 id="kpi-avg-viability" class="text-2xl font-bold text-emerald-600 mt-1">0%</h3>
+                </div>
+                <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-slate-500 uppercase">Cryovials Stored</p>
+                    <h3 id="kpi-total-vials" class="text-2xl font-bold text-purple-600 mt-1">0</h3>
+                </div>
+                <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-lg flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-snowflake"></i>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-slate-500 uppercase">Deviations Logged</p>
+                    <h3 id="kpi-total-deviations" class="text-2xl font-bold text-rose-600 mt-1">0</h3>
+                </div>
+                <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-lg flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-slate-500 uppercase">Avg Yield / Sample</p>
+                    <h3 id="kpi-avg-yield" class="text-2xl font-bold text-indigo-600 mt-1">0</h3>
+                </div>
+                <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-calculator"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <h3 class="font-bold text-slate-900 text-sm mb-4">Samples per Disease</h3>
+                <div class="h-64 flex justify-center"><canvas id="chart-disease"></canvas></div>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <h3 class="font-bold text-slate-900 text-sm mb-4">Sample Processing Trends</h3>
+                <div class="h-64"><canvas id="chart-trends"></canvas></div>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <h3 class="font-bold text-slate-900 text-sm mb-4">Viability (%) by Operator</h3>
+                <div class="h-64"><canvas id="chart-operator"></canvas></div>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <h3 class="font-bold text-slate-900 text-sm mb-4">Average Viability (%) by Disease</h3>
+                <div class="h-64"><canvas id="chart-disease-viability"></canvas></div>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <h3 class="font-bold text-slate-900 text-sm mb-4">Sample Release Status</h3>
+                <div class="h-64 flex justify-center"><canvas id="chart-status"></canvas></div>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <h3 class="font-bold text-slate-900 text-sm mb-4">Bulk Sample Type Breakdown</h3>
+                <div class="h-64 flex justify-center"><canvas id="chart-sample-types"></canvas></div>
+            </div>
+        </div>
+    </div>
+            </div>

@@ -1,7 +1,9 @@
 import asyncio, re, difflib, json, sys
 from playwright.async_api import async_playwright
 SETUP = re.search(r'SETUP = r"""(.*?)"""', open('t_sopdash.py').read(), re.S).group(1)
-OLD, NEW = 'http://localhost:8124/legacy/index.html', 'http://localhost:8124/index.html'
+import os
+OLD = os.environ.get('OLD', 'http://localhost:8124/legacy/index.html')
+NEW = os.environ.get('NEW', 'http://localhost:8124/index.html')
 async def capture(p, url):
     b = await p.chromium.launch(); pg = await b.new_page(viewport={'width':1440,'height':900})
     errs, cons = [], []
@@ -20,6 +22,10 @@ async def capture(p, url):
     await pg.add_init_script(path='fbcompat_mock.js')
     await pg.goto(url); await pg.wait_for_timeout(1200)
     out = {'login': await pg.inner_html('#login-overlay')}
+    # whole page right after start-up (spaces between tags and file version numbers ignored)
+    dom = await pg.evaluate("document.body.outerHTML")
+    out['startup-page'] = re.sub(r'\?v=[0-9.\-]+', '', re.sub(r'>\s+<', '><', dom)) if 'legacy' not in url else ''
+    out['startup-state'] = await pg.evaluate("JSON.stringify({ready: document.readyState, patched: Object.prototype.hasOwnProperty.call(document,'addEventListener')||Object.prototype.hasOwnProperty.call(window,'addEventListener')||Object.prototype.hasOwnProperty.call(document,'readyState')})")
     await pg.evaluate(SETUP); await pg.wait_for_timeout(900)
     await pg.evaluate("goHome()"); await pg.wait_for_timeout(500)
     out['home'] = await pg.inner_html('#home-view')

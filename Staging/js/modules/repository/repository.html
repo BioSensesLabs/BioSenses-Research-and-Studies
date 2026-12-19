@@ -1,0 +1,150 @@
+
+            <!-- ---------------- OPTION C: PATIENT REPOSITORY ---------------- -->
+            <div id="mod-repository" class="module-panel hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div class="space-y-1">
+                        <h3 class="text-base font-bold text-slate-900">AXIOM Bioregistry Patient Repository Folder</h3>
+                        <p class="text-xs text-slate-500">All patient documents, consented records, and lab attachments are stored in Google Drive.</p>
+                        <p class="text-xs font-mono text-emerald-700 break-all">https://drive.google.com/drive/folders/1PwlZRf9EnH2h4JNL0idrVc9ksIh4TLjd</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="https://drive.google.com/drive/folders/1PwlZRf9EnH2h4JNL0idrVc9ksIh4TLjd" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-2 shadow-sm">
+                            <i class="fa-brands fa-google-drive"></i>
+                            <span>Open Google Drive Folder</span>
+                        </a>
+                        <button onclick="openRepoModal()" data-perm="repository:add" class="btn-write px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center space-x-1.5">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add Record</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-2 flex flex-wrap gap-2">
+                    <button id="repo-tab-diseases" onclick="switchRepoTab('diseases')" class="px-4 py-2 rounded-lg text-xs font-bold"><i class="fa-solid fa-folder-tree mr-1.5"></i>Diseases Repository</button>
+                    <button id="repo-tab-patients" onclick="switchRepoTab('patients')" class="px-4 py-2 rounded-lg text-xs font-bold"><i class="fa-solid fa-user-doctor mr-1.5"></i>Patients Repository</button>
+                    <button id="repo-tab-dashboard" onclick="switchRepoTab('dashboard')" class="px-4 py-2 rounded-lg text-xs font-bold"><i class="fa-solid fa-chart-column mr-1.5"></i>Dashboard</button>
+                </div>
+
+                <!-- Tab 1: Diseases Repository -->
+                <div id="repo-panel-diseases" class="space-y-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+                        <input type="text" id="repo-search" oninput="renderRepositoryTable()" placeholder="Search disease or drive link..." class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-72">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-slate-500">Disease Profiles: <strong id="repo-count">0</strong></span>
+                            <button onclick="openRepoModal()" data-perm="repository:add" class="btn-write px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center space-x-1.5">
+                                <i class="fa-solid fa-plus"></i><span>Add Disease Profile</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="relaxed-table min-w-full divide-y divide-slate-200 text-xs sm:text-[13px]">
+                                <thead class="bg-slate-800 text-white font-semibold">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left">Disease</th>
+                                        <th class="px-4 py-3 text-left">Drive Link</th>
+                                        <th class="px-4 py-3 text-left">Patient Profiles</th>
+                                        <th class="px-4 py-3 text-left">Update Date</th>
+                                        <th class="px-4 py-3 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="repo-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Patients Repository -->
+                <div id="repo-panel-patients" class="hidden space-y-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="text" id="repo-patient-search" oninput="renderPatientProfilesTable()" placeholder="Search patient code, name..." class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-60">
+                            <select id="repo-patient-disease-filter" onchange="renderPatientProfilesTable()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs"></select>
+                            <span class="text-xs text-slate-500">Patient Profiles: <strong id="repo-patient-count">0</strong></span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="openCreateProfileModal()" data-perm="repository:add" class="btn-write px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1.5">
+                                <i class="fa-solid fa-folder-plus"></i><span>Create Patient Profile</span>
+                            </button>
+                            <button onclick="openDocUploadModal()" data-perm="repository:add" class="btn-write px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center space-x-1.5">
+                                <i class="fa-solid fa-cloud-arrow-up"></i><span>Upload Patient Documents</span>
+                            </button>
+                            <button onclick="openDriveScanModal()" data-perm="repository:edit" class="btn-write px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center space-x-1.5" title="Read every patient's folders in Google Drive and update document status">
+                                <i class="fa-solid fa-magnifying-glass-chart"></i><span>Scan Drive</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="relaxed-table min-w-full divide-y divide-slate-200 text-xs sm:text-[13px]">
+                                <thead class="bg-slate-800 text-white font-semibold">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left">Patient Code</th>
+                                        <th class="px-4 py-3 text-left">Patient Name</th>
+                                        <th class="px-4 py-3 text-left">Disease</th>
+                                        <th class="px-4 py-3 text-left">Profile Folder</th>
+                                        <th class="px-4 py-3 text-left">Survey</th>
+                                        <th class="px-4 py-3 text-left">Document Status</th>
+                                        <th class="px-4 py-3 text-left">Created</th>
+                                        <th class="px-4 py-3 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="repo-patient-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Dashboard -->
+                <div id="repo-panel-dashboard" class="hidden space-y-4">
+                    <div id="repo-kpis" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+                            <h4 class="text-sm font-bold text-slate-900 mb-1">Profiles vs. Pipeline Patients by Disease</h4>
+                            <p class="text-[11px] text-slate-500 mb-3">How many patients tagged with each disease already have a profile.</p>
+                            <div class="h-64"><canvas id="chart-repo-coverage"></canvas></div>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+                            <h4 class="text-sm font-bold text-slate-900 mb-1">Uploaded Documents by Type</h4>
+                            <p class="text-[11px] text-slate-500 mb-3">Files uploaded through "Upload Patient Documents".</p>
+                            <div class="h-64"><canvas id="chart-repo-docs"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100"><h4 class="text-sm font-bold text-slate-900">Coverage by Disease</h4></div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-slate-200 text-xs">
+                                <thead class="bg-slate-50 text-slate-600 font-semibold">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left">Disease</th>
+                                        <th class="px-4 py-2 text-left">Drive Link</th>
+                                        <th class="px-4 py-2 text-right">Pipeline Patients</th>
+                                        <th class="px-4 py-2 text-right">Profiles</th>
+                                        <th class="px-4 py-2 text-left w-48">Coverage</th>
+                                        <th class="px-4 py-2 text-right">Surveys</th>
+                                        <th class="px-4 py-2 text-right">Documents</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="repo-coverage-tbody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100"><h4 class="text-sm font-bold text-slate-900">Recent Uploads</h4></div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-slate-200 text-xs">
+                                <thead class="bg-slate-50 text-slate-600 font-semibold">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left">Date</th>
+                                        <th class="px-4 py-2 text-left">Patient</th>
+                                        <th class="px-4 py-2 text-left">Type</th>
+                                        <th class="px-4 py-2 text-left">File</th>
+                                        <th class="px-4 py-2 text-left">By</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="repo-recent-tbody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>

@@ -1,5 +1,12 @@
 # Change log
 
+## 2026.12.19-2 — screens split into module files (no functional change)
+- The page layout moved out of `index.html` (3,869 → 112 lines) into 36 screen files: each module's screen and
+  pop-ups now sit in its own folder next to its code; shared screens are in `js/core/layout/`.
+- New `js/boot/loader.js` assembles the page in the original order and releases the "page ready" signals as before;
+  shows a Reload message if a file cannot be downloaded.
+- Verified identical to the previous version (page after start-up, all screens, data, screenshots, regression suite).
+
 ## 2026.12.19-1 — structured code (no functional change)
 - The single 19,767-line `index.html` is split into 33 JavaScript files, 6 style files and 4 image files.
 - Code is unchanged: the files put back together reproduce the previous version exactly.

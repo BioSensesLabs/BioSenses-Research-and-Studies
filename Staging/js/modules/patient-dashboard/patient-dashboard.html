@@ -1,0 +1,107 @@
+
+            <!-- ==================== PATIENTS DASHBOARD (Admin) ==================== -->
+            <div id="mod-patient-dashboard" class="module-panel hidden space-y-6">
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+                        <div class="flex-1 max-w-xl space-y-1.5">
+                            <label class="block text-xs font-bold text-slate-700">Patient Code</label>
+                            <div class="flex gap-2">
+                                <select id="dash-patient-select" onchange="renderPatientDashboard(this.value)" class="table-input text-xs flex-1"></select>
+                                <button onclick="renderPatientDashboard((document.getElementById('dash-patient-select')||{}).value)" class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold whitespace-nowrap">
+                                    <i class="fa-solid fa-magnifying-glass mr-1"></i>View
+                                </button>
+                            </div>
+                            <p class="text-[11px] text-slate-500">Every record linked to this Patient Code across the system.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="dash-patient-search" oninput="filterDashPatientOptions()" placeholder="Search code or name…" class="table-input text-xs w-52">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="dash-empty" class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-400">
+                    Select a Patient Code above to see the full cross-module summary.
+                </div>
+
+                <div id="dash-content" class="hidden space-y-6">
+
+                    <!-- Identity + progress -->
+                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                        <div class="xl:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                            <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+                                <div>
+                                    <h3 id="dash-patient-code" class="text-xl font-extrabold text-slate-900 font-mono">—</h3>
+                                    <p id="dash-patient-name" class="text-sm text-slate-600"></p>
+                                </div>
+                                <span id="dash-patient-disease" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-fuchsia-100 text-fuchsia-800"></span>
+                            </div>
+                            <div id="dash-identity-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs"></div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-3">
+                            <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3">Progress</h3>
+                            <div id="dash-progress-list" class="space-y-2.5 text-xs"></div>
+                        </div>
+                    </div>
+
+                    <!-- Recruitment -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h3 class="text-base font-bold text-slate-900"><i class="fa-solid fa-clipboard-check text-indigo-500 mr-1.5"></i>Recruitment</h3>
+                            <span id="dash-rec-badge" class="text-[11px] font-bold text-slate-500"></span>
+                        </div>
+                        <div id="dash-rec-body" class="text-xs text-slate-500">No recruitment case for this patient.</div>
+                    </div>
+
+                    <!-- Scheduling + Repository -->
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <h3 class="text-base font-bold text-slate-900"><i class="fa-solid fa-calendar-days text-violet-500 mr-1.5"></i>Scheduling</h3>
+                                <span id="dash-sched-badge" class="text-[11px] font-bold text-slate-500"></span>
+                            </div>
+                            <div id="dash-sched-body" class="text-xs text-slate-500">No appointments booked.</div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <h3 class="text-base font-bold text-slate-900"><i class="fa-brands fa-google-drive text-emerald-500 mr-1.5"></i>Repository</h3>
+                                <span id="dash-repo-badge" class="text-[11px] font-bold text-slate-500"></span>
+                            </div>
+                            <div id="dash-repo-body" class="text-xs text-slate-500">No Drive link recorded for this disease.</div>
+                        </div>
+                    </div>
+
+                    <!-- SOP specimens -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h3 class="text-base font-bold text-slate-900"><i class="fa-solid fa-flask-vial text-cyan-500 mr-1.5"></i>SOP Specimens</h3>
+                            <span id="dash-sop-badge" class="text-[11px] font-bold text-slate-500"></span>
+                        </div>
+                        <div id="dash-sop-body" class="text-xs text-slate-500">No SOP record references this Patient Code.</div>
+                    </div>
+
+                    <!-- Activity trail for this patient -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h3 class="text-base font-bold text-slate-900"><i class="fa-solid fa-clock-rotate-left text-amber-500 mr-1.5"></i>Activity for this Patient</h3>
+                            <span id="dash-activity-badge" class="text-[11px] font-bold text-slate-500"></span>
+                        </div>
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-80 overflow-y-auto">
+                            <table class="relaxed-table min-w-full divide-y divide-slate-200 text-xs">
+                                <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0">
+                                    <tr>
+                                        <th class="px-3 py-2 text-left whitespace-nowrap">Time (Jordan)</th>
+                                        <th class="px-3 py-2 text-left">User</th>
+                                        <th class="px-3 py-2 text-left">Module</th>
+                                        <th class="px-3 py-2 text-left">Action</th>
+                                        <th class="px-3 py-2 text-left">Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dash-activity-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>

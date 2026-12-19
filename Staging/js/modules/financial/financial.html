@@ -1,0 +1,194 @@
+
+            <!-- ==================== FINANCIAL ==================== -->
+            <div id="mod-financial" class="module-panel hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div id="financial-tabs" class="flex flex-wrap gap-2"></div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="financial-search" oninput="renderFinancialCurrentTab()" placeholder="Search description, type..." class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-48">
+                        <select id="financial-status-filter" onchange="renderFinancialCurrentTab()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs">
+                            <option value="">All statuses</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Cancelled">Cancelled</option>
+                            <option value="Waved Off">Waved Off</option>
+                        </select>
+                        <button id="financial-add-btn" onclick="openFinancialAddTx()" data-perm="financial:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center space-x-1">
+                            <i class="fa-solid fa-plus"></i><span>Add Transaction</span>
+                        </button>
+                        <button onclick="exportFinancialExcel()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1">
+                            <i class="fa-solid fa-file-excel"></i><span>Export</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Financial dashboard -->
+                <div id="financial-panel-dashboard" class="space-y-6">
+                    <div id="financial-summary-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+                    <div id="financial-stats-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <h4 class="text-sm font-bold text-slate-900 mb-1">Amount by Status</h4>
+                            <p class="text-xs text-slate-500 mb-3">Financial exposure split across transaction statuses</p>
+                            <div class="h-64"><canvas id="chart-fin-status"></canvas></div>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <h4 class="text-sm font-bold text-slate-900 mb-1">Patients vs Batch</h4>
+                            <p class="text-xs text-slate-500 mb-3">Where the money is going</p>
+                            <div class="h-64"><canvas id="chart-fin-channel"></canvas></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <h4 class="text-sm font-bold text-slate-900 mb-1">Patient Transactions by Type</h4>
+                            <p class="text-xs text-slate-500 mb-3">Medical Tests, Transportation, Benefits, Others</p>
+                            <div class="h-64"><canvas id="chart-fin-patient-type"></canvas></div>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <h4 class="text-sm font-bold text-slate-900 mb-1">Batch Transactions by Type</h4>
+                            <p class="text-xs text-slate-500 mb-3">Onboarding, campaigns, equipment and more</p>
+                            <div class="h-64"><canvas id="chart-fin-batch-type"></canvas></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                        <h4 class="text-sm font-bold text-slate-900 mb-1">Monthly Trend</h4>
+                        <p class="text-xs text-slate-500 mb-3">Paid versus pending amount per month</p>
+                        <div class="h-72"><canvas id="chart-fin-monthly"></canvas></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <h4 class="text-sm font-bold text-slate-900 mb-3">Status Breakdown</h4>
+                            <div class="overflow-x-auto">
+                                <table class="relaxed-table min-w-full divide-y divide-slate-200 text-xs">
+                                    <thead class="bg-slate-100 text-slate-700 font-semibold">
+                                        <tr>
+                                            <th class="px-3 py-2 text-left">Status</th>
+                                            <th class="px-3 py-2 text-right">Count</th>
+                                            <th class="px-3 py-2 text-right">Amount</th>
+                                            <th class="px-3 py-2 text-right">Share</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="financial-status-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <h4 class="text-sm font-bold text-slate-900 mb-3">Type Breakdown</h4>
+                            <div class="overflow-x-auto">
+                                <table class="relaxed-table min-w-full divide-y divide-slate-200 text-xs">
+                                    <thead class="bg-slate-100 text-slate-700 font-semibold">
+                                        <tr>
+                                            <th class="px-3 py-2 text-left">Channel</th>
+                                            <th class="px-3 py-2 text-left">Type</th>
+                                            <th class="px-3 py-2 text-right">Count</th>
+                                            <th class="px-3 py-2 text-right">Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="financial-type-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AXIOM payments -->
+                <div id="financial-panel-payments" class="hidden space-y-6">
+                    <div id="financial-payment-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="relaxed-table min-w-full divide-y divide-slate-200 text-xs sm:text-[13px]">
+                                <thead class="bg-slate-800 text-white font-semibold">
+                                    <tr>
+                                        <th class="px-3 py-2 text-left">Payment ID</th>
+                                        <th class="px-3 py-2 text-left">Payment Description</th>
+                                        <th class="px-3 py-2 text-left">Payment Date</th>
+                                        <th class="px-3 py-2 text-right">Amount (USD)</th>
+                                        <th class="px-3 py-2 text-right">Amount (JOD)</th>
+                                        <th class="px-3 py-2 text-left">Notes</th>
+                                        <th class="px-3 py-2 text-left">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="financial-payments-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                            </table>
+                        </div>
+                        <div id="financial-payments-total" class="px-4 py-3 bg-slate-50 border-t border-slate-200 text-xs font-bold text-slate-700"></div>
+                    </div>
+                </div>
+
+                <!-- Invoices -->
+                <div id="financial-panel-invoices" class="hidden space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="text-xs text-slate-600"><i class="fa-solid fa-file-word text-blue-600 mr-1"></i>Invoices are generated as Word files in the BioSenses invoice format, from the <strong>Pending</strong> transactions of a date range.</div>
+                        <button onclick="openInvoiceModal()" data-perm="financial:add" class="btn-write px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center space-x-1.5"><i class="fa-solid fa-file-circle-plus"></i><span>Create New Invoice</span></button>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="relaxed-table min-w-full divide-y divide-slate-200 text-xs sm:text-[13px]">
+                                <thead class="bg-slate-800 text-white font-semibold">
+                                    <tr>
+                                        <th class="px-3 py-2 text-left">Invoice No.</th>
+                                        <th class="px-3 py-2 text-left">Invoice Date</th>
+                                        <th class="px-3 py-2 text-left">Attn.</th>
+                                        <th class="px-3 py-2 text-left">Invoice Summary</th>
+                                        <th class="px-3 py-2 text-left">Period</th>
+                                        <th class="px-3 py-2 text-right">Transactions</th>
+                                        <th class="px-3 py-2 text-right">Total (JOD)</th>
+                                        <th class="px-3 py-2 text-left">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="financial-invoices-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patient transactions -->
+                <div id="financial-panel-patients" class="hidden space-y-6">
+                    <div id="financial-patient-cards" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="relaxed-table min-w-full divide-y divide-slate-200 text-xs sm:text-[13px]">
+                                <thead class="bg-slate-800 text-white font-semibold">
+                                    <tr>
+                                        <th class="px-3 py-2 text-left">Transaction Type</th>
+                                        <th class="px-3 py-2 text-left">Patient Code</th>
+                                        <th class="px-3 py-2 text-left">Description</th>
+                                        <th class="px-3 py-2 text-right">Amount</th>
+                                        <th class="px-3 py-2 text-left">Date</th>
+                                        <th class="px-3 py-2 text-left">Status</th>
+                                        <th class="px-3 py-2 text-left">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="financial-patient-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                            </table>
+                        </div>
+                        <div id="financial-patient-total" class="px-4 py-3 bg-slate-50 border-t border-slate-200 text-xs font-bold text-slate-700"></div>
+                    </div>
+                </div>
+
+                <!-- Batch transactions -->
+                <div id="financial-panel-batch" class="hidden space-y-6">
+                    <div id="financial-batch-cards" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="relaxed-table min-w-full divide-y divide-slate-200 text-xs sm:text-[13px]">
+                                <thead class="bg-slate-800 text-white font-semibold">
+                                    <tr>
+                                        <th class="px-3 py-2 text-left">Transaction Type</th>
+                                        <th class="px-3 py-2 text-left">Description</th>
+                                        <th class="px-3 py-2 text-right">Amount</th>
+                                        <th class="px-3 py-2 text-left">Date</th>
+                                        <th class="px-3 py-2 text-left">Status</th>
+                                        <th class="px-3 py-2 text-left">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="financial-batch-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                            </table>
+                        </div>
+                        <div id="financial-batch-total" class="px-4 py-3 bg-slate-50 border-t border-slate-200 text-xs font-bold text-slate-700"></div>
+                    </div>
+                </div>
+            </div>
