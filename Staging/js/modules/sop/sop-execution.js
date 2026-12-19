@@ -142,6 +142,7 @@ const defaultMaterials = [
                     });
                     renderLogsTable(sopRecordsList);
                     updateKPICards(sopRecordsList);
+                    if (typeof refreshFinancialConsolidationIfOpen === "function") refreshFinancialConsolidationIfOpen();
                 }, function () { window.__recordsListenerAttached = false; });
             } catch(e) {
                 console.error("Firebase listener error:", e);
