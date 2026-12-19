@@ -1,0 +1,80 @@
+        .perm-hidden { display: none !important; }
+        #recruitment-tbody td.rec-frozen { position: sticky; z-index: 2; background: #ffffff; }
+        #recruitment-tbody tr:hover td.rec-frozen { background: #f8fafc; }
+        #recruitment-thead th.rec-frozen { position: sticky; z-index: 5; background: #1e293b; }
+        /* Frozen header row: every data table scrolls inside its own box (at most the screen's height),
+           so its header row stays in view while scrolling down. */
+        .overflow-x-auto:not([class*="max-h-"]):has(> table > thead) { max-height: calc(100vh - 150px); overflow: auto; }
+        :where(.overflow-x-auto > table > thead) { background-color: #f8fafc; }
+        :where(.overflow-x-auto > table > thead > tr), :where(.overflow-x-auto > table > thead > tr > th) { background-color: inherit; }
+        .overflow-x-auto > table > thead > tr > th { position: sticky; top: 0; z-index: 3; }
+        #recruitment-tbody tr:not(.rec-open) .rec-clip { max-height: 4.75rem; overflow: hidden; }
+        #recruitment-tbody .rec-clip.rec-clipped { position: relative; }
+        #recruitment-tbody .rec-clip.rec-clipped::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.6rem; background: linear-gradient(rgba(255,255,255,0), #ffffff); pointer-events: none; }
+        #recruitment-tbody tr:hover .rec-clip.rec-clipped::after { background: linear-gradient(rgba(248,250,252,0), #f8fafc); }
+        #recruitment-tbody tr:not(.rec-has-more):not(.rec-open) .rec-row-toggle { visibility: hidden; }
+        .rec-frozen-last { box-shadow: 6px 0 8px -6px rgba(15, 23, 42, 0.35); }
+        textarea.notes-textarea { min-height: 96px; resize: vertical; line-height: 1.5; white-space: pre-wrap; }
+        body { font-family: 'Inter', sans-serif; }
+        .table-input { width: 100%; padding: 0.375rem 0.5rem; border: 1px solid #d1d5db; border-radius: 0.375rem; font-size: 0.875rem; }
+        .table-input:focus { outline: none; border-color: #2563eb; }
+        .table-input:disabled { background-color: #f1f5f9; color: #475569; cursor: not-allowed; border-color: #e2e8f0; }
+        input[type="checkbox"]:disabled, input[type="radio"]:disabled { cursor: not-allowed; opacity: 0.7; }
+
+        /* Relaxed table layout & natural text wrapping */
+        .relaxed-table {
+            width: 100%;
+            table-layout: auto;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        .relaxed-table th,
+        .relaxed-table td {
+            padding: 0.75rem 1rem;
+            line-height: 1.5;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .relaxed-table th {
+            white-space: normal;
+            min-width: 120px;
+        }
+        .cell-wrap-wide {
+            min-width: 220px;
+            max-width: 34rem;
+            white-space: pre-line;
+        }
+        .cell-wrap-medium {
+            min-width: 150px;
+            max-width: 24rem;
+            white-space: pre-line;
+        }
+        .cell-wrap-compact {
+            min-width: 110px;
+            max-width: 16rem;
+        }
+
+        /* SOP record opened with "View": nothing in the form can be changed. */
+        #sop-panel-entry.sop-readonly tbody button,
+        #sop-panel-entry.sop-readonly #sop-patient-matches { display: none !important; }
+        #sop-panel-entry.sop-readonly input,
+        #sop-panel-entry.sop-readonly select,
+        #sop-panel-entry.sop-readonly textarea { cursor: default; }
+        /* Help & Guide printing: only the guide, every section, every FAQ answer. */
+        @media print {
+            body.printing-help header, body.printing-help #home-view, body.printing-help .module-panel:not(#mod-help),
+            body.printing-help #module-view > div:first-child, body.printing-help #help-sidebar, body.printing-help #help-toolbar,
+            body.printing-help #help-no-results { display: none !important; }
+            body.printing-help #module-view, body.printing-help #mod-help, body.printing-help #help-layout { display: block !important; }
+            body.printing-help .help-section { break-inside: avoid-page; box-shadow: none !important; margin-bottom: 12px; }
+            body.printing-help .help-section.hidden, body.printing-help .help-faq-item.hidden, body.printing-help .help-faq-group.hidden, body.printing-help .help-gloss-item.hidden { display: block !important; }
+            body.printing-help #help-print-title { display: block !important; margin-bottom: 12px; }
+        }
+        .help-faq-item summary::-webkit-details-marker { display: none; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; color: black; }
+            #sop-panel-entry { display: block !important; }
+            #sop-panel-historical, #sop-panel-analytics { display: none !important; }
+        }
