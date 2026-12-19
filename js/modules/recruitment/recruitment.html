@@ -1,0 +1,140 @@
+
+            <!-- ---------------- OPTION B: PATIENT RECRUITMENT ---------------- -->
+            <div id="mod-recruitment" class="module-panel hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div id="recruitment-sheet-tabs" class="flex flex-wrap gap-1.5"></div>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
+                        <span><strong class="text-slate-900">T</strong> = Total Target Cases Per Disease</span>
+                        <span><strong class="text-orange-600">R</strong> = Total Recruited Cases</span>
+                        <span><strong class="text-emerald-600">C</strong> = Total Completed Sample Processing</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="recruitment-search" oninput="renderRecruitmentTable()" placeholder="Search patient code, name, ID..." class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-56">
+                        <button onclick="openRecruitmentModal()" data-perm="recruitment:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center space-x-1">
+                            <i class="fa-solid fa-plus"></i><span>Add Case</span>
+                        </button>
+                        <button onclick="downloadRecruitmentTemplate()" data-perm="recruitment:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold flex items-center space-x-1" title="Download the template: Patient Code and Patient Profile only; everything else is filled automatically">
+                            <i class="fa-solid fa-file-arrow-down"></i><span>Template</span>
+                        </button>
+                        <button onclick="document.getElementById('bulk-recruitment-file').click()" data-perm="recruitment:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center space-x-1" title="Bulk upload cases from a filled template">
+                            <i class="fa-solid fa-file-arrow-up"></i><span>Bulk Upload</span>
+                        </button>
+                        <button onclick="exportRecruitmentExcel()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1">
+                            <i class="fa-solid fa-file-excel"></i><span>Export XLSX</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <!-- Quick filters: click a card to show only those cases -->
+                <div id="recruitment-quick-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+                <div id="recruitment-filter-bar" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-xs font-bold text-slate-700"><i class="fa-solid fa-filter mr-1 text-indigo-600"></i>Filters <span id="recruitment-filter-active" class="ml-1 hidden px-1.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px]"></span></div>
+                        <div class="flex items-center gap-2">
+                            <span id="recruitment-filter-count" class="text-xs text-slate-600"></span>
+                            <button id="rec-rows-toggle" onclick="toggleAllRecruitmentRows()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-bold" title="Show every row in full, or fold long cells back"><i class="fa-solid fa-angles-down mr-1"></i>Expand all rows</button>
+                            <button onclick="clearRecruitmentFilters()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold"><i class="fa-solid fa-xmark mr-1"></i>Clear filters</button>
+                            <button onclick="exportRecruitmentFiltered()" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold" title="Export only the cases shown"><i class="fa-solid fa-file-excel mr-1"></i>Export filtered</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="recruitment-bs-filter" onchange="renderRecruitmentTable()" class="rec-filter px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white" title="BioSenses Review">
+                            <option value="">BioSenses Review: All</option>
+                        </select>
+                        <select id="recruitment-axiom-filter" onchange="renderRecruitmentTable()" class="rec-filter px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white" title="AXIOM Review">
+                            <option value="">AXIOM Review: All</option>
+                        </select>
+                        <select id="recruitment-record-status-filter" onchange="renderRecruitmentTable()" class="rec-filter px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white" title="Record Status">
+                            <option value="">All Record Statuses</option>
+                        </select>
+                        <select id="recruitment-acceptance-filter" onchange="renderRecruitmentTable()" class="rec-filter px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white" title="Acceptance">
+                            <option value="">All Acceptance States</option>
+                            <option value="BS_ACCEPTED">BS Accepted</option>
+                            <option value="AXIOM_ACCEPTED">AXIOM Accepted</option>
+                            <option value="BOTH_ACCEPTED">Both Accepted</option>
+                            <option value="PENDING">Not Yet Accepted</option>
+                        </select>
+                        <select id="recruitment-progress-filter" onchange="renderRecruitmentTable()" class="rec-filter px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white" title="Progress flags">
+                            <option value="">Progress: All</option>
+                        </select>
+                        <select id="recruitment-profile-filter" onchange="renderRecruitmentTable()" class="rec-filter px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white" title="Patient Profile">
+                            <option value="">Patient Profile: All</option>
+                            <option value="linked">Profile linked</option>
+                            <option value="missing">Profile missing</option>
+                        </select>
+                        <select id="recruitment-gender-filter" onchange="renderRecruitmentTable()" class="rec-filter px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white" title="Gender">
+                            <option value="">Gender: All</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="none">Not recorded</option>
+                        </select>
+                        <select id="recruitment-sample-filter" onchange="renderRecruitmentTable()" class="rec-filter px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white" title="Sample Type">
+                            <option value="">Sample Type: All</option>
+                        </select>
+                        <div class="flex items-center gap-1 text-xs text-slate-600">
+                            <span>Age</span>
+                            <input id="recruitment-age-min" type="number" min="0" placeholder="min" oninput="renderRecruitmentTable()" class="rec-filter w-16 px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+                            <span>–</span>
+                            <input id="recruitment-age-max" type="number" min="0" placeholder="max" oninput="renderRecruitmentTable()" class="rec-filter w-16 px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recruitment Dashboard Summary & Charts -->
+                <div id="recruitment-stats-cards" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+
+                <!-- Review Status Dashboard -->
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                            <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-microscope text-emerald-500 mr-1.5"></i>BioSenses Review Status</h3>
+                            <span id="rec-bs-total" class="text-[11px] font-bold text-slate-500"></span>
+                        </div>
+                        <div id="rec-bs-dashboard" class="space-y-2"></div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                            <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-building-circle-check text-sky-500 mr-1.5"></i>AXIOM Review Status</h3>
+                            <span id="rec-ax-total" class="text-[11px] font-bold text-slate-500"></span>
+                        </div>
+                        <div id="rec-ax-dashboard" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <!-- Record Status Dashboard -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                        <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-clipboard-list text-indigo-500 mr-1.5"></i>Records by Record Status</h3>
+                        <div class="flex items-center gap-2 text-[11px] font-bold text-slate-500">
+                            <span id="rec-record-total"></span>
+                            <select id="rec-record-dashboard-scope" onchange="renderRecruitmentStatsAndCharts()" class="px-2 py-1 border border-slate-300 rounded-lg text-[11px]">
+                                <option value="sheet">Current sheet</option>
+                                <option value="all">All sheets</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="rec-record-dashboard" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                        <h3 class="text-sm font-bold text-slate-800 mb-3">Cases by Disease Sheet</h3>
+                        <div class="h-60"><canvas id="chart-recruitment-sheets"></canvas></div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                        <h3 class="text-sm font-bold text-slate-800 mb-3">Screening &amp; Acceptance Funnel</h3>
+                        <div class="h-60"><canvas id="chart-recruitment-funnel"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- Exact Excel Sheet Table -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="relaxed-table min-w-full divide-y divide-slate-200 text-xs sm:text-[13px]">
+                            <thead id="recruitment-thead" class="bg-slate-800 text-white font-semibold"></thead>
+                            <tbody id="recruitment-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>

@@ -1,0 +1,63 @@
+
+            <!-- ==================== CONTRACTING & AGREEMENTS ==================== -->
+            <div id="mod-contracting" class="module-panel hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div id="contracting-tabs" class="flex flex-wrap gap-2"></div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="contracting-search" oninput="renderContractingCurrentTab()" placeholder="Search ID, batch, name..." class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs w-52">
+                        <button id="contracting-add-btn" onclick="openAgreementAdd()" data-perm="contracting:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center space-x-1">
+                            <i class="fa-solid fa-plus"></i><span>Add Contract</span>
+                        </button>
+                        <button onclick="exportContractingExcel()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1">
+                            <i class="fa-solid fa-file-excel"></i><span>Export</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Contracts -->
+                <div id="contracting-panel-contracts" class="space-y-6">
+                    <div id="contracting-contract-cards" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="relaxed-table min-w-full divide-y divide-slate-200 text-xs sm:text-[13px]">
+                                <thead class="bg-slate-800 text-white font-semibold">
+                                    <tr>
+                                        <th class="px-3 py-2 text-left">Contract ID</th>
+                                        <th class="px-3 py-2 text-left">Batch ID</th>
+                                        <th class="px-3 py-2 text-left">Disease Scope</th>
+                                        <th class="px-3 py-2 text-right">Total Cases</th>
+                                        <th class="px-3 py-2 text-right">Contract Value</th>
+                                        <th class="px-3 py-2 text-left">Contract Date</th>
+                                        <th class="px-3 py-2 text-left">Attachments</th>
+                                        <th class="px-3 py-2 text-left">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="contract-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pricing agreements -->
+                <div id="contracting-panel-pricing" class="hidden space-y-6">
+                    <div id="contracting-pricing-cards" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="relaxed-table min-w-full divide-y divide-slate-200 text-xs sm:text-[13px]">
+                                <thead class="bg-slate-800 text-white font-semibold">
+                                    <tr>
+                                        <th class="px-3 py-2 text-left">Pricing Agreement ID</th>
+                                        <th class="px-3 py-2 text-left">Pricing Agreement Name</th>
+                                        <th class="px-3 py-2 text-left">Pricing Scope</th>
+                                        <th class="px-3 py-2 text-right">Items</th>
+                                        <th class="px-3 py-2 text-left">Pricing Agreement Date</th>
+                                        <th class="px-3 py-2 text-left">Attachments</th>
+                                        <th class="px-3 py-2 text-left">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pricing-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>

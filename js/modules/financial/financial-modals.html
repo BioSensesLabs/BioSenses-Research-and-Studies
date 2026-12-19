@@ -1,0 +1,131 @@
+
+    <!-- ==================== FINANCIAL TRANSACTION MODAL ==================== -->
+    <div id="invoice-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-6 space-y-4 border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h3 id="invoice-modal-title" class="text-lg font-extrabold text-slate-900">New Invoice</h3>
+                    <p class="text-xs text-slate-500">Generated as a Word file in the BioSenses invoice format. Stamp and Signature are left blank.</p>
+                </div>
+                <button onclick="closeInvoiceModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div><label class="block font-bold text-slate-700 mb-1">Invoice No.</label><input id="inv-no" type="text" readonly class="table-input font-mono bg-slate-100"><p class="text-[11px] text-slate-500 mt-1">Auto: invoice date + sequence.</p></div>
+                <div><label class="block font-bold text-slate-700 mb-1">Invoice Date <span class="text-rose-600">*</span></label><input id="inv-date" type="date" class="table-input" onchange="onInvoiceDateChange()"></div>
+                <div><label class="block font-bold text-slate-700 mb-1">Attn. <span class="text-rose-600">*</span></label><input id="inv-attn" type="text" class="table-input" placeholder="e.g. Ali El Emadi"></div>
+                <div class="sm:col-span-3"><label class="block font-bold text-slate-700 mb-1">Invoice Summary <span class="text-rose-600">*</span></label><input id="inv-summary" type="text" class="table-input"></div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-3 space-y-3">
+                <div class="text-xs font-bold text-slate-800"><i class="fa-solid fa-filter mr-1 text-violet-600"></i>Pending transactions to invoice</div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs items-end">
+                    <div><label class="block font-bold text-slate-700 mb-1">From <span class="text-rose-600">*</span></label><input id="inv-from" type="date" class="table-input" onchange="loadInvoiceCandidates()"></div>
+                    <div><label class="block font-bold text-slate-700 mb-1">To <span class="text-rose-600">*</span></label><input id="inv-to" type="date" class="table-input" onchange="loadInvoiceCandidates()"></div>
+                    <label class="flex items-center gap-1.5 font-semibold text-slate-700 pb-2"><input id="inv-ch-patients" type="checkbox" checked onchange="loadInvoiceCandidates()"> Patient transactions</label>
+                    <label class="flex items-center gap-1.5 font-semibold text-slate-700 pb-2"><input id="inv-ch-batch" type="checkbox" checked onchange="loadInvoiceCandidates()"> Batch transactions</label>
+                    <div class="flex gap-1 pb-1"><button type="button" onclick="setInvoiceSelection(true)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-bold">All</button><button type="button" onclick="setInvoiceSelection(false)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-bold">None</button></div>
+                </div>
+                <div class="border border-slate-200 rounded-lg max-h-56 overflow-y-auto">
+                    <table class="min-w-full text-[11px]">
+                        <thead class="bg-slate-50 text-slate-600 sticky top-0"><tr><th class="px-2 py-1.5 w-6"></th><th class="px-2 py-1.5 text-left">Date</th><th class="px-2 py-1.5 text-left">Patient / Batch</th><th class="px-2 py-1.5 text-left">Type</th><th class="px-2 py-1.5 text-left">Description</th><th class="px-2 py-1.5 text-right">Amount</th></tr></thead>
+                        <tbody id="inv-candidates" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+                <div id="inv-candidates-info" class="text-[11px] text-slate-600"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div><label class="block font-bold text-slate-700 mb-1">Detailed Breakdown</label>
+                    <select id="inv-style" class="table-input" onchange="renderInvoicePreview()">
+                        <option value="category">By category (one row per transaction type)</option>
+                        <option value="detail">One row per transaction</option>
+                    </select></div>
+                <div><label class="block font-bold text-slate-700 mb-1">USD rate (1 JOD = ? USD)</label>
+                    <input id="inv-rate" type="number" step="0.0001" min="0" class="table-input" oninput="renderInvoicePreview()" placeholder="Leave empty for JOD only"></div>
+            </div>
+            <div class="border border-slate-200 rounded-lg overflow-x-auto">
+                <table class="min-w-full text-[11px]">
+                    <thead class="bg-blue-50 text-slate-700"><tr><th class="px-2 py-1.5 text-left">Budget Category</th><th class="px-2 py-1.5 text-left">Basis</th><th class="px-2 py-1.5 text-right">Qty</th><th class="px-2 py-1.5 text-right">Unit Cost (JOD)</th><th class="px-2 py-1.5 text-right">Total (JOD)</th></tr></thead>
+                    <tbody id="inv-preview" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+
+            <div class="text-xs">
+                <label class="block font-bold text-slate-700 mb-1">Invoice Body <span class="text-rose-600">*</span></label>
+                <textarea id="inv-body" rows="8" class="table-input font-sans leading-relaxed"></textarea>
+                <p class="text-[11px] text-slate-500 mt-1">One paragraph per line. Start a line with <span class="font-mono">- </span> for a bullet; wrap text in <span class="font-mono">**double stars**</span> for bold. Filled in when the file is made: <span class="font-mono">{TOTAL_JOD}</span> <span class="font-mono">{TOTAL_USD}</span> <span class="font-mono">{COUNT}</span> <span class="font-mono">{FROM}</span> <span class="font-mono">{TO}</span>. The Detailed Breakdown table follows the body; Stamp and Signature follow the table.</p>
+            </div>
+
+            <div id="inv-error" class="hidden text-xs font-semibold text-rose-700"></div>
+            <div class="flex flex-wrap justify-end gap-2 pt-1 border-t border-slate-100">
+                <button type="button" onclick="closeInvoiceModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">Cancel</button>
+                <button type="button" onclick="saveInvoice(false)" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i>Save</button>
+                <button type="button" onclick="saveInvoice(true)" class="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold"><i class="fa-solid fa-file-word mr-1"></i>Save &amp; Download Word</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="financial-tx-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="financial-tx-modal-title" class="text-lg font-extrabold text-slate-900">Transaction</h3>
+                <button onclick="closeFinancialTxModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="financial-tx-form" class="space-y-4" onsubmit="saveFinancialTx(event)">
+                <input type="hidden" id="financial-tx-id">
+                <input type="hidden" id="financial-tx-channel">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Transaction Type <span class="text-rose-600">*</span></label>
+                    <select id="financial-tx-type" class="table-input" required onchange="updateFinTestBlock()"></select>
+                </div>
+                <div id="financial-tx-patient-block" class="hidden">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Patient Code <span class="text-rose-600">*</span></label>
+                    <input type="text" id="financial-tx-patient" list="financial-patient-codes" class="table-input font-mono font-bold"
+                           placeholder="Type or pick a patient code" autocomplete="off">
+                    <datalist id="financial-patient-codes"></datalist>
+                    <p class="text-[11px] text-slate-500 mt-1">Pick a patient defined in the Patients Pipeline.</p>
+                </div>
+                <div id="financial-tx-tests-block" class="hidden border border-emerald-200 bg-emerald-50/40 rounded-xl p-3 space-y-2">
+                    <label class="block text-xs font-bold text-slate-700">Medical Tests <span class="text-[10px] font-semibold text-emerald-700">from Pricing Agreements (items marked Is Medical Test)</span></label>
+                    <div class="relative" id="financial-tx-test-picker">
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="financial-tx-test-search" class="table-input pl-8" autocomplete="off"
+                                   placeholder="Search and select medical tests..." oninput="renderFinTestOptions(true)" onfocus="renderFinTestOptions(true)">
+                        </div>
+                        <div id="financial-tx-test-options" class="hidden absolute z-20 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+                    </div>
+                    <div id="financial-tx-test-selected" class="space-y-1"></div>
+                    <p id="financial-tx-test-note" class="text-[11px] text-slate-500"></p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Transaction Description <span class="text-rose-600">*</span></label>
+                    <textarea id="financial-tx-description" rows="3" class="table-input" placeholder="What was this payment for?" required></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Transaction Amount <span class="text-rose-600">*</span></label>
+                        <input type="number" step="0.01" min="0" id="financial-tx-amount" class="table-input" placeholder="0.00" required>
+                        <p id="financial-tx-amount-note" class="hidden text-[11px] text-emerald-700 mt-1">Calculated from the selected medical tests.</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Transaction Date <span class="text-rose-600">*</span></label>
+                        <input type="date" id="financial-tx-date" class="table-input" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Transaction Status <span class="text-rose-600">*</span></label>
+                    <select id="financial-tx-status" class="table-input" required>
+                        <option value="Pending">Pending</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Cancelled">Cancelled</option>
+                        <option value="Waved Off">Waved Off</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeFinancialTxModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Save Transaction</button>
+                </div>
+            </form>
+        </div>
+    </div>
