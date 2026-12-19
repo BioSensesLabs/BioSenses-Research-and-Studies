@@ -1,5 +1,12 @@
 # Change log
 
+## 2026.12.19-3 — Financial: Patients Consolidation tab
+- New read-only tab in Financial: every patient code processed in SOP Execution with Total Paid, Total Pending and
+  Total Transactions Amount from Patients Transactions, or "Missing input" when nothing is recorded.
+  Cancelled and Waved Off transactions are not counted. Search, Recorded / Missing input filter, totals row, Excel export.
+- Files: `js/modules/financial/financial.html`, `financial.js`; one refresh line in `js/modules/sop/sop-execution.js`;
+  help text in `js/modules/help/help.js`.
+
 ## 2026.12.19-2 — screens split into module files (no functional change)
 - The page layout moved out of `index.html` (3,869 → 112 lines) into 36 screen files: each module's screen and
   pop-ups now sit in its own folder next to its code; shared screens are in `js/core/layout/`.
