@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioSenses R&D Hub</title>
+    <!-- Tailwind CSS v3.4, built into the page (no in-browser compiler). Rebuild when new utility classes are added. -->
+    <link rel="stylesheet" href="css/tailwind.css?v=2026.12.19-2" id="tailwind-built">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="css/app.css?v=2026.12.19-2">
+    <!-- ==================== BIOSENSES PORTAL THEME (visual only) ====================
+         Added on top of the existing styles. It only changes colours, fonts, rounding, shadows and animations.
+         It does not change any script, data, layout logic or what is shown or hidden.
+         To go back to the previous look, delete this <style> block. -->
+    <link rel="stylesheet" href="css/theme.css?v=2026.12.19-2" id="biosenses-portal-theme">
+    <!-- BioSenses tab icon (added) -->
+    <link rel="icon" type="image/png" href="assets/favicon.png?v=2026.12.19-2">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2026.12.19-2">
+    <!-- ==================== APP PARTS (in order) ====================
+         The page is assembled from these files by js/boot/loader.js, in exactly this order:
+         "html" = a piece of the page layout, "js" = a code file, "css" = a style sheet.
+         Each module keeps its screen (.html) and its code (.js) in js/modules/<module>/.
+         To release a change: edit the file, then raise BS_APP_VERSION so browsers fetch the new copy. -->
+    <script>
+    window.BS_APP_VERSION = "2026.12.19-2";
+    window.BS_PARTS = [
+        ["html", "js/core/layout/login.html"],
+        ["html", "js/core/layout/header.html"],
+        ["html", "js/core/layout/main-open.html"],
+        ["html", "js/core/layout/home.html"],
+        ["html", "js/core/layout/module-shell-open.html"],
+        ["html", "js/modules/reports/executive-reports.html"],
+        ["html", "js/modules/risks/risks.html"],
+        ["html", "js/modules/help/help.html"],
+        ["html", "js/modules/sourcing/sourcing-reference.html"],
+        ["html", "js/modules/pipeline/pipeline.html"],
+        ["html", "js/modules/recruitment/recruitment.html"],
+        ["html", "js/modules/repository/repository.html"],
+        ["html", "js/modules/templates/survey-templates.html"],
+        ["html", "js/modules/templates/icf-templates.html"],
+        ["html", "js/modules/scheduling/scheduling.html"],
+        ["html", "js/modules/sop/sop-execution.html"],
+        ["html", "js/modules/patient-dashboard/patient-dashboard.html"],
+        ["html", "js/modules/inventory/inventory.html"],
+        ["html", "js/modules/financial/financial.html"],
+        ["html", "js/modules/contracting/contracting.html"],
+        ["html", "js/modules/admin/administration.html"],
+        ["html", "js/core/layout/module-shell-close.html"],
+        ["html", "js/core/layout/account-modals.html"],
+        ["html", "js/core/layout/record-modal.html"],
+        ["html", "js/core/layout/bulk-upload-inputs.html"],
+        ["html", "js/modules/inventory/inventory-modals.html"],
+        ["html", "js/modules/financial/financial-modals.html"],
+        ["html", "js/modules/repository/repository-modals.html"],
+        ["html", "js/modules/risks/risks-modals.html"],
+        ["html", "js/modules/contracting/contracting-modals.html"],
+        ["html", "js/core/layout/confirm-and-toast.html"],
+        ["html", "js/core/layout/footer.html"],
+        ["js", "js/core/config-and-state.js"],
+        ["js", "js/core/firebase-sync.js"],
+        ["js", "js/core/sign-in.js"],
+        ["js", "js/core/roles-permissions.js"],
+        ["js", "js/modules/financial/financial.js"],
+        ["js", "js/modules/contracting/contracting.js"],
+        ["js", "js/modules/inventory/inventory.js"],
+        ["js", "js/modules/sourcing/sourcing.js"],
+        ["js", "js/modules/reports/executive-reports.js"],
+        ["js", "js/modules/risks/risks.js"],
+        ["js", "js/modules/reports/weekly-summary.js"],
+        ["js", "js/core/audit-trail.js"],
+        ["js", "js/modules/sourcing/sourcing-reference.js"],
+        ["js", "js/modules/pipeline/pipeline.js"],
+        ["js", "js/modules/recruitment/recruitment.js"],
+        ["js", "js/modules/recruitment/recruitment-schema.js"],
+        ["js", "js/core/bulk-upload.js"],
+        ["js", "js/modules/patient-dashboard/patient-dashboard.js"],
+        ["js", "js/modules/repository/repository.js"],
+        ["js", "js/modules/repository/profile-folders.js"],
+        ["js", "js/modules/repository/repository-tabs.js"],
+        ["js", "js/modules/help/help.js"],
+        ["js", "js/modules/templates/survey-icf-templates.js"],
+        ["js", "js/modules/scheduling/scheduling.js"],
+        ["js", "js/core/modal-save.js"],
+        ["js", "js/modules/sop/sop-execution.js"],
+        ["js", "js/modules/sop/sop-patient-selection.js"],
+        ["js", "js/modules/admin/administration.js"],
+        ["js", "js/core/utilities-and-startup.js"],
+        ["html", "js/addons/side-menu.html"],
+        ["js", "js/addons/side-menu.js"],
+        ["html", "js/addons/backup.html"],
+        ["css", "css/addons/backup.css"],
+        ["js", "js/addons/backup.js"],
+        ["html", "js/addons/admin-tabs.html"],
+        ["css", "css/addons/admin-tabs.css"],
+        ["js", "js/addons/admin-tabs.js"],
+        ["html", "js/addons/home-dashboard.html"],
+        ["css", "css/addons/home-dashboard.css"],
+        ["js", "js/addons/home-dashboard.js"]
+    ];
+    </script>
+    <script src="js/boot/loader.js?v=2026.12.19-2"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+</body>
+</html>

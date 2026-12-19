@@ -1,0 +1,51 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "axiomHub": {
+      ".read": "auth != null && root.child('authIndex/' + auth.uid).exists()",
+      ".write": "auth != null && root.child('authIndex/' + auth.uid).exists()"
+    },
+    "axiomDocs": {
+      ".read": "auth != null && root.child('authIndex/' + auth.uid).exists()",
+      ".write": "auth != null && root.child('authIndex/' + auth.uid).exists()"
+    },
+    "records": {
+      ".read": "auth != null && root.child('authIndex/' + auth.uid).exists()",
+      ".write": "auth != null && root.child('authIndex/' + auth.uid).exists()"
+    },
+    "axiomHistory": {
+      ".read": "auth != null && root.child('authIndex/' + auth.uid).exists()",
+      ".write": "auth != null && root.child('authIndex/' + auth.uid).exists()"
+    },
+    "axiomSnapshots": {
+      ".read": "auth != null && root.child('authIndex/' + auth.uid).exists()",
+      ".write": "auth != null && root.child('authIndex/' + auth.uid).exists()"
+    },
+    "axiomReports": {
+      ".read": "auth != null && root.child('authIndex/' + auth.uid).exists()",
+      ".write": "auth != null && root.child('authIndex/' + auth.uid).exists()"
+    },
+    "roles": {
+      ".read": "auth != null && root.child('authIndex/' + auth.uid).exists()",
+      ".write": "auth != null && root.child('users/' + root.child('authIndex/' + auth.uid).val() + '/role').val() === 'Super Admin'"
+    },
+    "users": {
+      ".read": "auth != null && root.child('authIndex/' + auth.uid).exists()",
+      "$key": {
+        ".write": "auth != null && (root.child('users/' + root.child('authIndex/' + auth.uid).val() + '/role').val() === 'Super Admin' || (root.child('users/' + root.child('authIndex/' + auth.uid).val() + '/role').val() === 'Admin' && data.child('role').val() !== 'Super Admin' && newData.child('role').val() !== 'Super Admin'))"
+      }
+    },
+    "authIndex": {
+      ".read": "auth != null && root.child('users/' + root.child('authIndex/' + auth.uid).val() + '/role').val() === 'Super Admin'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && ((auth.uid === $uid && newData.isString() && root.child('users/' + newData.val() + '/email').val() === auth.token.email) || root.child('users/' + root.child('authIndex/' + auth.uid).val() + '/role').val() === 'Super Admin' || root.child('users/' + root.child('authIndex/' + auth.uid).val() + '/role').val() === 'Admin')"
+      }
+    },
+    "backups": {
+      ".read": "auth != null && root.child('users/' + root.child('authIndex/' + auth.uid).val() + '/role').val() === 'Super Admin'",
+      ".write": "auth != null && root.child('users/' + root.child('authIndex/' + auth.uid).val() + '/role').val() === 'Super Admin'"
+    }
+  }
+}
