@@ -1,0 +1,105 @@
+    <!-- ==================== FIELD SERVICES: PROVIDER MODAL ==================== -->
+    <div id="fs-provider-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 space-y-5 border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="fs-provider-modal-title" class="text-lg font-extrabold text-slate-900">Field Services Provider</h3>
+                <button type="button" onclick="closeFsModal('fs-provider-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="fs-provider-form" class="space-y-4" novalidate onsubmit="saveFsProvider(event)">
+                <input type="hidden" id="fs-p-id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Provider Name *</label><input id="fs-p-name" type="text" class="table-input w-full"></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Status *</label>
+                        <select id="fs-p-status" class="table-input w-full"><option>Active</option><option>Blocked</option><option>On-Hold</option><option>Cancelled</option></select></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">POC Name</label><input id="fs-p-poc" type="text" class="table-input w-full"></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">POC Mobile Number</label><input id="fs-p-mobile" type="text" class="table-input w-full"></div>
+                    <div class="md:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Star Rating</label>
+                        <input type="hidden" id="fs-p-rating"><div id="fs-p-rating-picker" class="flex flex-wrap gap-2"></div></div>
+                    <div class="md:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Staff</label>
+                        <div id="fs-p-staff" class="space-y-2"></div>
+                        <button type="button" id="fs-p-add-staff" onclick="fsAddStaffRow()" class="mt-2 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"><i class="fa-solid fa-plus"></i> Add staff member</button></div>
+                    <div class="md:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Comments</label><textarea id="fs-p-comments" rows="2" class="table-input w-full"></textarea></div>
+                </div>
+                <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
+                    <button type="button" onclick="closeFsModal('fs-provider-modal')" class="px-4 py-2 rounded-lg text-sm font-bold bg-slate-100 text-slate-700">Close</button>
+                    <button type="submit" id="fs-p-save" class="px-5 py-2 rounded-lg text-sm font-bold text-white" style="background:#0f766e">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== FIELD SERVICES: SURVEY MODAL ==================== -->
+    <div id="fs-survey-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-6 space-y-5 border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="fs-survey-modal-title" class="text-lg font-extrabold text-slate-900">Field Services Survey</h3>
+                <button type="button" onclick="closeFsModal('fs-survey-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="fs-survey-form" class="space-y-4" novalidate onsubmit="saveFsSurvey(event)">
+                <input type="hidden" id="fs-s-id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Patient Code *</label>
+                        <select id="fs-s-visit" onchange="fsSurveyVisitChanged()" class="table-input w-full"></select>
+                        <p class="text-[10px] text-slate-400 mt-1">Home and Hospital visits in Patient Scheduling that are Scheduled or Confirmed.</p></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Patient Name (from Patient Scheduling)</label><input id="fs-s-name" type="text" readonly class="table-input w-full bg-slate-100 text-slate-600"></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Visit Date and Time (from Patient Scheduling)</label><input id="fs-s-visitdt" type="text" readonly class="table-input w-full bg-slate-100 text-slate-600"></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Field Services Provider *</label>
+                        <select id="fs-s-provider" onchange="fsSurveyProviderChanged()" class="table-input w-full"></select></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Provider Staff Name</label><select id="fs-s-staff" class="table-input w-full"></select></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Sample Receiving Time</label><input id="fs-s-received" type="datetime-local" class="table-input w-full"></div>
+                </div>
+                <div class="rounded-xl border border-slate-200 overflow-hidden">
+                    <div class="px-4 py-2 bg-slate-50 text-[11px] font-extrabold text-slate-600 uppercase tracking-wide">Ratings</div>
+                    <div id="fs-s-ratings"></div>
+                    <div class="px-4 py-2.5 border-t border-slate-200 bg-slate-50 flex justify-between items-center text-sm font-bold"><span>Survey average</span><span id="fs-s-average"></span></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Follow-up Notes</label><textarea id="fs-s-followup" rows="2" class="table-input w-full"></textarea></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Sample Quality Notes</label><textarea id="fs-s-qnotes" rows="2" class="table-input w-full"></textarea></div>
+                </div>
+                <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
+                    <button type="button" onclick="closeFsModal('fs-survey-modal')" class="px-4 py-2 rounded-lg text-sm font-bold bg-slate-100 text-slate-700">Close</button>
+                    <button type="submit" id="fs-s-save" class="px-5 py-2 rounded-lg text-sm font-bold text-white" style="background:#0f766e">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== FIELD SERVICES: TRANSACTION MODAL ==================== -->
+    <div id="fs-tx-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-6 space-y-5 border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="fs-tx-modal-title" class="text-lg font-extrabold text-slate-900">Transaction</h3>
+                <button type="button" onclick="closeFsModal('fs-tx-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="fs-tx-form" class="space-y-4" novalidate onsubmit="saveFsTx(event)">
+                <input type="hidden" id="fs-t-id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Patient Code * (patients with a survey)</label>
+                        <select id="fs-t-survey" onchange="fsTxSurveyChanged()" class="table-input w-full"></select></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Field Services Provider (from the survey)</label><input id="fs-t-provider" type="text" readonly class="table-input w-full bg-slate-100 text-slate-600"></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Visit Date (from the survey)</label><input id="fs-t-visitdt" type="text" readonly class="table-input w-full bg-slate-100 text-slate-600"></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Charging Amount (JOD) *</label><input id="fs-t-amount" type="number" min="0" step="0.01" oninput="fsTxTotals()" class="table-input w-full"></div>
+                    <div class="md:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Notes</label><input id="fs-t-notes" type="text" class="table-input w-full"></div>
+                </div>
+                <div class="rounded-xl border border-slate-200 overflow-hidden">
+                    <div class="px-4 py-2 bg-slate-50 flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wide">Payments</span>
+                        <button type="button" id="fs-t-add-pay" onclick="fsAddPaymentRow()" class="px-3 py-1 rounded-lg text-[11px] font-bold text-white" style="background:#0f766e"><i class="fa-solid fa-plus"></i> Add payment</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full text-xs">
+                            <thead class="text-slate-500"><tr><th class="px-4 py-2 text-left">Payment Date</th><th class="px-4 py-2 text-left">Amount (JOD)</th><th class="px-4 py-2 text-left">Method</th><th class="px-4 py-2 text-left">Reference / Notes</th><th></th></tr></thead>
+                            <tbody id="fs-t-payments"></tbody>
+                        </table>
+                    </div>
+                    <div id="fs-t-totals" class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center gap-6 text-sm font-bold"></div>
+                </div>
+                <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
+                    <button type="button" onclick="closeFsModal('fs-tx-modal')" class="px-4 py-2 rounded-lg text-sm font-bold bg-slate-100 text-slate-700">Close</button>
+                    <button type="submit" id="fs-t-save" class="px-5 py-2 rounded-lg text-sm font-bold text-white" style="background:#0f766e">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+

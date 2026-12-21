@@ -153,6 +153,7 @@
             financial: ["financial-search", "financial-status-filter"],
             contracting: ["contracting-search"],
             risks: ["risks-search", "risks-type-filter", "risks-status-filter"],
+            fieldServices: ["fs-prov-search", "fs-prov-status", "fs-prov-rating", "fs-sur-search", "fs-sur-provider", "fs-sur-staff", "fs-sur-from", "fs-sur-to", "fs-tx-search", "fs-tx-provider", "fs-tx-status"],
             admin: ["audit-filter-module", "audit-filter-action", "audit-filter-user", "audit-filter-from", "audit-filter-to", "audit-search"],
             help: ["help-search"]
         };

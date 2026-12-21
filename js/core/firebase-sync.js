@@ -31,6 +31,7 @@
                 financial: appState.financial,
                 contracting: appState.contracting,
                 risks: appState.risks,
+                fieldServices: appState.fieldServices,
                 config: appState.config,
                 auditLog: appState.auditLog
             };
@@ -211,6 +212,7 @@
                 ["financial", "financial"],
                 ["contracting", "contracting"],
                 ["risks", "risks"],
+                ["fieldServices", "fieldServices"],
                 ["config", "config"],
                 ["auditLog", "auditLog"]
             ];
@@ -252,6 +254,7 @@
                 else if (m === "financial") { renderFinancialCurrentTab(); }
                 else if (m === "contracting") { renderContractingCurrentTab(); }
                 else if (m === "risks") { renderRisksModule(); }
+                else if (m === "fieldServices") { if (typeof normalizeFieldServices === "function") normalizeFieldServices(); renderFsCurrentTab(); }
                 else if (m === "admin") { renderAdminUsers(); renderLookupTable(); renderAuditTrail(); }
             } catch (err) {
                 console.warn("Re-render after sync failed:", err);

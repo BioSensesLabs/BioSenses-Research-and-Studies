@@ -393,7 +393,8 @@
             m.invCount = invs.length;
             m.invTotal = rpRound(invs.reduce((s, x) => s + (Number(x.totalJOD) || 0), 0));
             // Audit log: actions per module and per person.
-            const audit = (appState.auditLog || []).filter(x => x && rpTsIn(x.timestamp, a, b));
+            // Field Services is kept to its own module: its entries are not counted here.
+            const audit = (appState.auditLog || []).filter(x => x && x.module !== "Field Services" && rpTsIn(x.timestamp, a, b));
             m.auditByModule = {};
             audit.forEach(x => {
                 if (x.action === "Login" || x.action === "Logout") return;

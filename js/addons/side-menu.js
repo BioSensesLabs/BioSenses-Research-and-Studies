@@ -16,6 +16,7 @@
                 financial: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
                 contracting: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 12h6M9 16h4"/>',
                 risks: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+                fieldServices: '<path d="M3 17V7a1 1 0 0 1 1-1h10v11"/><path d="M14 10h4l3 3v4h-7"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/><path d="M7 9.5h4M9 7.5v4"/>',
                 reports: '<path d="M4 20V4M4 20h16"/><path d="M7 15l4-4 3 3 5-6"/>',
                 admin: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><circle cx="12" cy="10" r="2.3"/><path d="M8.5 16c.7-1.5 2-2.3 3.5-2.3s2.8.8 3.5 2.3"/>',
                 help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17h.01"/>',
@@ -27,7 +28,7 @@
             var GROUPS = [
                 ['Patients', ['patientDashboard', 'sourcing', 'pipeline', 'repository', 'recruitment', 'scheduling']],
                 ['Documents Center', ['surveys', 'icf']],
-                ['Operations', ['sop', 'inventory', 'financial', 'contracting', 'risks', 'reports']],
+                ['Operations', ['sop', 'inventory', 'financial', 'fieldServices', 'contracting', 'risks', 'reports']],
                 ['Settings', ['admin', 'help']]
             ];
             function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

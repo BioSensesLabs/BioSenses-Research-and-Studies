@@ -1,5 +1,18 @@
 # Change log
 
+## 2026.12.21-2 — New module: Field Services
+- Tabs: Field Services Providers (name, POC, mobile, star rating, status, staff list, comments), Field Services Survey
+  (Scheduled/Confirmed home and hospital visits from Patient Scheduling, Active providers and their staff, 7 ratings,
+  notes, sample receiving time) and Financial Transactions (one per surveyed visit: charged amount, payments,
+  per-provider totals). Search, filters, statistics and Excel export on every tab.
+- Kept to its own module: not shown on the Home dashboard, in Executive Reports, the Patients Dashboard or any other
+  module. Its data is saved, synced and included in Backup & Restore; changes are in the Administration audit trail.
+- Access: Super Admin, Admin and Editor (full); Viewer and External View none. Adjustable per role and per tab.
+- New files: `js/modules/field-services/field-services.html`, `field-services-modals.html`, `field-services.js`.
+  Hook-ups: `index.html`, `js/core/roles-permissions.js`, `config-and-state.js`, `firebase-sync.js`,
+  `utilities-and-startup.js`, `js/core/layout/home.html`, `js/addons/side-menu.js`,
+  `js/modules/reports/executive-reports.js`, `js/modules/patient-dashboard/patient-dashboard.js`.
+
 ## 2026.12.21-1 — Patient Scheduling: colour-coded statuses and "Pending update"
 - Appointment statuses shown as coloured badges (Scheduled blue, Confirmed purple, Completed green, Cancelled grey)
   with a legend above the table.

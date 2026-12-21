@@ -1,0 +1,106 @@
+                <!-- Field Services: providers, home/hospital visit surveys and provider payments (this module only) -->
+                <div id="mod-field-services" class="module-panel hidden space-y-5">
+                    <div id="fs-tabs" class="flex flex-wrap gap-2">
+                        <button type="button" id="fs-tab-providers" onclick="switchFsTab('providers')" class="px-4 py-2 rounded-lg text-xs font-bold">Field Services Providers</button>
+                        <button type="button" id="fs-tab-surveys" onclick="switchFsTab('surveys')" class="px-4 py-2 rounded-lg text-xs font-bold">Field Services Survey</button>
+                        <button type="button" id="fs-tab-transactions" onclick="switchFsTab('transactions')" class="px-4 py-2 rounded-lg text-xs font-bold">Financial Transactions</button>
+                    </div>
+
+                    <!-- Providers -->
+                    <div id="fs-panel-providers" class="hidden space-y-5">
+                        <div id="fs-prov-cards" class="grid grid-cols-2 md:grid-cols-5 gap-4"></div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center gap-2">
+                            <input type="text" id="fs-prov-search" oninput="renderFsProviders()" placeholder="Search provider, POC, mobile, staff..." class="px-3 py-2 border border-slate-300 rounded-lg text-xs w-64">
+                            <select id="fs-prov-status" onchange="renderFsProviders()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
+                                <option value="">All statuses</option><option>Active</option><option>Blocked</option><option>On-Hold</option><option>Cancelled</option>
+                            </select>
+                            <select id="fs-prov-rating" onchange="renderFsProviders()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
+                                <option value="">All ratings</option><option value="5">Excellent</option><option value="4">Very Good</option><option value="3">Average</option><option value="2">Poor</option><option value="1">Very Poor</option><option value="0">Not rated</option>
+                            </select>
+                            <span class="mr-auto"></span>
+                            <button type="button" onclick="exportFsExcel('providers')" class="px-4 py-2 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700"><i class="fa-solid fa-file-excel"></i> Export XLSX</button>
+                            <button type="button" data-perm="fieldServices:add" onclick="openFsProviderModal()" class="px-4 py-2 rounded-lg text-xs font-bold text-white" style="background:#0f766e"><i class="fa-solid fa-plus"></i> Add Provider</button>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-[13px]">
+                                    <thead class="bg-slate-800 text-white font-semibold"><tr>
+                                        <th class="px-4 py-2.5 text-left">Provider Name</th><th class="px-4 py-2.5 text-left">POC Name</th><th class="px-4 py-2.5 text-left">POC Mobile Number</th>
+                                        <th class="px-4 py-2.5 text-left">Star Rating</th><th class="px-4 py-2.5 text-left">Status</th><th class="px-4 py-2.5 text-left">Staff</th>
+                                        <th class="px-4 py-2.5 text-left">Comments</th><th class="px-4 py-2.5"></th>
+                                    </tr></thead>
+                                    <tbody id="fs-prov-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Surveys -->
+                    <div id="fs-panel-surveys" class="hidden space-y-5">
+                        <div id="fs-sur-cards" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center gap-2">
+                            <input type="text" id="fs-sur-search" oninput="renderFsSurveys()" placeholder="Search patient code, name, provider, staff..." class="px-3 py-2 border border-slate-300 rounded-lg text-xs w-64">
+                            <select id="fs-sur-provider" onchange="renderFsSurveys()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"><option value="">All providers</option></select>
+                            <select id="fs-sur-staff" onchange="renderFsSurveys()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"><option value="">All staff</option></select>
+                            <label class="text-[11px] text-slate-500">Visit from</label>
+                            <input type="date" id="fs-sur-from" onchange="renderFsSurveys()" class="px-2 py-1.5 border border-slate-300 rounded-lg text-xs">
+                            <label class="text-[11px] text-slate-500">to</label>
+                            <input type="date" id="fs-sur-to" onchange="renderFsSurveys()" class="px-2 py-1.5 border border-slate-300 rounded-lg text-xs">
+                            <span class="mr-auto"></span>
+                            <button type="button" onclick="exportFsExcel('surveys')" class="px-4 py-2 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700"><i class="fa-solid fa-file-excel"></i> Export XLSX</button>
+                            <button type="button" data-perm="fieldServices:add" onclick="openFsSurveyModal()" class="px-4 py-2 rounded-lg text-xs font-bold text-white" style="background:#0f766e"><i class="fa-solid fa-plus"></i> Add Survey</button>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-[13px]">
+                                    <thead class="bg-slate-800 text-white font-semibold"><tr>
+                                        <th class="px-4 py-2.5 text-left">Patient Code</th><th class="px-4 py-2.5 text-left">Patient Name</th><th class="px-4 py-2.5 text-left">Visit Date &amp; Time</th>
+                                        <th class="px-4 py-2.5 text-left">Provider</th><th class="px-4 py-2.5 text-left">Staff</th><th class="px-4 py-2.5 text-left">Average</th>
+                                        <th class="px-4 py-2.5 text-left">Sample Receiving Time</th><th class="px-4 py-2.5"></th>
+                                    </tr></thead>
+                                    <tbody id="fs-sur-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Financial transactions -->
+                    <div id="fs-panel-transactions" class="hidden space-y-5">
+                        <div id="fs-tx-cards" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                            <div class="px-4 py-3 border-b border-slate-200 text-sm font-bold text-slate-900">Totals per provider</div>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full text-xs sm:text-[13px]">
+                                    <thead class="bg-slate-800 text-white font-semibold"><tr>
+                                        <th class="px-4 py-2.5 text-left">Provider</th><th class="px-4 py-2.5 text-left">Visits</th><th class="px-4 py-2.5 text-right">Charged (JOD)</th>
+                                        <th class="px-4 py-2.5 text-right">Paid (JOD)</th><th class="px-4 py-2.5 text-right">Outstanding (JOD)</th><th class="px-4 py-2.5"></th>
+                                    </tr></thead>
+                                    <tbody id="fs-tx-provider-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center gap-2">
+                            <input type="text" id="fs-tx-search" oninput="renderFsTransactions()" placeholder="Search patient code, provider..." class="px-3 py-2 border border-slate-300 rounded-lg text-xs w-64">
+                            <select id="fs-tx-provider" onchange="renderFsTransactions()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"><option value="">All providers</option></select>
+                            <select id="fs-tx-status" onchange="renderFsTransactions()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
+                                <option value="">All payment statuses</option><option>Unpaid</option><option>Partially paid</option><option>Paid</option>
+                            </select>
+                            <span class="mr-auto"></span>
+                            <button type="button" onclick="exportFsExcel('transactions')" class="px-4 py-2 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700"><i class="fa-solid fa-file-excel"></i> Export XLSX</button>
+                            <button type="button" data-perm="fieldServices:add" onclick="openFsTxModal()" class="px-4 py-2 rounded-lg text-xs font-bold text-white" style="background:#0f766e"><i class="fa-solid fa-plus"></i> Add Transaction</button>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-[13px]">
+                                    <thead class="bg-slate-800 text-white font-semibold"><tr>
+                                        <th class="px-4 py-2.5 text-left">Patient Code</th><th class="px-4 py-2.5 text-left">Provider</th><th class="px-4 py-2.5 text-left">Visit Date</th>
+                                        <th class="px-4 py-2.5 text-right">Charged (JOD)</th><th class="px-4 py-2.5 text-right">Paid (JOD)</th><th class="px-4 py-2.5 text-right">Outstanding (JOD)</th>
+                                        <th class="px-4 py-2.5 text-left">Payment Status</th><th class="px-4 py-2.5 text-left">Payments</th><th class="px-4 py-2.5"></th>
+                                    </tr></thead>
+                                    <tbody id="fs-tx-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+

@@ -25,6 +25,8 @@
                 { key: "financial", name: "Financial", actions: PERM_ACTIONS, tabs: tabsOf(FINANCIAL_TABS) },
                 { key: "contracting", name: "Contracting & Agreements", actions: PERM_ACTIONS, tabs: tabsOf(CONTRACTING_TABS) },
                 { key: "risks", name: "Risks & Callouts", actions: PERM_ACTIONS, tabs: [] },
+                { key: "fieldServices", name: "Field Services", actions: PERM_ACTIONS,
+                    tabs: [["providers", "Field Services Providers"], ["surveys", "Field Services Survey"], ["transactions", "Financial Transactions"]] },
                 { key: "patientDashboard", name: "Patients Dashboard (incl. Show Patient Data)", actions: ["view"], tabs: [] },
                 { key: "reports", name: "Executive Reports", actions: ["view", "add", "delete"],
                     tabs: [["financial", "Financial figures"], ["team", "Team activity"], ["saved", "Saved reports"]] },
@@ -42,9 +44,9 @@
             const all = (fn) => { const o = {}; permModules().forEach(m => { o[m.key] = fn(m); }); return o; };
             const admin = all(m => permFull(m.actions));
             const editor = all(m => ["admin", "contracting", "patientDashboard"].includes(m.key) ? permNone() : permFull(m.actions));
-            const viewer = all(m => ["admin", "contracting", "patientDashboard"].includes(m.key) ? permNone() : permViewOnly());
+            const viewer = all(m => ["admin", "contracting", "patientDashboard", "fieldServices"].includes(m.key) ? permNone() : permViewOnly());
             viewer.reports.hidden = ["financial"];
-            const external = all(m => ["admin", "contracting", "patientDashboard", "sourcing", "pipeline", "scheduling", "risks"].includes(m.key) ? permNone() : permViewOnly());
+            const external = all(m => ["admin", "contracting", "patientDashboard", "sourcing", "pipeline", "scheduling", "risks", "fieldServices"].includes(m.key) ? permNone() : permViewOnly());
             external.reports.hidden = ["financial", "team"];
             return [
                 { id: "admin", name: "Admin", description: "Full access to every module, including Administration.", perms: admin },
@@ -133,7 +135,7 @@
                     roleDefs.forEach(r => {
                         if (!r.perms || typeof r.perms !== "object") r.perms = {};
                         const base = defaults.find(d => d.id === r.id || String(d.name).toLowerCase() === String(r.name || "").toLowerCase());
-                        ["risks"].forEach(k => { if (!r.perms[k]) r.perms[k] = base && base.perms[k] ? JSON.parse(JSON.stringify(base.perms[k])) : permNone(); });
+                        ["risks", "fieldServices"].forEach(k => { if (!r.perms[k]) r.perms[k] = base && base.perms[k] ? JSON.parse(JSON.stringify(base.perms[k])) : permNone(); });
                     });
                 }
                 rolesLoaded = true;
@@ -259,6 +261,7 @@
                 patientDashboard: { title: "Patients Dashboard", desc: "One patient across every module \u2014 pipeline, recruitment, scheduling, repository, specimens and activity", panel: "mod-patient-dashboard" },
                 help: { title: "Help & Guide", desc: "How to use every module, the A-to-Z flow, step-by-step guides and FAQs", panel: "mod-help" },
                 risks: { title: "Risks & Callouts", desc: "Project risks and callouts with owner, impact, due date and status \u2014 open items feed the Weekly Summary Report", panel: "mod-risks" },
+                fieldServices: { title: "Field Services", desc: "Field service providers, home and hospital visit surveys, and provider payments", panel: "mod-field-services" },
                 reports: { title: "Executive Reports", desc: "Progress across all modules for any period \u2014 headline numbers, attention items, movement, team activity; Word & PDF export", panel: "mod-reports" }
             };
 
@@ -306,6 +309,8 @@
                 renderFinancialTabs();
             } else if (modKey === "risks") {
                 renderRisksModule();
+            } else if (modKey === "fieldServices") {
+                renderFieldServicesModule();
             } else if (modKey === "reports") {
                 renderReportsModule();
             } else if (modKey === "help") {
