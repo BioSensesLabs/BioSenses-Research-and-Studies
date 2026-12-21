@@ -1,118 +1,138 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BioSenses R&D Hub</title>
-    <!-- Tailwind CSS v3.4, built into the page (no in-browser compiler). Rebuild when new utility classes are added. -->
-    <link rel="stylesheet" href="css/tailwind.css?v=2026.12.21-6" id="tailwind-built">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="css/app.css?v=2026.12.21-6">
-    <!-- ==================== BIOSENSES PORTAL THEME (visual only) ====================
-         Added on top of the existing styles. It only changes colours, fonts, rounding, shadows and animations.
-         It does not change any script, data, layout logic or what is shown or hidden.
-         To go back to the previous look, delete this <style> block. -->
-    <link rel="stylesheet" href="css/theme.css?v=2026.12.21-6" id="biosenses-portal-theme">
-    <!-- BioSenses tab icon (added) -->
-    <link rel="icon" type="image/png" href="assets/favicon.png?v=2026.12.21-6">
-    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2026.12.21-6">
-    <!-- ==================== APP PARTS (in order) ====================
-         The page is assembled from these files by js/boot/loader.js, in exactly this order:
-         "html" = a piece of the page layout, "js" = a code file, "css" = a style sheet.
-         Each module keeps its screen (.html) and its code (.js) in js/modules/<module>/.
-         To release a change: edit the file, then raise BS_APP_VERSION so browsers fetch the new copy. -->
-    <script>
-    window.BS_APP_VERSION = "2026.12.21-6";
-    window.BS_PARTS = [
-        ["html", "js/core/layout/login.html"],
-        ["html", "js/core/layout/header.html"],
-        ["html", "js/core/layout/main-open.html"],
-        ["html", "js/core/layout/home.html"],
-        ["html", "js/core/layout/module-shell-open.html"],
-        ["html", "js/modules/reports/executive-reports.html"],
-        ["html", "js/modules/risks/risks.html"],
-        ["html", "js/modules/help/help.html"],
-        ["html", "js/modules/sourcing/sourcing-reference.html"],
-        ["html", "js/modules/pipeline/pipeline.html"],
-        ["html", "js/modules/recruitment/recruitment.html"],
-        ["html", "js/modules/repository/repository.html"],
-        ["html", "js/modules/templates/survey-templates.html"],
-        ["html", "js/modules/templates/icf-templates.html"],
-        ["html", "js/modules/scheduling/scheduling.html"],
-        ["html", "js/modules/sop/sop-execution.html"],
-        ["html", "js/modules/patient-dashboard/patient-dashboard.html"],
-        ["html", "js/modules/inventory/inventory.html"],
-        ["html", "js/modules/financial/financial.html"],
-        ["html", "js/modules/contracting/contracting.html"],
-        ["html", "js/modules/admin/administration.html"],
-        ["html", "js/modules/patient-benefits/patient-benefits.html"],
-        ["html", "js/modules/field-services/field-services.html"],
-        ["html", "js/core/layout/module-shell-close.html"],
-        ["html", "js/core/layout/account-modals.html"],
-        ["html", "js/core/layout/record-modal.html"],
-        ["html", "js/core/layout/bulk-upload-inputs.html"],
-        ["html", "js/modules/inventory/inventory-modals.html"],
-        ["html", "js/modules/financial/financial-modals.html"],
-        ["html", "js/modules/repository/repository-modals.html"],
-        ["html", "js/modules/risks/risks-modals.html"],
-        ["html", "js/modules/contracting/contracting-modals.html"],
-        ["html", "js/modules/field-services/field-services-modals.html"],
-        ["html", "js/modules/patient-benefits/patient-benefits-modals.html"],
-        ["html", "js/core/layout/confirm-and-toast.html"],
-        ["html", "js/core/layout/footer.html"],
-        ["js", "js/core/config-and-state.js"],
-        ["js", "js/core/firebase-sync.js"],
-        ["js", "js/core/sign-in.js"],
-        ["js", "js/core/roles-permissions.js"],
-        ["js", "js/modules/financial/financial.js"],
-        ["js", "js/modules/contracting/contracting.js"],
-        ["js", "js/modules/inventory/inventory.js"],
-        ["js", "js/modules/sourcing/sourcing.js"],
-        ["js", "js/modules/reports/executive-reports.js"],
-        ["js", "js/modules/risks/risks.js"],
-        ["js", "js/modules/reports/weekly-summary.js"],
-        ["js", "js/core/audit-trail.js"],
-        ["js", "js/modules/sourcing/sourcing-reference.js"],
-        ["js", "js/modules/pipeline/pipeline.js"],
-        ["js", "js/modules/recruitment/recruitment.js"],
-        ["js", "js/modules/recruitment/recruitment-schema.js"],
-        ["js", "js/core/bulk-upload.js"],
-        ["js", "js/modules/patient-dashboard/patient-dashboard.js"],
-        ["js", "js/modules/repository/repository.js"],
-        ["js", "js/modules/repository/profile-folders.js"],
-        ["js", "js/modules/repository/repository-tabs.js"],
-        ["js", "js/modules/help/help.js"],
-        ["js", "js/modules/templates/survey-icf-templates.js"],
-        ["js", "js/modules/scheduling/scheduling.js"],
-        ["js", "js/core/modal-save.js"],
-        ["js", "js/modules/sop/sop-execution.js"],
-        ["js", "js/modules/sop/sop-patient-selection.js"],
-        ["js", "js/modules/patient-benefits/patient-benefits.js"],
-        ["js", "js/modules/field-services/field-services.js"],
-        ["js", "js/modules/admin/administration.js"],
-        ["js", "js/core/utilities-and-startup.js"],
-        ["html", "js/addons/side-menu.html"],
-        ["js", "js/addons/side-menu.js"],
-        ["html", "js/addons/backup.html"],
-        ["css", "css/addons/backup.css"],
-        ["js", "js/addons/backup.js"],
-        ["html", "js/addons/admin-tabs.html"],
-        ["css", "css/addons/admin-tabs.css"],
-        ["js", "js/addons/admin-tabs.js"],
-        ["html", "js/addons/home-dashboard.html"],
-        ["css", "css/addons/home-dashboard.css"],
-        ["js", "js/addons/home-dashboard.js"]
-    ];
-    </script>
-    <script src="js/boot/loader.js?v=2026.12.21-6"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — Qidra wu Fakhara</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  .login-wrap { min-height: 100vh; display: flex; flex-wrap: wrap; }
+  .login-brand {
+    flex: 1 1 420px; min-width: 320px; background: var(--ink); color: #F2F4EF;
+    padding: 64px 56px; display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; overflow: hidden;
+  }
+  .login-brand::before {
+    content: ""; position: absolute; right: -120px; top: -120px; width: 360px; height: 360px;
+    border-radius: 50%; background: rgba(194,134,44,0.14);
+  }
+  .login-brand::after {
+    content: ""; position: absolute; left: -80px; bottom: -140px; width: 300px; height: 300px;
+    border-radius: 50%; background: rgba(47,93,66,0.5);
+  }
+  html[dir="rtl"] .login-brand::before { right: auto; left: -120px; }
+  html[dir="rtl"] .login-brand::after { left: auto; right: -80px; }
+  .login-brand > * { position: relative; }
+  .login-form-col { flex: 1 1 420px; min-width: 320px; display: flex; align-items: center; justify-content: center; padding: 56px 32px; }
+  .login-form { width: 100%; max-width: 380px; }
+  .login-bullet { display: flex; align-items: center; gap: 10px; font-size: 13px; color: rgba(242,244,239,0.72); }
+  .login-bullet .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  #login-error { display: none; background: var(--danger-wash); color: var(--danger); font-size: 13px; padding: 10px 13px; border-radius: 8px; margin-bottom: 16px; }
+</style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body>
+
+<div class="login-wrap">
+  <div class="login-brand">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <div class="sidebar-logo" style="width:46px; height:46px; border-radius:11px; padding:4px;">
+        <img src="assets/logo.jpg" alt="Qidra wu Fakhara">
+      </div>
+      <div class="sidebar-brand-name" style="font-size:21px;" data-i18n="appName">Qidra wu Fakhara</div>
+    </div>
+
+    <div style="max-width:400px;">
+      <div style="font-family:var(--font-display); font-weight:600; font-size:34px; line-height:1.2; margin-bottom:16px;">Every dinar, from the till to the close.</div>
+      <div style="font-size:15px; line-height:1.6; color:rgba(242,244,239,0.72);">Open the day, log sales and expenses as they happen, and reconcile the drawer before you lock up.</div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:14px; padding-top:28px; border-top:1px solid rgba(242,244,239,0.14);">
+      <div class="login-bullet"><span class="dot"></span>Day-by-day cash reconciliation, built around your float</div>
+      <div class="login-bullet"><span class="dot"></span>Day, week, month and year views, always a tap apart</div>
+      <div class="login-bullet"><span class="dot"></span>Admin controls for menu items, expense categories and staff access</div>
+    </div>
+  </div>
+
+  <div class="login-form-col">
+    <form class="login-form" id="login-form">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
+        <div class="page-title" style="font-size:24px; margin-bottom:0;" data-i18n="login_title">Sign in</div>
+        <button type="button" class="lang-toggle" data-lang-toggle style="color:var(--ink-soft); border-color:var(--line);">AR</button>
+      </div>
+      <div class="page-subtitle" data-i18n="login_subtitle">Use the account your manager set up for you.</div>
+
+      <div id="login-error" data-i18n="login_error"></div>
+
+      <label class="field-label" data-i18n="login_email">Email</label>
+      <input type="email" id="email" required autocomplete="username" style="margin-bottom:18px;">
+
+      <label class="field-label" data-i18n="login_password">Password</label>
+      <input type="password" id="password" required autocomplete="current-password" style="margin-bottom:10px;">
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:26px;">
+        <label style="display:flex; align-items:center; gap:7px; font-size:13px; color:var(--ink-soft);">
+          <input type="checkbox" id="keep-signed-in" checked style="width:auto; accent-color:var(--primary);">
+          <span data-i18n="login_keep_signed_in">Keep me signed in</span>
+        </label>
+        <a href="#" id="forgot-link" style="font-size:13px;" data-i18n="login_forgot">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:13px;" id="login-submit">
+        <span data-i18n="login_submit">Sign in</span>
+      </button>
+
+      <div style="margin-top:28px; padding-top:20px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted); line-height:1.6;" data-i18n="login_footer">
+        Accounts are created by an Admin from Settings → Users.
+      </div>
+      <div style="margin-top:10px; font-size:12.5px; text-align:center;">
+        <a href="setup.html" data-i18n="login_setup_link">First time here? Create the admin account</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="module">
+  import { initI18n } from "./js/i18n.js";
+  import { auth, signInWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail } from "./js/firebase.js";
+  import { showToast } from "./js/ui.js";
+
+  initI18n();
+
+  // Already signed in? Skip straight to the till.
+  onAuthStateChanged(auth, (user) => {
+    if (user) window.location.href = "day.html";
+  });
+
+  const form = document.getElementById("login-form");
+  const errorBox = document.getElementById("login-error");
+  const submitBtn = document.getElementById("login-submit");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorBox.style.display = "none";
+    submitBtn.disabled = true;
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      window.location.href = "day.html";
+    } catch (err) {
+      errorBox.style.display = "block";
+      submitBtn.disabled = false;
+    }
+  });
+
+  document.getElementById("forgot-link").addEventListener("click", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    if (!email) { showToast("Enter your email first"); return; }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      showToast("Password reset email sent");
+    } catch (err) {
+      showToast("Couldn't send reset email — check the address");
+    }
+  });
+</script>
 </body>
 </html>

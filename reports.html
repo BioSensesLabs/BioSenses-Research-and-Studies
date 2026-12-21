@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reports — Qidra wu Fakhara</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo"><img src="assets/logo.jpg" alt=""></div>
+      <div class="sidebar-brand-name" data-i18n="appName">Qidra wu Fakhara</div>
+    </div>
+    <nav>
+      <a href="day.html" data-i18n="nav_today">Today</a>
+      <a href="reports.html" class="active" data-i18n="nav_reports">Reports</a>
+      <div class="sidebar-divider" data-admin-only></div>
+      <div class="sidebar-section-label" data-admin-only data-i18n="nav_admin">Admin</div>
+      <a href="admin-users.html" data-admin-only data-i18n="nav_users">Users</a>
+      <a href="admin-settings.html" data-admin-only data-i18n="nav_settings">Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button type="button" class="lang-toggle" data-lang-toggle>AR</button>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="avatar" data-user-initials>··</div>
+        <div>
+          <div style="font-size:13px; font-weight:500;" data-user-name>…</div>
+          <div style="font-size:11px; color:rgba(242,244,239,0.5);" data-user-role data-i18n="role_cashier">Cashier</div>
+        </div>
+      </div>
+      <a href="#" data-signout style="font-size:12.5px; color:rgba(242,244,239,0.55);" data-i18n="nav_signout">Sign out</a>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="page-title" data-i18n="reports_title">Reports</div>
+    <div class="page-subtitle" id="caption"></div>
+
+    <div class="tabs" id="tabs">
+      <button data-period="day" data-i18n="reports_tab_day">Day</button>
+      <button data-period="week" data-i18n="reports_tab_week">Week</button>
+      <button data-period="month" data-i18n="reports_tab_month">Month</button>
+      <button data-period="year" data-i18n="reports_tab_year">Year</button>
+    </div>
+
+    <div id="loading" class="spinner-row" data-i18n="common_loading">Loading…</div>
+
+    <div id="report-content" style="display:none;">
+
+      <div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:16px;">
+        <div class="card" style="padding:18px 20px;">
+          <div style="font-size:11.5px; color:var(--ink-soft); margin-bottom:6px;" data-i18n="reports_total_sales">Total sales</div>
+          <div class="mono" style="font-size:21px; font-weight:600;"><span data-currency></span> <span id="k-sales">0.000</span></div>
+          <div id="k-sales-delta"></div>
+        </div>
+        <div class="card" style="padding:18px 20px;">
+          <div style="font-size:11.5px; color:var(--ink-soft); margin-bottom:6px;" data-i18n="reports_total_expenses">Total expenses</div>
+          <div class="mono" style="font-size:21px; font-weight:600;"><span data-currency></span> <span id="k-expenses">0.000</span></div>
+          <div id="k-expenses-delta"></div>
+        </div>
+        <div class="card" style="padding:18px 20px;">
+          <div style="font-size:11.5px; color:var(--ink-soft); margin-bottom:6px;" data-i18n="reports_net">Net</div>
+          <div class="mono" style="font-size:21px; font-weight:600; color:var(--primary);"><span id="k-net">+0.000</span></div>
+          <div id="k-net-delta"></div>
+        </div>
+        <div style="background:var(--ink); border-radius:12px; padding:18px 20px;">
+          <div style="font-size:11.5px; color:rgba(242,244,239,0.6); margin-bottom:6px;" data-i18n="reports_margin">Profit margin</div>
+          <div class="mono" style="font-size:21px; font-weight:600; color:var(--accent);"><span id="k-margin">0.0%</span></div>
+          <div id="k-margin-delta"></div>
+        </div>
+      </div>
+      <div id="no-delta-note" style="font-size:12px; color:var(--muted); margin:10px 0 22px; display:none;" data-i18n="reports_first_period"></div>
+      <div id="delta-spacer" style="margin-bottom:22px; display:none;"></div>
+
+      <div id="insights" style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; margin-bottom:20px;"></div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:20px; margin-bottom:20px;">
+        <div style="flex:1.4 1 420px; min-width:320px; display:flex;" id="chart-col"></div>
+        <div style="flex:1 1 300px; min-width:260px;">
+          <div class="card" style="padding:20px 22px; height:100%;">
+            <div style="font-weight:600; font-size:14.5px; margin-bottom:4px;" data-i18n="reports_payment_mix">Payment mix</div>
+            <div class="page-subtitle" id="mix-caption" style="margin-bottom:16px;"></div>
+            <div style="display:flex; height:14px; border-radius:7px; overflow:hidden; margin-bottom:14px;" id="mix-bar"></div>
+            <div style="display:flex; flex-direction:column; gap:10px;" id="mix-legend"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:20px 24px; margin-bottom:20px;">
+        <div style="font-weight:600; font-size:14.5px; margin-bottom:2px;" data-i18n="reports_top_sellers">Top sellers</div>
+        <div class="page-subtitle" id="sellers-caption" style="margin-bottom:16px;"></div>
+        <div style="display:flex; flex-direction:column; gap:12px;" id="top-sellers"></div>
+      </div>
+
+      <div class="card" style="padding:20px 24px;">
+        <div style="font-weight:600; font-size:14.5px; margin-bottom:2px;" data-i18n="reports_expense_breakdown">Expense breakdown</div>
+        <div class="page-subtitle" id="breakdown-caption" style="margin-bottom:16px;"></div>
+        <div style="display:flex; flex-direction:column; gap:11px;" id="expense-breakdown"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initI18n, getLocale, t, pickLocalized } from "./js/i18n.js";
+  import { requireAuth } from "./js/auth-guard.js";
+  import {
+    todayId, startOfWeekId, startOfMonthId, startOfYearId, shiftDays, daySpan,
+    getGeneralConfig, getDaysInRange, aggregateDays, Categories, PaymentMethods
+  } from "./js/db.js";
+  import { formatMoney } from "./js/ui.js";
+
+  initI18n();
+  let period = "month";
+  let categories = [], currencySymbol = "JD";
+
+  function money(n) { return formatMoney(n); }
+
+  function rangeFor(p) {
+    const today = todayId();
+    if (p === "day") return [today, today];
+    if (p === "week") return [startOfWeekId(today), today];
+    if (p === "month") return [startOfMonthId(today), today];
+    return [startOfYearId(today), today];
+  }
+
+  function priorRangeFor(p, start, end) {
+    const span = daySpan(start, end);
+    return [shiftDays(start, -span), shiftDays(end, -span)];
+  }
+
+  function deltaEl(curr, prev, goodWhenUp, isPoint) {
+    if (prev === null) return "";
+    const base = isPoint ? curr - prev : (prev === 0 ? null : ((curr - prev) / Math.abs(prev)) * 100);
+    if (base === null) return "";
+    const good = goodWhenUp ? base >= 0 : base <= 0;
+    const arrow = base >= 0 ? "▲" : "▼";
+    const color = good ? "#2F5D42" : "#AE4B3C";
+    const bg = good ? "#E7F1EA" : "#FBEAE7";
+    const suffix = isPoint ? " pt" : "%";
+    return `<span style="display:inline-flex; align-items:center; gap:4px; margin-top:8px; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; background:${bg}; color:${color};">${arrow} ${Math.abs(base).toFixed(1)}${suffix}</span>`;
+  }
+
+  function buildInsight(text, tone) {
+    const color = tone === "good" ? "var(--primary)" : (tone === "watch" ? "var(--accent)" : "var(--muted)");
+    return `<div class="card" style="border-inline-start:4px solid ${color}; padding:14px 16px;"><div style="font-size:13px; line-height:1.55;">${text}</div></div>`;
+  }
+
+  async function render() {
+    document.getElementById("loading").style.display = "flex";
+    document.getElementById("report-content").style.display = "none";
+
+    const [start, end] = rangeFor(period);
+    const [pStart, pEnd] = priorRangeFor(period, start, end);
+    const days = await getDaysInRange(start, end);
+    const priorDays = await getDaysInRange(pStart, pEnd);
+    const agg = aggregateDays(days);
+    const prior = aggregateDays(priorDays);
+    const hasPrior = prior.salesTotal > 0 || prior.expensesTotal > 0;
+
+    const net = agg.salesTotal - agg.expensesTotal;
+    const margin = agg.salesTotal > 0 ? (net / agg.salesTotal) * 100 : 0;
+    const prevNet = prior.salesTotal - prior.expensesTotal;
+    const prevMargin = prior.salesTotal > 0 ? (prevNet / prior.salesTotal) * 100 : 0;
+
+    const captionText = `${start === end ? start : start + " – " + end}`;
+    document.getElementById("caption").textContent = captionText;
+    document.getElementById("mix-caption").textContent = captionText;
+    document.getElementById("sellers-caption").textContent = captionText;
+    document.getElementById("breakdown-caption").textContent = captionText + " · " + t("reports_by_category");
+
+    document.getElementById("k-sales").textContent = money(agg.salesTotal);
+    document.getElementById("k-expenses").textContent = money(agg.expensesTotal);
+    document.getElementById("k-net").textContent = (net >= 0 ? "+" : "") + money(net);
+    document.getElementById("k-margin").textContent = margin.toFixed(1) + "%";
+
+    document.getElementById("k-sales-delta").innerHTML = hasPrior ? deltaEl(agg.salesTotal, prior.salesTotal, true, false) : "";
+    document.getElementById("k-expenses-delta").innerHTML = hasPrior ? deltaEl(agg.expensesTotal, prior.expensesTotal, false, false) : "";
+    document.getElementById("k-net-delta").innerHTML = hasPrior ? deltaEl(net, prevNet, true, false) : "";
+    document.getElementById("k-margin-delta").innerHTML = hasPrior ? deltaEl(margin, prevMargin, true, true) : "";
+    document.getElementById("no-delta-note").style.display = hasPrior ? "none" : "block";
+    document.getElementById("delta-spacer").style.display = hasPrior ? "block" : "none";
+
+    // Insights — generated from the real numbers, not canned text.
+    const insights = [];
+    const catEntries = Object.entries(agg.byCategory).sort((a, b) => b[1] - a[1]);
+    if (catEntries.length && agg.expensesTotal > 0) {
+      const [topId, topAmt] = catEntries[0];
+      const cat = categories.find((c) => c.id === topId);
+      const name = cat ? pickLocalized(cat, "name") : topId;
+      const pct = ((topAmt / agg.expensesTotal) * 100).toFixed(0);
+      insights.push(buildInsight(`${name} ${getLocale() === "ar" ? "هي أكبر تكلفة" : "is your largest cost"} — <span class="mono">${currencySymbol} ${money(topAmt)}</span>, ${pct}% ${getLocale() === "ar" ? "من إجمالي المصروفات." : "of total expenses."}`, "watch"));
+    }
+    if (agg.salesTotal > 0) {
+      const marginTone = margin < 8 ? "watch" : (margin >= 15 ? "good" : "info");
+      const marginMsg = getLocale() === "ar"
+        ? `هامش الربح ${margin.toFixed(1)}% لهذه الفترة.`
+        : `Profit margin sits at ${margin.toFixed(1)}% for this period.`;
+      insights.push(buildInsight(marginMsg, marginTone));
+    }
+    const pmEntries = Object.entries(agg.byPaymentMethod).sort((a, b) => b[1].amount - a[1].amount);
+    if (pmEntries.length && agg.salesTotal > 0) {
+      const [, top] = pmEntries[0];
+      const pct = ((top.amount / agg.salesTotal) * 100).toFixed(0);
+      insights.push(buildInsight(`${top.name} ${getLocale() === "ar" ? "يتصدر بنسبة" : "leads at"} ${pct}% ${getLocale() === "ar" ? "من المبيعات." : "of sales."}`, "info"));
+    }
+    if (agg.salesUnpaid > 0) {
+      const msg = getLocale() === "ar"
+        ? `يوجد ${currencySymbol} ${money(agg.salesUnpaid)} من الطلبات غير المدفوعة بعد.`
+        : `${currencySymbol} ${money(agg.salesUnpaid)} in orders are still unpaid.`;
+      insights.push(buildInsight(msg, "watch"));
+    }
+    if (agg.expensesUnpaid > 0) {
+      const msg = getLocale() === "ar"
+        ? `يوجد ${currencySymbol} ${money(agg.expensesUnpaid)} من المصروفات غير المدفوعة (آجلة).`
+        : `${currencySymbol} ${money(agg.expensesUnpaid)} in expenses are unpaid (on credit).`;
+      insights.push(buildInsight(msg, "watch"));
+    }
+    document.getElementById("insights").innerHTML = insights.join("") ||
+      `<div class="card" style="padding:14px 16px; grid-column:1/-1; color:var(--muted); font-size:13px;">${getLocale() === "ar" ? "لا توجد بيانات كافية بعد لعرض ملاحظات." : "Not enough data yet to surface insights."}</div>`;
+
+    // Chart / placeholder
+    const chartCol = document.getElementById("chart-col");
+    if (period === "day") {
+      chartCol.innerHTML = `<div class="card" style="padding:28px 24px; width:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:8px;">
+        <div style="font-weight:600; font-size:14.5px;">${t("reports_no_trend_title")}</div>
+        <div style="font-size:13px; color:var(--ink-soft); max-width:320px;">${t("reports_no_trend_body")}</div>
+      </div>`;
+    } else {
+      let bars = agg.byDay.slice().sort((a, b) => a.id.localeCompare(b.id));
+      if (period === "year") {
+        const byMonth = {};
+        bars.forEach((b) => {
+          const m = b.id.slice(0, 7);
+          if (!byMonth[m]) byMonth[m] = { id: m, sales: 0, expenses: 0 };
+          byMonth[m].sales += b.sales;
+          byMonth[m].expenses += b.expenses;
+        });
+        const [y] = start.split("-");
+        bars = Array.from({ length: 12 }, (_, i) => {
+          const key = `${y}-${String(i + 1).padStart(2, "0")}`;
+          return byMonth[key] || { id: key, sales: 0, expenses: 0 };
+        });
+      }
+      const max = Math.max(1, ...bars.map((b) => Math.max(b.sales, b.expenses)));
+      const barsHtml = bars.map((b) => {
+        const label = period === "year" ? b.id.slice(5) : b.id.slice(8);
+        const sH = ((b.sales / max) * 100).toFixed(0);
+        const eH = ((b.expenses / max) * 100).toFixed(0);
+        const sColor = b.sales === 0 ? "#E3E8E0" : "var(--primary)";
+        const eColor = b.expenses === 0 ? "#EDEFEA" : "var(--accent)";
+        return `<div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:6px; min-width:0;">
+          <div style="display:flex; align-items:flex-end; gap:3px; height:150px;">
+            <div style="width:10px; border-radius:3px 3px 0 0; background:${sColor}; height:${sH}%;"></div>
+            <div style="width:10px; border-radius:3px 3px 0 0; background:${eColor}; height:${eH}%;"></div>
+          </div>
+          <div style="font-size:10.5px; color:var(--muted);">${label}</div>
+        </div>`;
+      }).join("");
+      chartCol.innerHTML = `<div class="card" style="padding:20px 24px 16px; width:100%;">
+        <div style="font-weight:600; font-size:14.5px; margin-bottom:4px;">${t("reports_sales_vs_expenses")}</div>
+        <div style="display:flex; gap:16px; font-size:12px; color:var(--ink-soft); margin-bottom:16px;">
+          <span><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:var(--primary); margin-inline-end:5px;"></span>${t("reports_total_sales")}</span>
+          <span><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:var(--accent); margin-inline-end:5px;"></span>${t("reports_total_expenses")}</span>
+        </div>
+        <div style="display:flex; align-items:flex-end; gap:10px; height:180px; padding:0 4px;">${barsHtml}</div>
+      </div>`;
+    }
+
+    // Payment mix
+    const mixBar = document.getElementById("mix-bar");
+    const mixLegend = document.getElementById("mix-legend");
+    if (pmEntries.length && agg.salesTotal > 0) {
+      const palette = ["#2F5D42", "#2E6B7A", "#C2862C", "#8C6DA8", "#AE4B3C"];
+      mixBar.innerHTML = pmEntries.map(([, v], i) => `<div style="width:${((v.amount / agg.salesTotal) * 100).toFixed(1)}%; background:${palette[i % palette.length]};"></div>`).join("");
+      mixLegend.innerHTML = pmEntries.map(([, v], i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px;">
+          <span><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:${palette[i % palette.length]}; margin-inline-end:7px;"></span>${v.name}</span>
+          <span class="mono">${currencySymbol} ${money(v.amount)} · ${((v.amount / agg.salesTotal) * 100).toFixed(0)}%</span>
+        </div>`).join("");
+    } else {
+      mixBar.innerHTML = "";
+      mixLegend.innerHTML = `<div style="color:var(--muted); font-size:13px;">—</div>`;
+    }
+
+    // Top sellers
+    const sellerEntries = Object.entries(agg.byItem).sort((a, b) => b[1].amount - a[1].amount).slice(0, 6);
+    const topAmount = sellerEntries.length ? sellerEntries[0][1].amount : 1;
+    document.getElementById("top-sellers").innerHTML = sellerEntries.length ? sellerEntries.map(([, v], i) => `
+      <div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px;">
+          <span>${i + 1}. ${v.name}</span><span class="mono">${currencySymbol} ${money(v.amount)}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${((v.amount / topAmount) * 100).toFixed(0)}%; background:var(--primary);"></div></div>
+      </div>`).join("") : `<div style="color:var(--muted); font-size:13px;">—</div>`;
+
+    // Expense breakdown
+    const catSorted = catEntries;
+    const catMax = catSorted.length ? catSorted[0][1] : 1;
+    document.getElementById("expense-breakdown").innerHTML = catSorted.length ? catSorted.slice(0, 8).map(([id, amt]) => {
+      const cat = categories.find((c) => c.id === id);
+      const name = cat ? pickLocalized(cat, "name") : id;
+      return `<div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;"><span>${name}</span><span class="mono">${currencySymbol} ${money(amt)}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${((amt / catMax) * 100).toFixed(0)}%; background:var(--danger);"></div></div>
+      </div>`;
+    }).join("") : `<div style="color:var(--muted); font-size:13px;">—</div>`;
+
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("report-content").style.display = "block";
+  }
+
+  document.getElementById("tabs").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-period]");
+    if (!btn) return;
+    period = btn.dataset.period;
+    document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b === btn));
+    render();
+  });
+
+  document.addEventListener("localechange", () => render());
+
+  requireAuth({ role: "any" }).then(async () => {
+    const general = await getGeneralConfig();
+    currencySymbol = general.currencySymbol || "JD";
+    document.querySelectorAll("[data-currency]").forEach((el) => { el.textContent = currencySymbol; });
+    categories = await Categories.list(false);
+    document.querySelector('#tabs button[data-period="month"]').classList.add("active");
+    render();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Users — Qidra wu Fakhara</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo"><img src="assets/logo.jpg" alt=""></div>
+      <div class="sidebar-brand-name" data-i18n="appName">Qidra wu Fakhara</div>
+    </div>
+    <nav>
+      <a href="day.html" data-i18n="nav_today">Today</a>
+      <a href="reports.html" data-i18n="nav_reports">Reports</a>
+      <div class="sidebar-divider" data-admin-only></div>
+      <div class="sidebar-section-label" data-admin-only data-i18n="nav_admin">Admin</div>
+      <a href="admin-users.html" class="active" data-admin-only data-i18n="nav_users">Users</a>
+      <a href="admin-settings.html" data-admin-only data-i18n="nav_settings">Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button type="button" class="lang-toggle" data-lang-toggle>AR</button>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="avatar" data-user-initials>··</div>
+        <div>
+          <div style="font-size:13px; font-weight:500;" data-user-name>…</div>
+          <div style="font-size:11px; color:rgba(242,244,239,0.5);" data-user-role data-i18n="role_admin">Admin</div>
+        </div>
+      </div>
+      <a href="#" data-signout style="font-size:12.5px; color:rgba(242,244,239,0.55);" data-i18n="nav_signout">Sign out</a>
+    </div>
+  </div>
+
+  <div class="main">
+    <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; justify-content:space-between;">
+      <div>
+        <div class="page-title" data-i18n="users_title">Users</div>
+        <div class="page-subtitle" data-i18n="users_subtitle">Who can sign in, and what they can touch.</div>
+      </div>
+      <button class="btn btn-primary" id="invite-btn" data-i18n="users_invite">+ Invite user</button>
+    </div>
+
+    <div class="card" style="margin-top:20px; overflow:hidden;">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="users_name">Name</th><th data-i18n="users_email">Email</th>
+            <th data-i18n="users_role">Role</th><th data-i18n="users_status">Status</th>
+            <th data-i18n="users_last_active">Last active</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="users-rows"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Invite modal -->
+<div class="modal-overlay" id="invite-modal" style="display:none;">
+  <div class="modal">
+    <h3 data-i18n="users_invite">+ Invite user</h3>
+    <div class="field">
+      <label class="field-label" data-i18n="users_name">Name</label>
+      <input type="text" id="invite-name">
+    </div>
+    <div class="field">
+      <label class="field-label" data-i18n="users_email">Email</label>
+      <input type="email" id="invite-email">
+    </div>
+    <div class="field">
+      <label class="field-label" data-i18n="users_role">Role</label>
+      <select id="invite-role">
+        <option value="cashier" data-i18n="role_cashier">Cashier</option>
+        <option value="admin" data-i18n="role_admin">Admin</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" data-close-modal data-i18n="common_cancel">Cancel</button>
+      <button class="btn btn-primary" id="save-invite-btn" data-i18n="common_save">Save</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initI18n, t } from "./js/i18n.js";
+  import { requireAuth } from "./js/auth-guard.js";
+  import { auth, getSecondaryAuth, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail } from "./js/firebase.js";
+  import { listUsers, createUserDoc, updateUserDoc } from "./js/db.js";
+  import { showToast } from "./js/ui.js";
+
+  initI18n();
+
+  function fmtDate(ts) {
+    if (!ts) return "—";
+    const d = ts.toDate ? ts.toDate() : new Date(ts);
+    return d.toLocaleDateString();
+  }
+
+  function roleChip(role) {
+    return role === "admin"
+      ? `<span class="chip chip-admin">${t("role_admin")}</span>`
+      : `<span class="chip chip-cashier">${t("role_cashier")}</span>`;
+  }
+
+  function statusChip(user) {
+    if (user.active === false) return `<span class="chip chip-inactive"><span class="chip-dot" style="background:#B8BFB6;"></span>${t("status_deactivated")}</span>`;
+    if (user.status === "invited") return `<span class="chip chip-invited"><span class="chip-dot" style="background:var(--cliq);"></span>${t("status_invited")}</span>`;
+    return `<span class="chip chip-active"><span class="chip-dot" style="background:var(--primary);"></span>${t("status_active")}</span>`;
+  }
+
+  async function renderUsers() {
+    const users = await listUsers();
+    users.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+    document.getElementById("users-rows").innerHTML = users.map((u) => `
+      <tr>
+        <td style="font-weight:600; ${u.active === false ? "color:var(--muted);" : ""}">${u.name || "—"}</td>
+        <td style="color:var(--ink-soft);">${u.email || "—"}</td>
+        <td>${roleChip(u.role)}</td>
+        <td>${statusChip(u)}</td>
+        <td style="color:var(--muted);">${fmtDate(u.createdAt)}</td>
+        <td style="text-align:end;">
+          ${u.active === false
+            ? `<button class="btn-link" data-reactivate="${u.id}">${t("users_reactivate")}</button>`
+            : `<button class="btn-link" data-resend="${u.id}" data-email="${u.email}" style="margin-inline-end:14px;">↻</button><button class="btn-link btn-danger-link" data-deactivate="${u.id}">${t("users_deactivate")}</button>`}
+        </td>
+      </tr>`).join("");
+  }
+
+  document.getElementById("users-rows").addEventListener("click", async (e) => {
+    const deactivateId = e.target.getAttribute("data-deactivate");
+    const reactivateId = e.target.getAttribute("data-reactivate");
+    const resendId = e.target.getAttribute("data-resend");
+    if (deactivateId) { await updateUserDoc(deactivateId, { active: false }); await renderUsers(); }
+    if (reactivateId) { await updateUserDoc(reactivateId, { active: true }); await renderUsers(); }
+    if (resendId) {
+      const email = e.target.getAttribute("data-email");
+      try { await sendPasswordResetEmail(auth, email); showToast("Reset email sent"); }
+      catch (err) { showToast("Couldn't send email"); }
+    }
+  });
+
+  function openModal(id) { document.getElementById(id).style.display = "flex"; }
+  function closeModal(id) { document.getElementById(id).style.display = "none"; }
+  document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+    btn.addEventListener("click", (e) => { e.target.closest(".modal-overlay").style.display = "none"; });
+  });
+
+  document.getElementById("invite-btn").addEventListener("click", () => {
+    document.getElementById("invite-name").value = "";
+    document.getElementById("invite-email").value = "";
+    document.getElementById("invite-role").value = "cashier";
+    openModal("invite-modal");
+  });
+
+  document.getElementById("save-invite-btn").addEventListener("click", async () => {
+    const name = document.getElementById("invite-name").value.trim();
+    const email = document.getElementById("invite-email").value.trim();
+    const role = document.getElementById("invite-role").value;
+    if (!name || !email) { showToast("Name and email are required"); return; }
+
+    const btn = document.getElementById("save-invite-btn");
+    btn.disabled = true;
+    try {
+      // Create the Auth account on a SECOND Firebase app instance so this
+      // call doesn't sign the current Admin out of their own session.
+      const secondaryAuth = getSecondaryAuth();
+      const tempPassword = crypto.randomUUID();
+      const cred = await createUserWithEmailAndPassword(secondaryAuth, email, tempPassword);
+      const uid = cred.user.uid;
+      await signOut(secondaryAuth);
+
+      await createUserDoc(uid, { name, email, role, status: "invited" });
+      await sendPasswordResetEmail(auth, email);
+
+      closeModal("invite-modal");
+      showToast("Invite sent — they'll get an email to set their password");
+      await renderUsers();
+    } catch (err) {
+      showToast(err.code === "auth/email-already-in-use" ? "That email is already registered" : "Couldn't create that user");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  document.addEventListener("localechange", () => renderUsers());
+
+  requireAuth({ role: "admin" }).then(renderUsers);
+</script>
+</body>
+</html>
