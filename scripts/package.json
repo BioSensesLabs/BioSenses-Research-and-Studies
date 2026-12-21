@@ -1,8 +1,0 @@
-{
-  "name": "qidra-fakhara-seed",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "firebase-admin": "^12.6.0"
-  }
-}
