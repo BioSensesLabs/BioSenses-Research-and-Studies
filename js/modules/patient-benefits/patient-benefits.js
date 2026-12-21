@@ -1,8 +1,8 @@
         // ==================== PATIENTS BENEFITS ====================
-        // Benefit types (categories) and the benefits given to patients who have a processed sample in SOP Execution.
+        // Benefit types (categories) and the benefits given to patients with a Completed appointment in Patient Scheduling.
         // Self-contained: its data (appState.patientBenefits) is not read by any dashboard, report or other module.
         //   categories:  { id, name, amount, description, ... }
-        //   assignments: { id, patientCode, patientName, disease, categoryId, categoryName, amount, status, date, notes, ... }
+        //   assignments: { id, patientCode, patientName, disease, categoryId, categoryName, amount, status, mslTests (true/false), date, notes, ... }
         // An assignment keeps the amount it was given with; changing a category's amount affects new assignments only.
         const PB_MODULE = "Patients Benefits";
         const PB_TABS = [{ key: "categories", label: "Benefits Categories" }, { key: "assignments", label: "Patients Benefits" }];
@@ -45,19 +45,28 @@
             return { count: list.length, total: list.reduce((s, a) => s + pbNum(a.amount), 0) };
         }
 
-        // Patients with a processed sample: the patient codes in SOP Execution (the same records as its Historical Log).
-        function pbSopPatients() {
-            const fromSop = typeof sopRecordsList !== "undefined" && Array.isArray(sopRecordsList) ? sopRecordsList : [];
-            const records = fromSop.length ? fromSop : (Array.isArray(appState.sopRecords) ? appState.sopRecords : []);
+        // Patients with a Completed appointment in Patient Scheduling (any month). Name and disease come from the
+        // appointment, or from Patients Pipeline when the appointment leaves them blank.
+        function pbCompletedPatients() {
             const map = new Map();
-            records.forEach(r => {
-                const code = String((r && r.patientCode) || "").trim();
-                if (!code) return;
-                const k = code.toUpperCase();
-                if (map.has(k)) { const e = map.get(k); if (!e.disease && r.disease) e.disease = String(r.disease); return; }
+            Object.keys(appState.scheduling || {}).forEach(month => {
+                const sheet = appState.scheduling[month];
+                (sheet && Array.isArray(sheet.rows) ? sheet.rows : []).forEach(r => {
+                    if (!r || String(r["Appointment Status"] || "").trim().toLowerCase() !== "completed") return;
+                    const code = String(r["Patient Code"] || "").trim();
+                    if (!code) return;
+                    const k = code.toUpperCase();
+                    const e = map.get(k) || { code: code, name: "", disease: "" };
+                    if (!e.name) e.name = String(r["Patient Name"] || "").trim();
+                    if (!e.disease) e.disease = String(r["Disease"] || "").trim();
+                    map.set(k, e);
+                });
+            });
+            map.forEach(e => {
+                if (e.name && e.disease) return;
                 let p = null;
-                try { p = typeof findPatient === "function" ? findPatient(code) : null; } catch (e) { p = null; }
-                map.set(k, { code: code, name: (p && p.patientName) || "", disease: String(r.disease || (p && p.disease) || "") });
+                try { p = typeof findPatient === "function" ? findPatient(e.code) : null; } catch (err) { p = null; }
+                if (p) { if (!e.name) e.name = p.patientName || ""; if (!e.disease) e.disease = p.disease || ""; }
             });
             return Array.from(map.values()).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true, sensitivity: "base" }));
         }
@@ -85,12 +94,13 @@
         function pbSetSort(table, key) {
             const s = pbSort[table];
             if (s.key === key) s.dir = s.dir === "asc" ? "desc" : "asc";
-            else { s.key = key; s.dir = (key === "date" || key === "amount" || key === "count" || key === "total") ? "desc" : "asc"; }
+            else { s.key = key; s.dir = (key === "date" || key === "amount" || key === "count" || key === "total" || key === "msl") ? "desc" : "asc"; }
             if (table === "categories") renderPbCategories(); else renderPbAssignments();
         }
         function pbRowActions(kind, id) {
             const b = "px-2 py-1 rounded-md text-[11px] font-bold";
-            return `<div class="flex gap-1.5 justify-end whitespace-nowrap">
+            const view = kind === "as" ? `<button type="button" title="View" onclick="openPbAssignModal('${id}', true)" class="${b} bg-slate-100 text-slate-700 hover:bg-slate-200"><i class="fa-solid fa-eye"></i></button>` : "";
+            return `<div class="flex gap-1.5 justify-end whitespace-nowrap">${view}
                 <button type="button" title="Edit" data-perm="patientBenefits:edit" onclick="${kind === "cat" ? "openPbCategoryModal" : "openPbAssignModal"}('${id}')" class="${b} bg-slate-100 text-slate-700 hover:bg-slate-200${pv("patientBenefits", "edit")}"><i class="fa-solid fa-pen"></i></button>
                 <button type="button" title="Delete" data-perm="patientBenefits:delete" onclick="pbDelete('${kind}','${id}')" class="${b}${pv("patientBenefits", "delete")}" style="background:#fff1f2;color:#be123c"><i class="fa-solid fa-trash"></i></button>
             </div>`;
@@ -208,15 +218,16 @@
         // ==================== PATIENTS BENEFITS ====================
         const PB_AS_GETTERS = {
             patientCode: a => a.patientCode || "", patientName: a => a.patientName || "", disease: a => a.disease || "",
-            categoryName: a => a.categoryName || "", amount: a => pbNum(a.amount), status: a => a.status || "", date: a => a.date || "", notes: a => a.notes || ""
+            categoryName: a => a.categoryName || "", amount: a => pbNum(a.amount), status: a => a.status || "", msl: a => (a.mslTests ? 1 : 0), date: a => a.date || "", notes: a => a.notes || ""
         };
         function pbFilteredAssignments() {
-            const q = pbVal("pb-as-search").toLowerCase(), cat = pbVal("pb-as-category"), st = pbVal("pb-as-status"), dis = pbVal("pb-as-disease");
+            const q = pbVal("pb-as-search").toLowerCase(), cat = pbVal("pb-as-category"), st = pbVal("pb-as-status"), dis = pbVal("pb-as-disease"), msl = pbVal("pb-as-msl");
             const from = pbVal("pb-as-from"), to = pbVal("pb-as-to");
             const rows = pbData().assignments.filter(a => {
                 if (cat && a.categoryId !== cat) return false;
                 if (st && a.status !== st) return false;
                 if (dis && a.disease !== dis) return false;
+                if (msl && (msl === "done") !== !!a.mslTests) return false;
                 if (from && (!a.date || a.date < from)) return false;
                 if (to && (!a.date || a.date > to)) return false;
                 if (q && ![a.patientCode, a.patientName, a.disease, a.categoryName, a.notes, a.status].join(" ").toLowerCase().includes(q)) return false;
@@ -250,26 +261,29 @@
             if (head) head.innerHTML = pbHeader("assignments", [
                 { key: "patientCode", label: "Patient Code" }, { key: "patientName", label: "Patient Name" }, { key: "disease", label: "Disease" },
                 { key: "categoryName", label: "Benefit Type" }, { key: "amount", label: "Amount (JOD)", right: true }, { key: "status", label: "Status" },
-                { key: "date", label: "Date" }, { key: "notes", label: "Notes" }, {}]);
+                { key: "msl", label: "MSL Tests" }, { key: "date", label: "Date" }, { key: "notes", label: "Notes" }, {}]);
             const rows = pbFilteredAssignments();
             const tbody = document.getElementById("pb-as-tbody");
             if (!tbody) return;
             if (!rows.length) {
-                tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-500">${all.length ? "No benefits match the current filters." : "No benefits assigned yet. Click Assign Benefit to add the first one."}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center text-slate-500">${all.length ? "No benefits match the current filters." : "No benefits assigned yet. Click Assign Benefit to add the first one."}</td></tr>`;
                 return;
             }
-            tbody.innerHTML = rows.map(a => `<tr ondblclick="if(canDo('patientBenefits','edit')) openPbAssignModal('${a.id}')" class="hover:bg-slate-50/90 cursor-pointer">
+            tbody.innerHTML = rows.map(a => `<tr ondblclick="openPbAssignModal('${a.id}', !canDo('patientBenefits','edit'))" class="hover:bg-slate-50/90 cursor-pointer">
                     <td class="px-4 py-3 font-mono font-extrabold text-indigo-700">${escapeHtml(a.patientCode || "")}</td>
                     <td class="px-4 py-3">${escapeHtml(a.patientName || "")}</td>
                     <td class="px-4 py-3">${escapeHtml(a.disease || "")}</td>
                     <td class="px-4 py-3 font-semibold">${escapeHtml(a.categoryName || "")}</td>
                     <td class="px-4 py-3 text-right font-mono font-bold">${pbMoney(a.amount)}</td>
                     <td class="px-4 py-3">${pbPill(a.status || "", PB_STATUS_STYLE[a.status])}</td>
+                    <td class="px-4 py-3">${a.mslTests ? pbPill("\u2713 Done", "background:#ecfdf5;color:#047857;border-color:#a7f3d0") : pbPill("Not done", "background:#f1f5f9;color:#64748b;border-color:#cbd5e1")}</td>
                     <td class="px-4 py-3 font-mono whitespace-nowrap">${escapeHtml(a.date || "")}</td>
                     <td class="px-4 py-3 text-slate-600 whitespace-pre-line">${escapeHtml(a.notes || "")}</td>
                     <td class="px-4 py-3">${pbRowActions("as", a.id)}</td></tr>`).join("");
         }
         function pbStatusPicker(value) {
+            const form = document.getElementById("pb-assign-form");
+            if (form && form.dataset.viewOnly && document.getElementById("pb-a-status").value) return;
             pbSet("pb-a-status", value);
             document.getElementById("pb-a-status-picker").innerHTML = PB_STATUSES.map(s =>
                 `<button type="button" onclick="pbStatusPicker('${s}')" class="px-4 py-2 rounded-lg border text-xs font-bold" style="${s === value ? PB_STATUS_STYLE[s] : "background:#fff;border-color:#e2e8f0;color:#64748b"}">${s}</button>`).join("");
@@ -282,18 +296,22 @@
             const c = pbData().categories.find(x => x.id === pbVal("pb-a-category"));
             if (c) pbSet("pb-a-amount", pbNum(c.amount).toFixed(2));
         }
-        function openPbAssignModal(id) {
+        function openPbAssignModal(id, viewOnly) {
             const d = pbData();
             const a = id ? d.assignments.find(x => x.id === id) : null;
             if (id && !a) return;
-            if (!canDo("patientBenefits", a ? "edit" : "add")) { showToast("Your role does not allow this in Patients Benefits.", "amber"); return; }
+            if (!a) viewOnly = false;
+            if (!viewOnly && !canDo("patientBenefits", a ? "edit" : "add")) { showToast("Your role does not allow this in Patients Benefits.", "amber"); return; }
             if (!a && !d.categories.length) { showToast("Add a benefit type in Benefits Categories first.", "amber"); switchPbTab("categories"); return; }
-            document.getElementById("pb-assign-modal-title").textContent = a ? "Edit Patient Benefit" : "Assign Benefit";
+            document.getElementById("pb-assign-modal-title").textContent = viewOnly ? "Patient Benefit" : (a ? "Edit Patient Benefit" : "Assign Benefit");
+            const form = document.getElementById("pb-assign-form");
+            form.dataset.viewOnly = "";
+            pbSet("pb-a-status", "");
             pbSet("pb-a-id", a ? a.id : "");
-            const pts = pbSopPatients();
+            const pts = pbCompletedPatients();
             if (a && !pts.some(p => p.code.toUpperCase() === String(a.patientCode).toUpperCase())) pts.unshift({ code: a.patientCode, name: a.patientName, disease: a.disease });
             const sel = document.getElementById("pb-a-patient");
-            sel.innerHTML = `<option value="">${pts.length ? "Select patient" : "No patients with a processed sample in SOP Execution yet"}</option>` +
+            sel.innerHTML = `<option value="">${pts.length ? "Select patient" : "No patients with a Completed appointment in Patient Scheduling yet"}</option>` +
                 pts.map(p => `<option value="${escapeHtml(p.code)}" data-name="${escapeHtml(p.name)}" data-disease="${escapeHtml(p.disease)}">${escapeHtml(p.code + (p.name ? " \u00b7 " + p.name : ""))}</option>`).join("");
             sel.value = a ? (pts.find(p => p.code.toUpperCase() === String(a.patientCode).toUpperCase()) || {}).code || "" : "";
             pbAssignPatientChanged();
@@ -306,6 +324,12 @@
             pbStatusPicker(a ? a.status : "Pending");
             pbSet("pb-a-date", a ? a.date : pbToday());
             pbSet("pb-a-notes", a ? a.notes : "");
+            document.getElementById("pb-a-msl").checked = !!(a && a.mslTests);
+            // View: everything read-only and no Save.
+            form.querySelectorAll("input, select, textarea").forEach(el => { if (el.type !== "hidden" && el.id !== "pb-a-name") el.disabled = !!viewOnly; });
+            form.querySelectorAll("#pb-a-status-picker button").forEach(b => { b.disabled = !!viewOnly; });
+            document.getElementById("pb-a-save").classList.toggle("hidden", !!viewOnly);
+            form.dataset.viewOnly = viewOnly ? "1" : "";
             document.getElementById("pb-assign-modal").classList.remove("hidden");
         }
         function savePbAssignment(e) {
@@ -322,16 +346,18 @@
             const status = PB_STATUSES.includes(pbVal("pb-a-status")) ? pbVal("pb-a-status") : "Pending";
             const a = id ? d.assignments.find(x => x.id === id) : { id: pbId("pba") };
             if (!a) return;
-            const before = id ? { status: a.status, amount: a.amount, cat: a.categoryName } : null;
+            const before = id ? { status: a.status, amount: a.amount, cat: a.categoryName, msl: !!a.mslTests } : null;
+            const mslTests = !!document.getElementById("pb-a-msl").checked;
             Object.assign(a, {
                 patientCode: sel.value, patientName: opt.dataset.name || (id ? a.patientName : "") || "", disease: opt.dataset.disease || (id ? a.disease : "") || "",
-                categoryId: c.id, categoryName: c.name, amount: Math.round(amount * 100) / 100, status: status, date: pbVal("pb-a-date"), notes: pbVal("pb-a-notes")
+                categoryId: c.id, categoryName: c.name, amount: Math.round(amount * 100) / 100, status: status, mslTests: mslTests, date: pbVal("pb-a-date"), notes: pbVal("pb-a-notes")
             });
             pbStamp(a, !id);
             if (!id) d.assignments.push(a);
             saveToLocalStorage();
-            let detail = (id ? "Updated" : "Assigned") + " " + a.categoryName + " (JOD " + pbMoney(a.amount) + ", " + a.status + ") for " + a.patientCode;
+            let detail = (id ? "Updated" : "Assigned") + " " + a.categoryName + " (JOD " + pbMoney(a.amount) + ", " + a.status + ", MSL tests " + (a.mslTests ? "done" : "not done") + ") for " + a.patientCode;
             if (before && before.status !== a.status) detail += " (status " + before.status + " \u2192 " + a.status + ")";
+            if (before && before.msl !== a.mslTests) detail += " (MSL tests " + (before.msl ? "done" : "not done") + " \u2192 " + (a.mslTests ? "done" : "not done") + ")";
             logAudit(PB_MODULE, id ? "Update" : "Create", detail, { entity: a.patientCode });
             closePbModal("pb-assign-modal");
             showToast("Patient benefit saved.", "emerald");
@@ -373,7 +399,7 @@
             } else {
                 name = "Patients_Benefits";
                 rows = pbFilteredAssignments().map(a => ({ "Patient Code": a.patientCode, "Patient Name": a.patientName || "", "Disease": a.disease || "", "Benefit Type": a.categoryName || "",
-                    "Amount (JOD)": pbNum(a.amount), "Status": a.status || "", "Date": a.date || "", "Notes": a.notes || "" }));
+                    "Amount (JOD)": pbNum(a.amount), "Status": a.status || "", "MSL Tests Status": a.mslTests ? "Done" : "Not done", "Date": a.date || "", "Notes": a.notes || "" }));
             }
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ "No records": "" }]), name.replace(/_/g, " "));

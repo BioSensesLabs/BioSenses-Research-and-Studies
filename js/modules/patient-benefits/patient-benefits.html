@@ -1,4 +1,4 @@
-                <!-- Patients Benefits: benefit types and the benefits given to patients with a processed sample (this module only) -->
+                <!-- Patients Benefits: benefit types and the benefits given to patients with a Completed appointment (this module only) -->
                 <div id="mod-patient-benefits" class="module-panel hidden space-y-5">
                     <div id="pb-tabs" class="flex flex-wrap gap-2">
                         <button type="button" id="pb-tab-categories" onclick="switchPbTab('categories')" class="px-4 py-2 rounded-lg text-xs font-bold">Benefits Categories</button>
@@ -35,6 +35,9 @@
                             <select id="pb-as-category" onchange="renderPbAssignments()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"><option value="">All benefit types</option></select>
                             <select id="pb-as-status" onchange="renderPbAssignments()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
                                 <option value="">All statuses</option><option>Pending</option><option>Completed</option>
+                            </select>
+                            <select id="pb-as-msl" onchange="renderPbAssignments()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
+                                <option value="">MSL tests: all</option><option value="done">MSL tests done</option><option value="notdone">MSL tests not done</option>
                             </select>
                             <select id="pb-as-disease" onchange="renderPbAssignments()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"><option value="">All diseases</option></select>
                             <label class="text-[11px] text-slate-500">Date from</label>

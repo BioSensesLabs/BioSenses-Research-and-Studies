@@ -1,5 +1,11 @@
 # Change log
 
+## 2026.12.21-4 — Patients Benefits: Completed appointments and MSL Tests Status
+- The patient list now comes from Patient Scheduling: patient codes with a Completed appointment (any month);
+  name and disease from the appointment (Patients Pipeline when blank). Saved benefits keep their patient.
+- New "MSL Tests Status" checkbox in the add/edit form, shown in the new read-only View, as a sortable
+  "MSL Tests" column with a filter, and in the Excel export.
+
 ## 2026.12.21-3 — New module: Patients Benefits
 - Under Patients. Tabs: Benefits Categories (benefit type, amount in JOD, description; usage counts) and Patients
   Benefits (patients with a processed sample in SOP Execution, benefit type, amount from the type and editable,

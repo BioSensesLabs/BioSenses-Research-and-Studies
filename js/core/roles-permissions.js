@@ -268,7 +268,7 @@
                 patientDashboard: { title: "Patients Dashboard", desc: "One patient across every module \u2014 pipeline, recruitment, scheduling, repository, specimens and activity", panel: "mod-patient-dashboard" },
                 help: { title: "Help & Guide", desc: "How to use every module, the A-to-Z flow, step-by-step guides and FAQs", panel: "mod-help" },
                 risks: { title: "Risks & Callouts", desc: "Project risks and callouts with owner, impact, due date and status \u2014 open items feed the Weekly Summary Report", panel: "mod-risks" },
-                patientBenefits: { title: "Patients Benefits", desc: "Benefit types and the benefits given to patients with a processed sample", panel: "mod-patient-benefits" },
+                patientBenefits: { title: "Patients Benefits", desc: "Benefit types and the benefits given to patients with a Completed appointment in Patient Scheduling", panel: "mod-patient-benefits" },
                 fieldServices: { title: "Field Services", desc: "Field service providers, home and hospital visit surveys, and provider payments", panel: "mod-field-services" },
                 reports: { title: "Executive Reports", desc: "Progress across all modules for any period \u2014 headline numbers, attention items, movement, team activity; Word & PDF export", panel: "mod-reports" }
             };

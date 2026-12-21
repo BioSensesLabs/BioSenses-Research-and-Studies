@@ -19,6 +19,13 @@ async def main():
         await pg.add_init_script(path='fbcompat_mock.js')
         await pg.goto('http://localhost:8124/index.html'); await pg.wait_for_timeout(1500)
         await pg.evaluate(SETUP); await pg.wait_for_timeout(400)
+        await pg.evaluate("""(() => {
+          const H=["Batch ID","Patient Name","Patient Code","Patient Mobile Number","Disease","Appointment Status","Visit Model","Visit Date","Visit Time","Visit Location (incase of home)","Comments"];
+          const R=(c,n,d,s)=>({"Batch ID":"B3","Patient Name":n,"Patient Code":c,"Patient Mobile Number":"","Disease":d,"Appointment Status":s,"Visit Model":"Home Visit","Visit Date":"2026-12-02","Visit Time":"10:00","Visit Location (incase of home)":"","Comments":""});
+          appState.scheduling = {
+            "Nov 2026": { headers: H, rows: [R("RA-003","Patient RA-003","Rheumatoid Arthritis","Completed"), R("XX-900","Patient XX-900","Lupus","Cancelled")] },
+            "Dec 2026": { headers: H, rows: [R("RA-003","Patient RA-003","Rheumatoid Arthritis","Completed"), R("CEL-002","","","Completed"), R("RA-004","Patient RA-004","Rheumatoid Arthritis","Completed"), R("NEW-01","Patient NEW-01","Lupus","Scheduled")] } };
+        })()""")
         ev = pg.evaluate
         print('SOP patient codes:', await ev("sopRecordsList.map(r=>r.patientCode)"))
         print('side menu Patients group:', await ev("[...document.querySelectorAll('#bs-sidebar [data-bs-in=Patients]')].map(a=>a.innerText.trim())"))
@@ -43,32 +50,49 @@ async def main():
 
         await ev("switchPbTab('assignments')")
         await pg.click('#pb-panel-assignments button:has-text("Assign Benefit")'); await pg.wait_for_timeout(200)
-        print('patient options (SOP only):', await ev(f"({OPTS})('pb-a-patient')"))
-        async def assign(code, cat, status, date, amount=None, notes=''):
+        print('patient options (Completed appointments only):', await ev(f"({OPTS})('pb-a-patient')"))
+        print('MSL Tests Status in form:', await ev("document.querySelector('#pb-assign-form').innerText.includes('MSL Tests Status')"), '| type:', await ev("document.getElementById('pb-a-msl').type"), '| default checked:', await ev("document.getElementById('pb-a-msl').checked"))
+        async def assign(code, cat, status, date, amount=None, notes='', msl=False):
             await pg.click('#pb-panel-assignments button:has-text("Assign Benefit")'); await pg.wait_for_timeout(150)
             await pg.select_option('#pb-a-patient', code)
             await pg.select_option('#pb-a-category', await ev(f"pbData().categories.find(c=>c.name==='{cat}').id"))
             if amount is not None: await pg.fill('#pb-a-amount', amount)
             if status == 'Completed': await pg.click('#pb-a-status-picker button:has-text("Completed")')
             await pg.fill('#pb-a-date', date); await pg.fill('#pb-a-notes', notes)
+            if msl: await pg.check('#pb-a-msl')
             await pg.click('#pb-assign-form button[type=submit]'); await pg.wait_for_timeout(200)
         await pg.select_option('#pb-a-patient', 'RA-003')
         print('auto name:', await pg.input_value('#pb-a-name'))
         await pg.select_option('#pb-a-category', await ev("pbData().categories.find(c=>c.name==='Participation Voucher').id"))
         print('auto amount:', await pg.input_value('#pb-a-amount'), '| default status:', await pg.input_value('#pb-a-status'))
         await ev("closePbModal('pb-assign-modal')")
-        await assign('RA-003', 'Transportation Allowance', 'Completed', '2026-12-02', notes='Cash at clinic')
+        await assign('RA-003', 'Transportation Allowance', 'Completed', '2026-12-02', notes='Cash at clinic', msl=True)
         await assign('RA-003', 'Transportation Allowance', 'Pending', '2026-12-15')
         await assign('CEL-002', 'Participation Voucher', 'Pending', '2026-12-10', amount='25')
         await assign('RA-004', 'Meal Voucher', 'Completed', '2026-12-20')
         print('assignments (newest first):'); [print('   ', r) for r in await ev(f"({ROWS})('pb-as-tbody')")]
+        await pg.select_option('#pb-as-msl', 'done'); print('filter MSL done:', await ev(f"({ROWS})('pb-as-tbody')")); await pg.select_option('#pb-as-msl', '')
+        await pg.click('#pb-as-thead th:has-text("MSL Tests")'); print('sort by MSL (done first):', await ev(f"({COL})('pb-as-tbody', 6)"))
+        await pg.click('#pb-as-thead th:has-text("Date")')
+        mid = await ev("pbData().assignments.find(a=>a.mslTests).id")
+        await ev(f"openPbAssignModal('{mid}', true)"); await pg.wait_for_timeout(150)
+        print('View: title', await pg.inner_text('#pb-assign-modal-title'), '| MSL checked', await ev("document.getElementById('pb-a-msl').checked"),
+              '| all disabled', await ev("[...document.querySelectorAll('#pb-assign-form input:not([type=hidden]), #pb-assign-form select, #pb-assign-form textarea')].every(e=>e.disabled||e.readOnly)"),
+              '| Save hidden', await ev("document.getElementById('pb-a-save').classList.contains('hidden')"))
+        await pg.click('#pb-a-status-picker button:has-text("Pending")', force=True); await pg.click('#pb-a-msl', force=True)
+        print('View cannot change anything:', await ev("[document.getElementById('pb-a-status').value, document.getElementById('pb-a-msl').checked]"))
+        await pg.screenshot(path='pb_view.png'); await ev("closePbModal('pb-assign-modal')")
+        await ev(f"openPbAssignModal('{mid}')"); print('Edit after View is editable:', await ev("!document.getElementById('pb-a-msl').disabled && !document.getElementById('pb-a-save').classList.contains('hidden')"))
+        await pg.uncheck('#pb-a-msl'); await pg.click('#pb-assign-form button[type=submit]'); await pg.wait_for_timeout(200)
+        print('MSL unticked and saved:', await ev(f"pbData().assignments.find(a=>a.id==='{mid}').mslTests"), '| audit:', await ev("appState.auditLog.filter(x=>x.module==='Patients Benefits').slice(-1)[0].detail"))
+        await ev(f"openPbAssignModal('{mid}')"); await pg.check('#pb-a-msl'); await pg.click('#pb-assign-form button[type=submit]'); await pg.wait_for_timeout(200)
         print('cards:', await ev("document.getElementById('pb-as-cards').innerText.replace(/\\s+/g,' ')"))
         await pg.click('#pb-as-thead th:has-text("Amount")'); print('sort amount:', await ev(f"({COL})('pb-as-tbody', 4)"))
         await pg.click('#pb-as-thead th:has-text("Patient Code")'); print('sort patient:', await ev(f"({COL})('pb-as-tbody', 0)"))
         await pg.select_option('#pb-as-status', 'Pending'); print('filter Pending:', await ev(f"({COL})('pb-as-tbody', 0)")); await pg.select_option('#pb-as-status', '')
         print('disease filter options:', await ev(f"({OPTS})('pb-as-disease')"))
         await pg.select_option('#pb-as-disease', 'Celiac Disease'); print('filter Celiac:', await ev(f"({COL})('pb-as-tbody', 0)")); await pg.select_option('#pb-as-disease', '')
-        await pg.fill('#pb-as-from', '2026-12-10'); print('from 10 Dec:', await ev(f"({COL})('pb-as-tbody', 6)")); await pg.fill('#pb-as-from', '')
+        await pg.fill('#pb-as-from', '2026-12-10'); print('from 10 Dec:', await ev(f"({COL})('pb-as-tbody', 7)")); await pg.fill('#pb-as-from', '')
         await pg.fill('#pb-as-search', 'clinic'); print('search notes "clinic":', await ev(f"({COL})('pb-as-tbody', 0)")); await pg.fill('#pb-as-search', '')
         # change a type: amounts already given stay, name follows
         cid = await ev("pbData().categories.find(c=>c.name==='Transportation Allowance').id")
@@ -94,7 +118,9 @@ async def main():
         for k in ['categories', 'assignments']:
             async with pg.expect_download() as d:
                 await ev(f"exportPbExcel('{k}')")
-            print('export', k, '->', (await d.value).suggested_filename)
+            dl = await d.value; path = '/tmp/' + dl.suggested_filename; await dl.save_as(path)
+            import openpyxl; ws = openpyxl.load_workbook(path).active
+            print('export', k, '->', dl.suggested_filename, '| columns:', [c.value for c in ws[1]])
         await pg.locator('#mod-patient-benefits').screenshot(path='pb_as.png')
         await ev("switchPbTab('categories')"); await pg.locator('#mod-patient-benefits').screenshot(path='pb_cat.png')
         await ev("switchPbTab('assignments'); openPbAssignModal()"); await pg.wait_for_timeout(150); await pg.screenshot(path='pb_form.png'); await ev("closePbModal('pb-assign-modal')")

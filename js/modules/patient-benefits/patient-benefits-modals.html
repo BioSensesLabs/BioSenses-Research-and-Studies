@@ -31,7 +31,7 @@
             <form id="pb-assign-form" class="space-y-4" novalidate onsubmit="savePbAssignment(event)">
                 <input type="hidden" id="pb-a-id">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Patient Code * (patients with a processed sample in SOP Execution)</label>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Patient Code * (patients with a Completed appointment in Patient Scheduling)</label>
                         <select id="pb-a-patient" onchange="pbAssignPatientChanged()" class="table-input w-full"></select></div>
                     <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Patient Name</label><input id="pb-a-name" type="text" readonly class="table-input w-full bg-slate-100 text-slate-600"></div>
                     <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Benefit Type *</label>
@@ -40,11 +40,16 @@
                     <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Status *</label>
                         <input type="hidden" id="pb-a-status"><div id="pb-a-status-picker" class="flex gap-2"></div></div>
                     <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Date</label><input id="pb-a-date" type="date" class="table-input w-full"></div>
+                    <div class="md:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">MSL Tests Status</label>
+                        <label for="pb-a-msl" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 bg-white cursor-pointer select-none">
+                            <input id="pb-a-msl" type="checkbox" class="w-4 h-4" style="accent-color:#0f766e">
+                            <span class="text-sm font-semibold text-slate-700">MSL tests done</span>
+                        </label></div>
                     <div class="md:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Notes</label><textarea id="pb-a-notes" rows="2" class="table-input w-full"></textarea></div>
                 </div>
                 <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
-                    <button type="button" onclick="closePbModal('pb-assign-modal')" class="px-4 py-2 rounded-lg text-sm font-bold bg-slate-100 text-slate-700">Cancel</button>
-                    <button type="submit" class="px-5 py-2 rounded-lg text-sm font-bold text-white" style="background:#0f766e">Save</button>
+                    <button type="button" onclick="closePbModal('pb-assign-modal')" class="px-4 py-2 rounded-lg text-sm font-bold bg-slate-100 text-slate-700">Close</button>
+                    <button type="submit" id="pb-a-save" class="px-5 py-2 rounded-lg text-sm font-bold text-white" style="background:#0f766e">Save</button>
                 </div>
             </form>
         </div>
