@@ -4,6 +4,7 @@
         //   categories:  { id, name, amount, description, ... }
         //   assignments: { id, patientCode, patientName, disease, categoryId, categoryName, amount, status, mslTests (true/false), date, notes, ... }
         // An assignment keeps the amount it was given with; changing a category's amount affects new assignments only.
+        // Each patient code has only one entry.
         const PB_MODULE = "Patients Benefits";
         const PB_TABS = [{ key: "categories", label: "Benefits Categories" }, { key: "assignments", label: "Patients Benefits" }];
         const PB_STATUSES = ["Pending", "Completed"];
@@ -308,10 +309,12 @@
             form.dataset.viewOnly = "";
             pbSet("pb-a-status", "");
             pbSet("pb-a-id", a ? a.id : "");
-            const pts = pbCompletedPatients();
+            // One entry per patient: patients who already have one are not offered again (the entry being edited keeps its patient).
+            const taken = new Set(d.assignments.filter(x => !a || x.id !== a.id).map(x => String(x.patientCode || "").trim().toUpperCase()));
+            const pts = pbCompletedPatients().filter(p => !taken.has(p.code.toUpperCase()));
             if (a && !pts.some(p => p.code.toUpperCase() === String(a.patientCode).toUpperCase())) pts.unshift({ code: a.patientCode, name: a.patientName, disease: a.disease });
             const sel = document.getElementById("pb-a-patient");
-            sel.innerHTML = `<option value="">${pts.length ? "Select patient" : "No patients with a Completed appointment in Patient Scheduling yet"}</option>` +
+            sel.innerHTML = `<option value="">${pts.length ? "Select patient" : "No patients left: every patient with a Completed appointment already has an entry"}</option>` +
                 pts.map(p => `<option value="${escapeHtml(p.code)}" data-name="${escapeHtml(p.name)}" data-disease="${escapeHtml(p.disease)}">${escapeHtml(p.code + (p.name ? " \u00b7 " + p.name : ""))}</option>`).join("");
             sel.value = a ? (pts.find(p => p.code.toUpperCase() === String(a.patientCode).toUpperCase()) || {}).code || "" : "";
             pbAssignPatientChanged();
@@ -339,6 +342,9 @@
             const sel = document.getElementById("pb-a-patient"), opt = sel.options[sel.selectedIndex];
             if (!sel.value || !opt) { showToast("Select the patient.", "amber"); return; }
             const d = pbData();
+            if (d.assignments.some(x => x.id !== id && String(x.patientCode || "").trim().toUpperCase() === sel.value.trim().toUpperCase())) {
+                showToast(sel.value + " already has a benefit entry. Edit that entry instead.", "amber"); return;
+            }
             const c = d.categories.find(x => x.id === pbVal("pb-a-category"));
             if (!c) { showToast("Select the benefit type.", "amber"); return; }
             const amountRaw = pbVal("pb-a-amount"), amount = pbNum(amountRaw);

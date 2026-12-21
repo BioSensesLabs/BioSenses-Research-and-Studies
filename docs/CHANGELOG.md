@@ -1,5 +1,9 @@
 # Change log
 
+## 2026.12.21-5 — Patients Benefits: one entry per patient
+- A patient code can have only one benefit entry: patients who already have one are not offered when assigning,
+  and saving a second entry for the same patient is blocked (edit the existing entry instead).
+
 ## 2026.12.21-4 — Patients Benefits: Completed appointments and MSL Tests Status
 - The patient list now comes from Patient Scheduling: patient codes with a Completed appointment (any month);
   name and disease from the appointment (Patients Pipeline when blank). Saved benefits keep their patient.
