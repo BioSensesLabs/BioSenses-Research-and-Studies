@@ -25,6 +25,8 @@
                 { key: "financial", name: "Financial", actions: PERM_ACTIONS, tabs: tabsOf(FINANCIAL_TABS) },
                 { key: "contracting", name: "Contracting & Agreements", actions: PERM_ACTIONS, tabs: tabsOf(CONTRACTING_TABS) },
                 { key: "risks", name: "Risks & Callouts", actions: PERM_ACTIONS, tabs: [] },
+                { key: "patientBenefits", name: "Patients Benefits", actions: PERM_ACTIONS,
+                    tabs: [["categories", "Benefits Categories"], ["assignments", "Patients Benefits"]] },
                 { key: "fieldServices", name: "Field Services", actions: PERM_ACTIONS,
                     tabs: [["providers", "Field Services Providers"], ["surveys", "Field Services Survey"], ["transactions", "Financial Transactions"]] },
                 { key: "patientDashboard", name: "Patients Dashboard (incl. Show Patient Data)", actions: ["view"], tabs: [] },
@@ -48,6 +50,9 @@
             viewer.reports.hidden = ["financial"];
             const external = all(m => ["admin", "contracting", "patientDashboard", "sourcing", "pipeline", "scheduling", "risks", "fieldServices"].includes(m.key) ? permNone() : permViewOnly());
             external.reports.hidden = ["financial", "team"];
+            // Patients Benefits is open to every role.
+            viewer.patientBenefits = permFull(PERM_ACTIONS);
+            external.patientBenefits = permFull(PERM_ACTIONS);
             return [
                 { id: "admin", name: "Admin", description: "Full access to every module, including Administration.", perms: admin },
                 { id: "editor", name: "Editor", description: "Adds, edits and deletes records in every module except Administration, Contracting and the Patients Dashboard.", perms: editor },
@@ -109,7 +114,9 @@
         function canWrite() {
             if (!appState.currentUser) return false;
             if (isSuperAdmin()) return true;
-            return permModules().some(m => canAnyWrite(m.key));
+            // Field Services and Patients Benefits check their own permissions; write access there does not
+            // count as write access to the rest of the app (e.g. a Viewer who records patient benefits).
+            return permModules().some(m => m.key !== "fieldServices" && m.key !== "patientBenefits" && canAnyWrite(m.key));
         }
 
         function isAdmin() { return canDo("admin", "view"); }
@@ -135,7 +142,7 @@
                     roleDefs.forEach(r => {
                         if (!r.perms || typeof r.perms !== "object") r.perms = {};
                         const base = defaults.find(d => d.id === r.id || String(d.name).toLowerCase() === String(r.name || "").toLowerCase());
-                        ["risks", "fieldServices"].forEach(k => { if (!r.perms[k]) r.perms[k] = base && base.perms[k] ? JSON.parse(JSON.stringify(base.perms[k])) : permNone(); });
+                        ["risks", "fieldServices", "patientBenefits"].forEach(k => { if (!r.perms[k]) r.perms[k] = base && base.perms[k] ? JSON.parse(JSON.stringify(base.perms[k])) : (k === "patientBenefits" ? permFull(PERM_ACTIONS) : permNone()); });
                     });
                 }
                 rolesLoaded = true;
@@ -261,6 +268,7 @@
                 patientDashboard: { title: "Patients Dashboard", desc: "One patient across every module \u2014 pipeline, recruitment, scheduling, repository, specimens and activity", panel: "mod-patient-dashboard" },
                 help: { title: "Help & Guide", desc: "How to use every module, the A-to-Z flow, step-by-step guides and FAQs", panel: "mod-help" },
                 risks: { title: "Risks & Callouts", desc: "Project risks and callouts with owner, impact, due date and status \u2014 open items feed the Weekly Summary Report", panel: "mod-risks" },
+                patientBenefits: { title: "Patients Benefits", desc: "Benefit types and the benefits given to patients with a processed sample", panel: "mod-patient-benefits" },
                 fieldServices: { title: "Field Services", desc: "Field service providers, home and hospital visit surveys, and provider payments", panel: "mod-field-services" },
                 reports: { title: "Executive Reports", desc: "Progress across all modules for any period \u2014 headline numbers, attention items, movement, team activity; Word & PDF export", panel: "mod-reports" }
             };
@@ -309,6 +317,8 @@
                 renderFinancialTabs();
             } else if (modKey === "risks") {
                 renderRisksModule();
+            } else if (modKey === "patientBenefits") {
+                renderPatientBenefitsModule();
             } else if (modKey === "fieldServices") {
                 renderFieldServicesModule();
             } else if (modKey === "reports") {

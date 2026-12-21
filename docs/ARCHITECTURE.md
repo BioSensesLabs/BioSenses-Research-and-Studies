@@ -62,6 +62,7 @@ Because the parts are downloaded, the app must be opened through a web server (G
 | `js/modules/financial/financial.html` | Financial |
 | `js/modules/contracting/contracting.html` | Contracting & Agreements |
 | `js/modules/admin/administration.html` | Administration |
+| `js/modules/patient-benefits/patient-benefits.html` | Patients Benefits (benefit types, patient benefits) |
 | `js/modules/field-services/field-services.html` | Field Services (providers, surveys, transactions) |
 | `js/core/layout/module-shell-close.html` | Closes the module area and the main area |
 | `js/core/layout/account-modals.html` | Switch to email sign-in, reset password pop-ups |
@@ -73,6 +74,7 @@ Because the parts are downloaded, the app must be opened through a web server (G
 | `js/modules/risks/risks-modals.html` | Risk and risk update pop-ups |
 | `js/modules/contracting/contracting-modals.html` | Agreement pop-up |
 | `js/modules/field-services/field-services-modals.html` | Provider, survey and transaction pop-ups |
+| `js/modules/patient-benefits/patient-benefits-modals.html` | Benefit type and assign-benefit pop-ups |
 | `js/core/layout/confirm-and-toast.html` | Confirmation pop-up and notification toast |
 | `js/core/layout/footer.html` | Footer |
 
@@ -114,7 +116,8 @@ Buttons in the screen files call functions by name (for example `onclick="openMo
 | 25 | `js/core/modal-save.js` | The shared Save handler for add/edit pop-ups (handleRecordModalSave). |
 | 26 | `js/modules/sop/sop-execution.js` | SOP Execution module. |
 | 27 | `js/modules/sop/sop-patient-selection.js` | Patient selection inside SOP Execution. |
-| 27a | `js/modules/field-services/field-services.js` | Field Services: providers, surveys, transactions (its own data only). |
+| 27a | `js/modules/patient-benefits/patient-benefits.js` | Patients Benefits (its own data only). |
+| 27b | `js/modules/field-services/field-services.js` | Field Services: providers, surveys, transactions (its own data only). |
 | 28 | `js/modules/admin/administration.js` | Administration: users, configuration, lookup tables. |
 | 29 | `js/core/utilities-and-startup.js` | Shared helpers (escapeHtml, showToast, charts...), navigation behaviour and app start-up. Must stay last of the core files. |
 | 30 | `js/addons/side-menu.js` | Side menu built from the Home cards. |

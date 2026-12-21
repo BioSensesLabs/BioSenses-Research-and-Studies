@@ -1,5 +1,14 @@
 # Change log
 
+## 2026.12.21-3 — New module: Patients Benefits
+- Under Patients. Tabs: Benefits Categories (benefit type, amount in JOD, description; usage counts) and Patients
+  Benefits (patients with a processed sample in SOP Execution, benefit type, amount from the type and editable,
+  status Pending/Completed, date, notes). Search, filters, sortable columns, statistics and Excel export on both tabs.
+- Assigned benefits keep their amount when a type's amount changes; a type in use cannot be deleted.
+- Open to every role (full access by default, adjustable in Roles & Permissions); write access here does not give
+  write access anywhere else. Kept to its own module like Field Services; saved, synced and backed up; audit trail.
+- New files: `js/modules/patient-benefits/patient-benefits.html`, `patient-benefits-modals.html`, `patient-benefits.js`.
+
 ## 2026.12.21-2 — New module: Field Services
 - Tabs: Field Services Providers (name, POC, mobile, star rating, status, staff list, comments), Field Services Survey
   (Scheduled/Confirmed home and hospital visits from Patient Scheduling, Active providers and their staff, 7 ratings,

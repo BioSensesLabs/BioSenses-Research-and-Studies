@@ -83,7 +83,7 @@
             const code = String(patientCode).toUpperCase();
             return appState.auditLog
                 .filter(e => {
-                    if (e && e.module === "Field Services") return false;  // kept to its own module
+                    if (e && (e.module === "Field Services" || e.module === "Patients Benefits")) return false;  // kept to their own modules
                     const hay = (String(e.entity || "") + " " + String(e.detail || "")).toUpperCase();
                     return hay.includes(code);
                 })

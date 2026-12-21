@@ -1,0 +1,58 @@
+                <!-- Patients Benefits: benefit types and the benefits given to patients with a processed sample (this module only) -->
+                <div id="mod-patient-benefits" class="module-panel hidden space-y-5">
+                    <div id="pb-tabs" class="flex flex-wrap gap-2">
+                        <button type="button" id="pb-tab-categories" onclick="switchPbTab('categories')" class="px-4 py-2 rounded-lg text-xs font-bold">Benefits Categories</button>
+                        <button type="button" id="pb-tab-assignments" onclick="switchPbTab('assignments')" class="px-4 py-2 rounded-lg text-xs font-bold">Patients Benefits</button>
+                    </div>
+
+                    <!-- Benefits categories -->
+                    <div id="pb-panel-categories" class="hidden space-y-5">
+                        <div id="pb-cat-cards" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center gap-2">
+                            <input type="text" id="pb-cat-search" oninput="renderPbCategories()" placeholder="Search benefit type or description..." class="px-3 py-2 border border-slate-300 rounded-lg text-xs w-64">
+                            <select id="pb-cat-usage" onchange="renderPbCategories()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
+                                <option value="">All benefit types</option><option value="used">Assigned to patients</option><option value="unused">Not assigned yet</option>
+                            </select>
+                            <span class="mr-auto"></span>
+                            <button type="button" onclick="exportPbExcel('categories')" class="px-4 py-2 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700"><i class="fa-solid fa-file-excel"></i> Export XLSX</button>
+                            <button type="button" data-perm="patientBenefits:add" onclick="openPbCategoryModal()" class="px-4 py-2 rounded-lg text-xs font-bold text-white" style="background:#0f766e"><i class="fa-solid fa-plus"></i> Add Benefit Type</button>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-[13px]">
+                                    <thead id="pb-cat-thead" class="bg-slate-800 text-white font-semibold"></thead>
+                                    <tbody id="pb-cat-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Patients benefits -->
+                    <div id="pb-panel-assignments" class="hidden space-y-5">
+                        <div id="pb-as-cards" class="grid grid-cols-2 md:grid-cols-5 gap-4"></div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center gap-2">
+                            <input type="text" id="pb-as-search" oninput="renderPbAssignments()" placeholder="Search patient code, name, benefit, notes..." class="px-3 py-2 border border-slate-300 rounded-lg text-xs w-64">
+                            <select id="pb-as-category" onchange="renderPbAssignments()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"><option value="">All benefit types</option></select>
+                            <select id="pb-as-status" onchange="renderPbAssignments()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white">
+                                <option value="">All statuses</option><option>Pending</option><option>Completed</option>
+                            </select>
+                            <select id="pb-as-disease" onchange="renderPbAssignments()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"><option value="">All diseases</option></select>
+                            <label class="text-[11px] text-slate-500">Date from</label>
+                            <input type="date" id="pb-as-from" onchange="renderPbAssignments()" class="px-2 py-1.5 border border-slate-300 rounded-lg text-xs">
+                            <label class="text-[11px] text-slate-500">to</label>
+                            <input type="date" id="pb-as-to" onchange="renderPbAssignments()" class="px-2 py-1.5 border border-slate-300 rounded-lg text-xs">
+                            <span class="mr-auto"></span>
+                            <button type="button" onclick="exportPbExcel('assignments')" class="px-4 py-2 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700"><i class="fa-solid fa-file-excel"></i> Export XLSX</button>
+                            <button type="button" data-perm="patientBenefits:add" onclick="openPbAssignModal()" class="px-4 py-2 rounded-lg text-xs font-bold text-white" style="background:#0f766e"><i class="fa-solid fa-plus"></i> Assign Benefit</button>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-[13px]">
+                                    <thead id="pb-as-thead" class="bg-slate-800 text-white font-semibold"></thead>
+                                    <tbody id="pb-as-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+

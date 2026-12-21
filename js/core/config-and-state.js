@@ -266,6 +266,7 @@
             risks: { items: [] },
             financial: { patientTxns: [], batchTxns: [] },
             fieldServices: { providers: [], surveys: [], transactions: [] },
+            patientBenefits: { categories: [], assignments: [] },
             repository: [
                 { id: "repo-1", patientCode: "RA-001", disease: "Rheumatoid Arthritis", driveUrl: "https://drive.google.com/drive/folders/1PwlZRf9EnH2h4JNL0idrVc9ksIh4TLjd", updatedAt: "2026-11-20" },
                 { id: "repo-2", patientCode: "CEL-2", disease: "Celiac Disease", driveUrl: "https://drive.google.com/drive/folders/1PwlZRf9EnH2h4JNL0idrVc9ksIh4TLjd", updatedAt: "2026-11-21" },
@@ -348,6 +349,7 @@
             if (!Array.isArray(appState.contracting.pricing)) appState.contracting.pricing = [];
             normalizeRisks();
             if (typeof normalizeFieldServices === "function") normalizeFieldServices();
+            if (typeof normalizePatientBenefits === "function") normalizePatientBenefits();
             if (!Array.isArray(appState.patientProfiles)) appState.patientProfiles = [];
             if (!Array.isArray(appState.patientDocuments)) appState.patientDocuments = [];
             // Survey templates are stored under the exact disease name from Administration.
@@ -389,6 +391,7 @@
                 contracting: appState.contracting,
                 risks: appState.risks,
                 fieldServices: appState.fieldServices,
+                patientBenefits: appState.patientBenefits,
                 config: appState.config,
                 auditLog: appState.auditLog
             };

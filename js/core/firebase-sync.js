@@ -32,6 +32,7 @@
                 contracting: appState.contracting,
                 risks: appState.risks,
                 fieldServices: appState.fieldServices,
+                patientBenefits: appState.patientBenefits,
                 config: appState.config,
                 auditLog: appState.auditLog
             };
@@ -213,6 +214,7 @@
                 ["contracting", "contracting"],
                 ["risks", "risks"],
                 ["fieldServices", "fieldServices"],
+                ["patientBenefits", "patientBenefits"],
                 ["config", "config"],
                 ["auditLog", "auditLog"]
             ];
@@ -254,6 +256,7 @@
                 else if (m === "financial") { renderFinancialCurrentTab(); }
                 else if (m === "contracting") { renderContractingCurrentTab(); }
                 else if (m === "risks") { renderRisksModule(); }
+                else if (m === "patientBenefits") { if (typeof normalizePatientBenefits === "function") normalizePatientBenefits(); renderPbCurrentTab(); }
                 else if (m === "fieldServices") { if (typeof normalizeFieldServices === "function") normalizeFieldServices(); renderFsCurrentTab(); }
                 else if (m === "admin") { renderAdminUsers(); renderLookupTable(); renderAuditTrail(); }
             } catch (err) {

@@ -1,0 +1,52 @@
+    <!-- ==================== PATIENTS BENEFITS: BENEFIT TYPE MODAL ==================== -->
+    <div id="pb-category-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 space-y-5 border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="pb-category-modal-title" class="text-lg font-extrabold text-slate-900">Benefit Type</h3>
+                <button type="button" onclick="closePbModal('pb-category-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="pb-category-form" class="space-y-4" novalidate onsubmit="savePbCategory(event)">
+                <input type="hidden" id="pb-c-id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Benefit Type *</label><input id="pb-c-name" type="text" class="table-input w-full"></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Amount (JOD) *</label><input id="pb-c-amount" type="number" min="0" step="0.01" class="table-input w-full"></div>
+                    <div class="md:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Description</label><textarea id="pb-c-desc" rows="3" class="table-input w-full"></textarea></div>
+                </div>
+                <p id="pb-c-note" class="hidden text-[11px] text-slate-500">Changing the amount applies to new assignments only; benefits already assigned keep their amount.</p>
+                <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
+                    <button type="button" onclick="closePbModal('pb-category-modal')" class="px-4 py-2 rounded-lg text-sm font-bold bg-slate-100 text-slate-700">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg text-sm font-bold text-white" style="background:#0f766e">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== PATIENTS BENEFITS: ASSIGN MODAL ==================== -->
+    <div id="pb-assign-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 space-y-5 border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="pb-assign-modal-title" class="text-lg font-extrabold text-slate-900">Assign Benefit</h3>
+                <button type="button" onclick="closePbModal('pb-assign-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="pb-assign-form" class="space-y-4" novalidate onsubmit="savePbAssignment(event)">
+                <input type="hidden" id="pb-a-id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Patient Code * (patients with a processed sample in SOP Execution)</label>
+                        <select id="pb-a-patient" onchange="pbAssignPatientChanged()" class="table-input w-full"></select></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Patient Name</label><input id="pb-a-name" type="text" readonly class="table-input w-full bg-slate-100 text-slate-600"></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Benefit Type *</label>
+                        <select id="pb-a-category" onchange="pbAssignCategoryChanged()" class="table-input w-full"></select></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Amount (JOD) * (from the benefit type, can be changed)</label><input id="pb-a-amount" type="number" min="0" step="0.01" class="table-input w-full"></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Status *</label>
+                        <input type="hidden" id="pb-a-status"><div id="pb-a-status-picker" class="flex gap-2"></div></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Date</label><input id="pb-a-date" type="date" class="table-input w-full"></div>
+                    <div class="md:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Notes</label><textarea id="pb-a-notes" rows="2" class="table-input w-full"></textarea></div>
+                </div>
+                <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
+                    <button type="button" onclick="closePbModal('pb-assign-modal')" class="px-4 py-2 rounded-lg text-sm font-bold bg-slate-100 text-slate-700">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg text-sm font-bold text-white" style="background:#0f766e">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
