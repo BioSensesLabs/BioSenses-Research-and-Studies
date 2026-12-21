@@ -300,7 +300,9 @@
                         "Open the month's tab and click <strong>Add Appointment</strong>.",
                         "Fill in Batch ID, Disease, Patient Code, Patient Name, Mobile Number, Appointment Status, Visit Model, Visit Date and Time, the visit location for home visits, and Comments.",
                         "Click <strong>Save</strong>. <strong>Export XLSX</strong> downloads the month."
-                    ], true)
+                    ], true) +
+                    helpH("Status colours and Pending update") +
+                    helpP("Each status has its own colour: Scheduled (blue), Confirmed (purple), Completed (green), Cancelled (grey). A Scheduled or Confirmed visit whose date and time have passed shows as <strong>Pending update</strong> (amber row) until you edit it to Completed, Cancelled or a new date; a visit with no time turns amber after its day ends. Filter by <strong>Pending update</strong> to list them. The saved status itself is not changed.")
             },
             {
                 id: "help-sop", group: "Modules", icon: "fa-vial", title: "SOP Execution", module: "sop",

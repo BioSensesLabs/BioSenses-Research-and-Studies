@@ -100,6 +100,43 @@
             return day + mins * 60000;
         }
 
+        // ---------- Appointment status display (colours + "Pending update") ----------
+        // A Scheduled or Confirmed visit whose date and time have passed is shown as "Pending update".
+        // Display only: the saved status is not changed until someone edits the appointment.
+        // A visit with a date but no time becomes "Pending update" only after that day ends.
+        const SCHEDULING_STATUS_COLORS = {
+            "scheduled": ["#eff6ff", "#1d4ed8", "#bfdbfe", "fa-calendar"],
+            "confirmed": ["#f5f3ff", "#6d28d9", "#ddd6fe", "fa-calendar-check"],
+            "completed": ["#ecfdf5", "#047857", "#a7f3d0", "fa-circle-check"],
+            "cancelled": ["#f1f5f9", "#64748b", "#cbd5e1", "fa-ban"],
+            "pending update": ["#fef3c7", "#92400e", "#fcd34d", "fa-clock-rotate-left"]
+        };
+        function schedulingVisitPassed(r, now) {
+            const key = schedulingSortKey(r);
+            if (key === Number.MAX_SAFE_INTEGER) return false;
+            const t = String(r["Visit Time"] ?? "").trim();
+            const hasTime = /^(\d{1,2}):(\d{2})/.test(t) || /^0?\.\d+$/.test(t);
+            const end = hasTime ? key : key + 864e5;
+            const n = now || new Date();
+            // schedulingSortKey stores local clock time in UTC fields, so compare the same way.
+            const nowKey = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate(), n.getHours(), n.getMinutes());
+            return nowKey > end;
+        }
+        function schedulingDisplayStatus(r, now) {
+            const s = String((r && r["Appointment Status"]) || "").trim();
+            const l = s.toLowerCase();
+            if ((l === "scheduled" || l === "confirmed") && schedulingVisitPassed(r, now)) return "Pending update";
+            return s;
+        }
+        function schedulingStatusBadge(status) {
+            if (!status) return "";
+            const c = SCHEDULING_STATUS_COLORS[String(status).toLowerCase()] || ["#f8fafc", "#334155", "#e2e8f0", "fa-circle"];
+            return `<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold border" style="background:${c[0]};color:${c[1]};border-color:${c[2]}"><i class="fa-solid ${c[3]}"></i>${escapeHtml(status)}</span>`;
+        }
+        function schedulingPendingUpdateCount(rows) {
+            return (rows || []).filter(r => schedulingDisplayStatus(r) === "Pending update").length;
+        }
+
         function renderSchedulingTable() {
             const sheet = appState.scheduling[appState.schedulingMonth];
             const search = (document.getElementById("scheduling-search").value || "").toLowerCase().trim();
@@ -110,7 +147,7 @@
             const filtered = sheet.rows
                 .map((r, idx) => ({ r, idx }))
                 .filter(({ r }) => {
-                    if (stFilter && (r["Appointment Status"] || "") !== stFilter) return false;
+                    if (stFilter && schedulingDisplayStatus(r) !== stFilter) return false;
                     if (!search) return true;
                     return Object.values(r).some(v => v !== null && v !== undefined && String(v).toLowerCase().includes(search));
                 })
@@ -123,12 +160,20 @@
                 return;
             }
 
+            const now = new Date();
             tbody.innerHTML = filtered.map(({ r, idx }) => {
+                const shown = schedulingDisplayStatus(r, now);
+                const pending = shown === "Pending update";
                 const tds = sheet.headers.map(h => {
                     const textVal = String(r[h] ?? "");
+                    if (h === "Appointment Status" && textVal.trim()) {
+                        const note = pending ? `<div class="text-[10px] text-amber-700 mt-1 whitespace-nowrap">${escapeHtml(textVal.trim())} \u00b7 visit time passed</div>` : "";
+                        return `<td style="${getDynamicCellStyle(h, textVal)}" class="px-4 py-3">${schedulingStatusBadge(shown)}${note}</td>`;
+                    }
                     return `<td style="${getDynamicCellStyle(h, textVal)}" class="px-4 py-3 whitespace-pre-line break-words">${escapeHtml(textVal)}</td>`;
                 }).join("");
-                return `<tr ondblclick="handleRowDoubleClick(event, () => openSchedulingModal(${idx}))" class="hover:bg-slate-50/90 transition-colors cursor-pointer" title="Double-click to edit">${tds}<td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+                const rowStyle = pending ? ' style="background:#fffbeb;box-shadow:inset 4px 0 0 #f59e0b"' : "";
+                return `<tr ondblclick="handleRowDoubleClick(event, () => openSchedulingModal(${idx}))"${rowStyle} class="hover:bg-slate-50/90 transition-colors cursor-pointer" title="${pending ? "Visit time has passed: please update the status. " : ""}Double-click to edit">${tds}<td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
                     <button onclick="openSchedulingModal(${idx})" class="btn-write${pv("scheduling", "edit")} px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 font-bold"><i class="fa-solid fa-pen"></i></button>
                     <button onclick="deleteSchedulingRow(${idx})" class="btn-write${pv("scheduling", "delete")} px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 font-bold"><i class="fa-solid fa-trash"></i></button>
                 </td></tr>`;
@@ -303,6 +348,7 @@
                 <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Active Month (${escapeHtml(appState.schedulingMonth)})</div><div class="text-2xl font-extrabold text-violet-600 mt-1">${curRows.length}</div></div>
                 <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Completed Visits</div><div class="text-2xl font-extrabold text-emerald-600 mt-1">${completed}</div></div>
                 <div class="bg-white rounded-xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Home Visits</div><div class="text-2xl font-extrabold text-blue-600 mt-1">${homeVisits}</div></div>
+                <div class="bg-white rounded-xl border border-amber-300 p-4"><div class="text-xs text-slate-500">Pending Update</div><div id="scheduling-pending-count" class="text-2xl font-extrabold text-amber-600 mt-1">${schedulingPendingUpdateCount(curRows)}</div><div class="text-[10px] text-slate-400">Scheduled or confirmed visits whose time has passed</div></div>
             `;
 
             destroyChart("schMonths");
@@ -341,3 +387,16 @@
             });
             XLSX.writeFile(wb, "Patient_Scheduling_Export.xlsx");
         }
+
+
+        // Keep "Pending update" current while the Patient Scheduling screen is open (checked every minute).
+        setInterval(function () {
+            const mod = document.getElementById("mod-scheduling");
+            const modal = document.getElementById("record-modal");
+            if (!mod || mod.classList.contains("hidden")) return;
+            if (modal && !modal.classList.contains("hidden")) return;
+            if (!appState.scheduling || !appState.scheduling[appState.schedulingMonth]) return;
+            renderSchedulingTable();
+            const c = document.getElementById("scheduling-pending-count");
+            if (c) c.textContent = schedulingPendingUpdateCount(appState.scheduling[appState.schedulingMonth].rows);
+        }, 60000);

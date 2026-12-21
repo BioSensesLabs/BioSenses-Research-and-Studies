@@ -17,6 +17,7 @@
                             <option value="Confirmed">Confirmed</option>
                             <option value="Completed">Completed</option>
                             <option value="Cancelled">Cancelled</option>
+                            <option value="Pending update">Pending update</option>
                         </select>
                         <button onclick="openSchedulingModal()" data-perm="scheduling:add" class="btn-write px-3.5 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center space-x-1">
                             <i class="fa-solid fa-plus"></i><span>Add Appointment</span>
@@ -27,7 +28,7 @@
                     </div>
                 </div>
 
-                <div id="scheduling-stats-cards" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+                <div id="scheduling-stats-cards" class="grid grid-cols-2 md:grid-cols-5 gap-4"></div>
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
                         <h3 class="text-sm font-bold text-slate-800 mb-3">Appointments by Month</h3>
@@ -39,6 +40,15 @@
                     </div>
                 </div>
 
+                <div id="scheduling-status-legend" class="-mb-3 px-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                    <span class="font-bold text-slate-600 mr-1">Status colours:</span>
+                    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-bold border" style="background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe"><i class="fa-solid fa-calendar"></i>Scheduled</span>
+                    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-bold border" style="background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe"><i class="fa-solid fa-calendar-check"></i>Confirmed</span>
+                    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-bold border" style="background:#ecfdf5;color:#047857;border-color:#a7f3d0"><i class="fa-solid fa-circle-check"></i>Completed</span>
+                    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-bold border" style="background:#f1f5f9;color:#64748b;border-color:#cbd5e1"><i class="fa-solid fa-ban"></i>Cancelled</span>
+                    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-bold border" style="background:#fef3c7;color:#92400e;border-color:#fcd34d"><i class="fa-solid fa-clock-rotate-left"></i>Pending update</span>
+                    <span class="text-slate-400">Pending update = scheduled or confirmed, but the visit time has passed</span>
+                </div>
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="relaxed-table min-w-full divide-y divide-slate-200 text-xs sm:text-[13px]">

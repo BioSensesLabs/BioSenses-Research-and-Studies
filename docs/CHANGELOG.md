@@ -1,5 +1,14 @@
 # Change log
 
+## 2026.12.21-1 — Patient Scheduling: colour-coded statuses and "Pending update"
+- Appointment statuses shown as coloured badges (Scheduled blue, Confirmed purple, Completed green, Cancelled grey)
+  with a legend above the table.
+- A Scheduled or Confirmed visit whose date and time have passed shows as "Pending update" (amber row; with no time,
+  after the day ends). Display only: the saved status is unchanged. Status filter option, "Pending Update" card,
+  refresh every minute while the screen is open.
+- Home dashboard: "Pending update" tile under Scheduling & processing; "Visits scheduled" now counts upcoming visits only.
+- Files: `js/modules/scheduling/scheduling.html`, `scheduling.js`, `js/addons/home-dashboard.js`, `js/modules/help/help.js`.
+
 ## 2026.12.19-4 — Patients Consolidation reads the same SOP records as the Historical Log
 - The starter example record kept in the older local list (no patient code, not shown in SOP Execution) is no longer counted.
 

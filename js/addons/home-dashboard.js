@@ -137,7 +137,7 @@
                     if (!byName[key]) {
                         var d = diseases.find(function (x) { return norm(x.name) === key; }) || { name: name };
                         byName[key] = { name: d.name, acronym: d.acronym || "", batch: d.batchId || "", target: Number(d.targetCases) || 0, pipeline: 0, recruited: 0, rs: {},
-                            bsPend: 0, axPend: 0, visitsDone: 0, visitsSched: 0, visitsCancelled: 0, samples: 0, vials: 0 };
+                            bsPend: 0, axPend: 0, visitsDone: 0, visitsSched: 0, visitsPending: 0, visitsCancelled: 0, samples: 0, vials: 0 };
                     }
                     return byName[key];
                 }
@@ -163,7 +163,11 @@
                     if (!e) return;
                     var st = low(r["Appointment Status"]);
                     if (st === "completed") e.visitsDone++;
-                    else if (st === "scheduled" || st === "confirmed") e.visitsSched++;
+                    else if (st === "scheduled" || st === "confirmed") {
+                        // visits whose time has passed are counted as "Pending update" instead
+                        if (typeof schedulingDisplayStatus === "function" && schedulingDisplayStatus(r) === "Pending update") e.visitsPending++;
+                        else e.visitsSched++;
+                    }
                     else if (st === "cancelled") e.visitsCancelled++;
                 });
                 sopList().forEach(function (r) {
@@ -207,7 +211,7 @@
                     var bp = sum(function (d) { return d.bsPend; }), ap = sum(function (d) { return d.axPend; });
                     kpis.push(kpi("bsd-am", "Pending reviews", bp + ap, bp + " BioSenses \u00b7 " + ap + " AXIOM"));
                 }
-                if (seeSch) kpis.push(kpi("bsd-v", "Scheduled visits", sum(function (d) { return d.visitsSched; }), sum(function (d) { return d.visitsDone; }) + " completed"));
+                if (seeSch) { var vPend = sum(function (d) { return d.visitsPending; }); kpis.push(kpi("bsd-v", "Scheduled visits", sum(function (d) { return d.visitsSched; }), sum(function (d) { return d.visitsDone; }) + " completed" + (vPend ? " \u00b7 " + vPend + " pending update" : ""))); }
                 if (seeSop) {
                     kpis.push(kpi("bsd-g", "Samples processed", sum(function (d) { return d.samples; }), "Released SOP records"));
                     kpis.push(kpi("bsd-t", "Cryovials", sum(function (d) { return d.vials; }), "Full vials in released records"));
@@ -228,7 +232,7 @@
                         tile("Pending scheduling", d.rs["Pending Scheduling"] || 0, "v"), tile("Pending shipment", d.rs["Pending Shipment"] || 0, "c"), tile("Completed", d.rs["Completed"] || 0, "g"),
                         tile("Cancelled", d.rs["Cancelled"] || 0, "r"), tile("Failed", d.rs["Failed"] || 0, "dr")];
                     var opsTiles = [];
-                    if (seeSch) opsTiles.push(tile("Visits completed", d.visitsDone, "g"), tile("Visits scheduled", d.visitsSched, "t"), tile("Visits cancelled", d.visitsCancelled, "r"));
+                    if (seeSch) opsTiles.push(tile("Visits completed", d.visitsDone, "g"), tile("Visits scheduled", d.visitsSched, "t"), tile("Pending update", d.visitsPending, "am"), tile("Visits cancelled", d.visitsCancelled, "r"));
                     if (seeSop) opsTiles.push(tile("Samples processed", d.samples, "g"), tile("Cryovials", d.vials, "t"));
                     return '<div class="bsd-dis" data-bsd-open="recruitment" title="Open Patient Recruitment"><div class="bsd-dtop">' + ring(pct === null ? 0 : pct, pct === null ? String(done) : pct + "%") +
                         '<div style="min-width:0"><div class="ac">' + esc(d.acronym || d.batch || "") + '</div><div class="nm">' + esc(d.name) + '</div><div class="sb">' + done + ' completed or pending shipment' + (d.target ? ' of ' + d.target + ' target' : ' \u00b7 no target set') + '</div><div class="sb">' + d.recruited + ' recruited' + (d.batch ? ' \u00b7 ' + esc(d.batch) : '') + '</div></div></div>' +
@@ -257,7 +261,7 @@
                     return { "Disease": d.name, "Batch": d.batch, "Pipeline Patients": d.pipeline, "Target Cases": d.target, "Recruited": d.recruited,
                         "Pending Shipment": d.rs["Pending Shipment"] || 0, "Completed": d.rs["Completed"] || 0, "Pending BioSenses Review": d.bsPend, "Pending AXIOM Review": d.axPend,
                         "Pending Scheduling": d.rs["Pending Scheduling"] || 0, "Pending Entries": d.rs["In-Progress"] || 0, "Cancelled": d.rs["Cancelled"] || 0, "Failed": d.rs["Failed"] || 0,
-                        "Scheduling - Completed": d.visitsDone, "Scheduling - Scheduled": d.visitsSched, "Scheduling - Cancelled": d.visitsCancelled, "Total Samples Processed": d.samples, "Total Cryovials": d.vials };
+                        "Scheduling - Completed": d.visitsDone, "Scheduling - Scheduled": d.visitsSched, "Scheduling - Pending Update": d.visitsPending, "Scheduling - Cancelled": d.visitsCancelled, "Total Samples Processed": d.samples, "Total Cryovials": d.vials };
                 });
                 var wb = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "By disease");
