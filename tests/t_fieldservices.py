@@ -6,10 +6,11 @@ SCHED = """(() => {
  const H=["Batch ID","Patient Name","Patient Code","Patient Mobile Number","Disease","Appointment Status","Visit Model","Visit Date","Visit Time","Visit Location (incase of home)","Comments"];
  const R=(c,n,s,m,dt,t)=>({"Batch ID":"B3","Patient Name":n,"Patient Code":c,"Patient Mobile Number":"","Disease":"Rheumatoid Arthritis","Appointment Status":s,"Visit Model":m,"Visit Date":dt,"Visit Time":t,"Visit Location (incase of home)":"","Comments":""});
  appState.scheduling={"Dec 2026":{headers:H,rows:[
-  R("RA-001","Patient A","Scheduled","Home Visit","2026-12-21","09:00"),
-  R("RA-002","Patient B","Confirmed","Hospital Visit","2026-12-22","10:30"),
-  R("RA-003","Patient C","Scheduled","Clinic Visit","2026-12-22","11:00"),
-  R("RA-004","Patient D","Completed","Home Visit","2026-12-02","10:00"),
+  R("RA-001","Patient A","Completed","Home Visit","2026-12-21","09:00"),
+  R("RA-002","Patient B","Completed","Hospital Visit","2026-12-22","10:30"),
+  R("RA-003","Patient C","Completed","Clinic Visit","2026-12-22","11:00"),
+  R("RA-004","Patient D","Scheduled","Home Visit","2026-12-28","10:00"),
+  R("RA-006","Patient F","Confirmed","Hospital Visit","2026-12-29","10:00"),
   R("RA-005","Patient E","Cancelled","Home Visit","2026-12-03","10:00")]}};
  appState.schedulingMonth="Dec 2026";
 })()"""

@@ -1,5 +1,9 @@
 # Change log
 
+## 2026.12.21-6 — Field Services Survey: Completed visits
+- The Survey's patient list now shows Home and Hospital visits in Patient Scheduling with a Completed appointment
+  (previously Scheduled or Confirmed). Saved surveys keep their visit.
+
 ## 2026.12.21-5 — Patients Benefits: one entry per patient
 - A patient code can have only one benefit entry: patients who already have one are not offered when assigning,
   and saving a second entry for the same patient is blocked (edit the existing entry instead).

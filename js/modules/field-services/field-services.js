@@ -267,7 +267,7 @@
 
         // ==================== SURVEYS ====================
         function fsVisitKey(code, date, time) { return [String(code || "").trim().toUpperCase(), String(date || "").trim(), String(time || "").trim()].join("|"); }
-        // Home and Hospital visits in Patient Scheduling that are Scheduled or Confirmed.
+        // Home and Hospital visits in Patient Scheduling whose appointment is Completed.
         function fsEligibleVisits() {
             const out = [];
             Object.keys(appState.scheduling || {}).forEach(month => {
@@ -277,7 +277,7 @@
                     const model = String(r["Visit Model"] || "").trim().toLowerCase();
                     const st = String(r["Appointment Status"] || "").trim().toLowerCase();
                     if (model !== "home visit" && model !== "hospital visit") return;
-                    if (st !== "scheduled" && st !== "confirmed") return;
+                    if (st !== "completed") return;
                     const v = {
                         patientCode: String(r["Patient Code"]).trim(), patientName: String(r["Patient Name"] || "").trim(),
                         visitDate: String(r["Visit Date"] || "").trim(), visitTime: String(r["Visit Time"] || "").trim(),
@@ -403,7 +403,7 @@
             const visits = fsEligibleVisits().filter(v => !taken.has(v.key));
             if (s && !visits.some(v => v.key === s.visitKey)) visits.unshift({ key: s.visitKey, patientCode: s.patientCode, patientName: s.patientName, visitDate: s.visitDate, visitTime: s.visitTime, visitModel: s.visitModel, status: "saved" });
             const sel = document.getElementById("fs-s-visit");
-            sel.innerHTML = `<option value="">${visits.length ? "Select patient" : "No Scheduled or Confirmed home/hospital visits to survey"}</option>` + visits.map(v =>
+            sel.innerHTML = `<option value="">${visits.length ? "Select patient" : "No Completed home/hospital visits left to survey"}</option>` + visits.map(v =>
                 `<option value="${escapeHtml(v.key)}" data-code="${escapeHtml(v.patientCode)}" data-name="${escapeHtml(v.patientName)}" data-date="${escapeHtml(v.visitDate)}" data-time="${escapeHtml(v.visitTime)}" data-model="${escapeHtml(v.visitModel)}" data-when="${escapeHtml(fsVisitText(v.visitDate, v.visitTime))}">${escapeHtml(v.patientCode + " \u00b7 " + fsVisitText(v.visitDate, v.visitTime) + " \u00b7 " + v.visitModel + (v.status && v.status !== "saved" ? " \u00b7 " + v.status : ""))}</option>`).join("");
             sel.value = s ? s.visitKey : "";
             fsSurveyVisitChanged();
