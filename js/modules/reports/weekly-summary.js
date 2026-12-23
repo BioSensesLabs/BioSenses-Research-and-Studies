@@ -462,6 +462,27 @@
             const overdueActs = risks.concat(callouts).reduce((n, x) => n + x.actions.filter(a => a.overdue).length, 0);
             const bsPend = queueNow("bs"), axPend = queueNow("axiom");
 
+            // Cryovials waiting to ship: released SOP records of the cases in Record Status Pending Shipment
+            // (linked by patient code or sample ID, as on the Home dashboard).
+            const shipCases = cases.filter(({ c }) => normalizeRecordStatus(c.recordStatus) === "Pending Shipment");
+            const seenRec = new Set(), shipByDisease = {};
+            let shipVials = 0, shipNoVials = 0;
+            shipCases.forEach(({ c, sh }) => {
+                const recs = typeof window.bsdSopForCode === "function" ? window.bsdSopForCode(c.patientCode) : [];
+                let n = 0;
+                recs.forEach(r => {
+                    const released = typeof window.bsdReleased === "function" ? window.bsdReleased(r) : String(r.status || "").toLowerCase() === "released";
+                    const id = r.id || JSON.stringify([r.patientCode, r.sampleID, r.processingDate]);
+                    if (!released || seenRec.has(id)) return;
+                    seenRec.add(id); n += parseInt(r.cryovialCount) || 0;
+                });
+                if (!n) { shipNoVials++; return; }
+                shipVials += n;
+                let dis = c.disease; if (!dis) { try { dis = resolveDiseaseFromSheetName(sh); } catch (e) { dis = sh; } }
+                shipByDisease[dis || "Other"] = (shipByDisease[dis || "Other"] || 0) + n;
+            });
+            const shipment = { cases: shipCases.length, vials: shipVials, noVials: shipNoVials, byDisease: shipByDisease };
+
             const m = {
                 kind: "weekly", version: 2,
                 label: "Week " + wk.week + ", " + wk.year,
@@ -470,7 +491,7 @@
                 reportDate: dayKey(now), generatedAt: now.toISOString(), generatedBy: auditActor().user,
                 prevKey: prevKey, hasDiseaseHistory: !!pdz,
                 glance: glance, diseases: diseases, overall: overall, pipeline: pipeline, visits: visits,
-                reviews: { bs: bsPend, axiom: axPend },
+                reviews: { bs: bsPend, axiom: axPend }, shipment: shipment,
                 inventory: { low: low.length, healthy: items.length - low.length, lowNames: low.map(i => String(i.name || "")).filter(Boolean) },
                 fin: finOk ? { balance: t.fin_balance, payments: t.fin_pay_jod, expenses: t.fin_expenses, paid: t.fin_paid, pending: t.fin_pending } : null,
                 risksVisible: risksVisible, risks: risks, callouts: callouts, overdueActions: overdueActs
@@ -504,6 +525,14 @@
             const ns = m.diseases.filter(d => !d.started && d.target);
             if (ns.length) out.push(wkPlural(ns.length, "disease") + " with a target " + (ns.length === 1 ? "has" : "have") + " no recruited patients yet: " + ns.slice(0, 4).map(d => d.name).join(", ") + (ns.length > 4 ? " and " + (ns.length - 4) + " more" : ""));
             if (m.visits.pendingUpdate) out.push(wkPlural(m.visits.pendingUpdate, "visit") + " past their time still need a status update" + (m.visits.pendingList[0] ? " (oldest " + m.visits.pendingList[0].code + ", " + m.visits.pendingList[0].date + ")" : ""));
+            const sh = m.shipment;
+            if (sh && sh.cases) {
+                const parts = Object.keys(sh.byDisease).sort((a, b) => sh.byDisease[b] - sh.byDisease[a]).map(k => k + " " + sh.byDisease[k]);
+                out.push(sh.vials
+                    ? wkPlural(sh.vials, "cryovial") + " pending shipment from " + wkPlural(sh.cases - sh.noVials, "case") + (parts.length > 1 ? " (" + parts.slice(0, 4).join(" \u00b7 ") + (parts.length > 4 ? " \u00b7 \u2026" : "") + ")" : "") +
+                      (sh.noVials ? "; " + wkPlural(sh.noVials, "more case") + " pending shipment " + (sh.noVials === 1 ? "has" : "have") + " no released SOP record with cryovials" : "")
+                    : wkPlural(sh.cases, "case") + " pending shipment, but no released SOP record with cryovials was found for " + (sh.cases === 1 ? "it" : "them"));
+            }
             if (m.reviews.bs || m.reviews.axiom) out.push((m.reviews.bs + m.reviews.axiom) + " cases waiting for review (" + m.reviews.bs + " BioSenses \u00b7 " + m.reviews.axiom + " AXIOM)");
             if (m.risksVisible && m.overdueActions) out.push(wkPlural(m.overdueActions, "risk or callout action") + " overdue");
             if (m.inventory.low) out.push(wkPlural(m.inventory.low, "inventory item") + " low on stock");

@@ -422,6 +422,8 @@
             // Shared with the Weekly Progress Report, so it shows exactly the dashboard's per-disease figures.
             window.bsdComputeStats = computeStats;
             window.BSD_STATUS_COLORS = STATUS_COLORS;
+            window.bsdSopForCode = function (code) { return sopForCode(up(code)); };
+            window.bsdReleased = released;
             function start() { hookForm(); renderDash(); }
             if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
         } catch (e) { /* If anything goes wrong, the rest of the app is not affected. */ }

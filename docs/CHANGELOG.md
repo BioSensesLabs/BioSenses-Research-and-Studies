@@ -1,5 +1,10 @@
 # Change log
 
+## 2026.12.23-3 — Weekly Progress Report: cryovials pending shipment
+- Needs attention shows the total cryovials pending shipment: released SOP records of the cases in Record Status
+  Pending Shipment (linked by patient code or sample ID, as on the Home dashboard), split by disease when there are
+  several, and flags pending-shipment cases that have no released SOP record with cryovials.
+
 ## 2026.12.23-2 — Pending reviews counted like the Recruitment work queues
 - Weekly Progress Report and Home dashboard now count pending reviews exactly as the Recruitment cards do:
   BioSenses = Record Status Pending Review with BioSenses Pending/In-Progress; AXIOM = Record Status Pending Review,
