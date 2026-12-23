@@ -1,5 +1,16 @@
 # Change log
 
+## 2026.12.23-1 — Weekly Progress Report
+- Replaces the Weekly Summary Report. Period: the last 7 days including today, compared with the 7 days before;
+  tagged with the ISO week number. Sections: executive summary with Highlights and Needs attention, week at a glance
+  (8 figures vs last week), study progress by disease (the Home dashboard cards, with points gained this week and a
+  table), recruitment pipeline now vs a week ago, visits (pending update list, next 7 days), inventory & financials,
+  risks & callouts. Same layout on screen and in the PDF.
+- "Behind" rule: a disease 15+ points below the overall average, or with no samples processed this week.
+- Daily snapshots now also store per-disease progress (for "progress last week").
+- Weekly reports saved before this version open in their original layout.
+- Files: `js/modules/reports/weekly-summary.js`, `executive-reports.js`, `executive-reports.html`, `js/addons/home-dashboard.js`.
+
 ## 2026.12.21-6 — Field Services Survey: Completed visits
 - The Survey's patient list now shows Home and Hospital visits in Patient Scheduling with a Completed appointment
   (previously Scheduled or Confirmed). Saved surveys keep their visit.

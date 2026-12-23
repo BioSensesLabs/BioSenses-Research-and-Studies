@@ -30,7 +30,8 @@
         }
         function wkDeltaText(d) { return d === null ? "" : d === 0 ? "no change vs last week" : (d > 0 ? "+" : "−") + Math.abs(d).toLocaleString() + " vs last week"; }
 
-        function buildWeeklyModel(snaps) {
+        // ---------- Version 1 (calendar week). Kept so weekly reports saved before 2026.12.23 open unchanged. ----------
+        function buildWeeklyModelV1(snaps) {
             const now = new Date();
             const wk = isoWeekInfo(now);
             const a = wk.start.getTime(), b = wk.end.getTime();
@@ -136,11 +137,12 @@
             const view = document.getElementById("weekly-view");
             if (!view) return Promise.resolve(null);
             if (reportState.weeklySaved) { view.innerHTML = weeklyHtml(reportState.weeklySaved, true); return Promise.resolve(reportState.weeklySaved); }
-            view.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Building this week\'s report...</div>';
+            view.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Building the weekly progress report...</div>';
             const token = (reportState.weeklyToken = (reportState.weeklyToken || 0) + 1);
-            return fetchSnapshots().then(snaps => {
+            const P = weeklyPeriod(new Date());
+            return Promise.all([fetchSnapshots(), fetchHistoryRange(P.prevFrom, P.to)]).then(([snaps, hist]) => {
                 if (token !== reportState.weeklyToken) return null;
-                reportState.weeklyModel = buildWeeklyModel(snaps);
+                reportState.weeklyModel = buildWeeklyModel(snaps, hist);
                 if (reportState.mode === "weekly" && !reportState.weeklySaved) view.innerHTML = weeklyHtml(reportState.weeklyModel, false);
                 return reportState.weeklyModel;
             }).catch(err => {
@@ -150,7 +152,7 @@
         }
 
         // The report on screen. Same content as the PDF.
-        function weeklyHtml(m, saved) {
+        function weeklyHtmlV1(m, saved) {
             const esc = escapeHtml;
             const kpi = (label, v, d, tone) => `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3"><div class="text-[11px] text-slate-500 leading-tight">${esc(label)}</div><div class="text-2xl font-extrabold mt-0.5 ${tone || "text-slate-900"}">${esc(String(v))}</div>${d !== undefined && d !== null ? `<div class="text-[10px] mt-0.5 ${d > 0 ? "text-emerald-600" : d < 0 ? "text-rose-600" : "text-slate-400"}">${esc(wkDeltaText(d))}</div>` : ""}</div>`;
             const grp = t => `<div class="text-xs font-bold text-slate-500 uppercase tracking-wider mt-5 mb-2">${t}</div>`;
@@ -200,7 +202,7 @@
         }
 
         // Print-ready copy for the PDF (A4, no app styles needed).
-        function weeklyPrintHtml(m) {
+        function weeklyPrintHtmlV1(m) {
             const esc = escapeHtml;
             const kpi = (label, v, d, cls) => `<div class="k"><div class="l">${esc(label)}</div><div class="v ${cls || ""}">${esc(String(v))}</div>${d !== undefined && d !== null ? `<div class="d ${d > 0 ? "up" : d < 0 ? "dn" : ""}">${esc(wkDeltaText(d))}</div>` : ""}</div>`;
             const ml = v => esc(String(v || "")).replace(/\n/g, "<br>");
@@ -270,7 +272,7 @@
                     catch (e) { showToast("Could not open the print dialog: " + (e && e.message ? e.message : e), "rose"); }
                 }, 300);
                 showToast("In the print dialog choose “Save as PDF” as the destination.", "blue");
-                logAudit("Reports", "Export", "Weekly summary report exported (PDF): " + m.label, { entity: m.label });
+                logAudit("Reports", "Export", "Weekly " + (m.version === 2 ? "progress" : "summary") + " report exported (PDF): " + m.label, { entity: m.label });
             };
             const m = currentWeeklyModel();
             if (m) go(m); else renderWeeklyReport().then(go);
@@ -283,10 +285,352 @@
             if (!m) { showToast("The weekly report is not ready yet.", "amber"); return; }
             if (!db) { showToast("Firebase is not connected, so the report cannot be saved.", "rose"); return; }
             const id = rpId("wk");
-            const title = "Weekly Summary · " + m.label;
+            const title = m.version === 2 ? "Weekly Progress · " + m.label + " (" + wkFmtDay(m.from) + " – " + wkFmtDay(m.to) + ")" : "Weekly Summary · " + m.label;
             const rec = { id: id, kind: "weekly", title: title, savedAt: new Date().toISOString(), savedBy: auditActor().user, model: m };
             Promise.resolve(db.ref(REPORTS_NODE + "/" + id).set(sanitizeForFirebase(JSON.parse(JSON.stringify(rec))))).then(() => {
-                logAudit("Reports", "Create", "Weekly summary report saved: " + title, { entity: title });
+                logAudit("Reports", "Create", "Weekly " + (m.version === 2 ? "progress" : "summary") + " report saved: " + title, { entity: title });
                 showToast("Weekly report saved to Firebase.", "emerald");
             }).catch(err => showToast("Could not save the report: " + (err && err.message ? err.message : err), "rose"));
+        }
+
+        // ==================== WEEKLY PROGRESS REPORT (version 2, from 2026.12.23) ====================
+        // Period: the last 7 days including today (Jordan time), compared with the 7 days before.
+        // Tagged with the international (ISO) week number of the report date.
+        // Sources: dated records (visits, samples, patients), the change history (new cases, status changes),
+        // and the daily snapshots (recruitment stages and per-disease progress a week ago).
+        // Field Services and Patients Benefits are not part of this report.
+        function weeklyPeriod(now) {
+            const p = joParts(now);
+            const from = joInstant(p.y, p.m - 1, p.d - 6);
+            const prevFrom = joInstant(p.y, p.m - 1, p.d - 13);
+            return { from: from, to: now.getTime(), prevFrom: prevFrom, prevTo: from - 1, today: joInstant(p.y, p.m - 1, p.d) };
+        }
+        function wkNorm(s) { try { return normText(s); } catch (e) { return String(s || "").trim().toLowerCase(); } }
+        function wkPct(done, target) { return target ? Math.round(done / target * 100) : null; }
+        // Per-disease progress as the Home dashboard computes it (also stored in the daily snapshot).
+        function weeklyDiseaseStats() {
+            if (typeof window.bsdComputeStats !== "function") return [];
+            try { return window.bsdComputeStats() || []; } catch (e) { return []; }
+        }
+        function weeklyDiseaseSnapshot() {
+            const out = {};
+            weeklyDiseaseStats().forEach(d => {
+                const done = (d.rs["Completed"] || 0) + (d.rs["Pending Shipment"] || 0);
+                if (!d.target && !d.recruited) return;
+                out[rpKey(d.name)] = { name: d.name, target: d.target || 0, recruited: d.recruited || 0, done: done,
+                    completed: d.rs["Completed"] || 0, shipment: d.rs["Pending Shipment"] || 0 };
+            });
+            return out;
+        }
+        // The disease of an SOP record or appointment, the way the dashboard links them.
+        function weeklyDiseaseIndex() {
+            const byCode = {};
+            rpCases().forEach(({ c, sh }) => {
+                const code = String(c.patientCode || "").trim().toUpperCase();
+                if (!code) return;
+                let dis = c.disease;
+                if (!dis) { try { dis = resolveDiseaseFromSheetName(sh); } catch (e) { dis = sh; } }
+                byCode[code] = dis;
+            });
+            return (explicit, code) => {
+                if (explicit) return explicit;
+                const k = String(code || "").trim().toUpperCase();
+                if (byCode[k]) return byCode[k];
+                try { const p = findPatient(code); if (p && p.disease) return p.disease; } catch (e) { }
+                return "";
+            };
+        }
+
+        function buildWeeklyModel(snaps, hist) {
+            const now = new Date();
+            const P = weeklyPeriod(now);
+            const wk = isoWeekInfo(now), pwk = isoWeekInfo(new Date(P.prevTo));
+            const inP = (v, a, b) => { const d = weeklyDay(v); return isFinite(d) && d >= a && d <= b; };
+            const cur = v => inP(v, P.from, P.to), prev = v => inP(v, P.prevFrom, P.prevTo);
+            const H = Array.isArray(hist) ? hist : [];
+            const hIn = (e, a, b) => { const t = Date.parse(e.ts); return t >= a && t <= b; };
+            const hCount = (pred, a, b) => H.filter(e => e && hIn(e, a, b) && pred(e)).length;
+            const toRecord = st => e => e.m === "Recruitment" && e.k === "changed" && e.field === "record" && e.to === st;
+            const created = e => e.m === "Recruitment" && e.k === "created";
+
+            // Snapshot at the end of the previous period ("a week ago").
+            const prevDay = dayKey(P.prevTo);
+            const prevKey = Object.keys(snaps || {}).filter(k => k <= prevDay).sort().pop() || "";
+            const prevSnap = prevKey ? snaps[prevKey] || {} : null;
+            const pt = prevSnap ? prevSnap.totals || {} : null;
+            const pdz = prevSnap && prevSnap.diseases && typeof prevSnap.diseases === "object" ? prevSnap.diseases : null;
+
+            const disOf = weeklyDiseaseIndex();
+            const sop = weeklySopList();
+            const rows = [];
+            Object.keys(appState.scheduling || {}).forEach(m => ((((appState.scheduling || {})[m] || {}).rows) || []).forEach(r => { if (r) rows.push(r); }));
+            const stLow = r => String(r["Appointment Status"] || "").trim().toLowerCase();
+
+            const pair = (fc, fp) => ({ v: fc, p: fp });
+            const sopCur = sop.filter(r => cur(r.processingDate)), sopPrev = sop.filter(r => prev(r.processingDate));
+            const vials = list => list.reduce((a, r) => a + (parseInt(r && r.cryovialCount) || 0), 0);
+            const glance = {
+                newPatients: pair((appState.patients || []).filter(p => p && cur(p.recordDate || p.createdAt)).length, (appState.patients || []).filter(p => p && prev(p.recordDate || p.createdAt)).length),
+                newCases: pair(hCount(created, P.from, P.to), hCount(created, P.prevFrom, P.prevTo)),
+                visitsDone: pair(rows.filter(r => stLow(r) === "completed" && cur(r["Visit Date"])).length, rows.filter(r => stLow(r) === "completed" && prev(r["Visit Date"])).length),
+                visitsCancelled: pair(rows.filter(r => stLow(r) === "cancelled" && cur(r["Visit Date"])).length, rows.filter(r => stLow(r) === "cancelled" && prev(r["Visit Date"])).length),
+                samples: pair(sopCur.length, sopPrev.length),
+                cryovials: pair(vials(sopCur), vials(sopPrev)),
+                toShipment: pair(hCount(toRecord("Pending Shipment"), P.from, P.to), hCount(toRecord("Pending Shipment"), P.prevFrom, P.prevTo)),
+                toCompleted: pair(hCount(toRecord("Completed"), P.from, P.to), hCount(toRecord("Completed"), P.prevFrom, P.prevTo))
+            };
+
+            // Study progress by disease (dashboard figures) with last week's progress from the snapshot.
+            const samplesByDisease = {};
+            sopCur.forEach(r => { const k = wkNorm(disOf(r.disease, r.patientCode)); if (k) samplesByDisease[k] = (samplesByDisease[k] || 0) + 1; });
+            const diseases = weeklyDiseaseStats().filter(d => d.target || d.recruited).map(d => {
+                const completed = d.rs["Completed"] || 0, shipment = d.rs["Pending Shipment"] || 0, done = completed + shipment;
+                const was = pdz ? pdz[rpKey(d.name)] : null;
+                const pctNow = wkPct(done, d.target);
+                const pctPrev = was && d.target ? wkPct(Number(was.done) || 0, d.target) : null;
+                return { name: d.name, acronym: d.acronym || "", batch: d.batch || "", target: d.target || 0, recruited: d.recruited || 0,
+                    completed: completed, shipment: shipment, done: done, remaining: Math.max(0, (d.target || 0) - done),
+                    pct: pctNow, pctPrev: pctPrev, donePrev: was ? Number(was.done) || 0 : null,
+                    rs: Object.assign({}, d.rs), samplesWeek: samplesByDisease[wkNorm(d.name)] || 0 };
+            }).sort((a, b) => (b.pct === null ? -1 : b.pct) - (a.pct === null ? -1 : a.pct) || a.name.localeCompare(b.name));
+            const sumD = k => diseases.reduce((a, d) => a + (d[k] || 0), 0);
+            const tTarget = sumD("target"), tDone = sumD("done");
+            const tDonePrev = pdz ? diseases.reduce((a, d) => a + (d.donePrev || 0), 0) : null;
+            const overall = { target: tTarget, recruited: sumD("recruited"), completed: sumD("completed"), shipment: sumD("shipment"), done: tDone,
+                remaining: Math.max(0, tTarget - tDone), pct: wkPct(tDone, tTarget), pctPrev: pdz && tTarget ? wkPct(tDonePrev, tTarget) : null, samplesWeek: sumD("samplesWeek") };
+            // Behind: a started disease (at least one recruited patient) that is 15 or more points below the overall
+            // average, or had no samples processed this week (targets not yet reached). Diseases not started yet are
+            // reported once, together, instead.
+            diseases.forEach(d => {
+                d.started = (d.recruited || 0) > 0;
+                d.behind = d.started && !!d.target && d.pct !== null && d.pct < 100 && ((overall.pct !== null && d.pct <= overall.pct - 15) || d.samplesWeek === 0);
+                d.behindWhy = !d.behind ? "" : [overall.pct !== null && d.pct <= overall.pct - 15 ? (overall.pct - d.pct) + " points below the overall " + overall.pct + "%" : "", d.samplesWeek === 0 ? "no samples processed this week" : ""].filter(Boolean).join(", ");
+            });
+
+            // Recruitment pipeline now vs a week ago (snapshot totals).
+            const cases = rpCases();
+            const rsNow = s => cases.filter(({ c }) => normalizeRecordStatus(c.recordStatus) === s).length;
+            const revNow = (f, acc) => cases.filter(({ c }) => { const v = normalizeReviewStatus(c[f], c[acc]); return v === "Pending" || v === "In-Progress"; }).length;
+            const snapNum = k => pt && typeof pt[k] === "number" ? pt[k] : null;
+            const snapSum = ks => { if (!pt) return null; let n = 0, any = false; ks.forEach(k => { if (typeof pt[k] === "number") { n += pt[k]; any = true; } }); return any ? n : null; };
+            const pipeline = [
+                { label: "Pending entries (In-Progress)", now: rsNow("In-Progress"), prev: snapNum("rec_rs_in_progress") },
+                { label: "Pending BioSenses review", now: revNow("bsStatus", "bsAccepted"), prev: snapSum(["rec_bs_pending", "rec_bs_in_progress"]) },
+                { label: "Pending AXIOM review", now: revNow("axiomStatus", "axiomAccepted"), prev: snapSum(["rec_ax_pending", "rec_ax_in_progress"]) },
+                { label: "Pending scheduling", now: rsNow("Pending Scheduling"), prev: snapNum("rec_rs_pending_scheduling") },
+                { label: "Scheduled", now: rsNow("Scheduled"), prev: snapNum("rec_rs_scheduled") },
+                { label: "Pending sample collection", now: rsNow("Pending Sample Collection"), prev: snapNum("rec_rs_pending_sample_collection") },
+                { label: "Pending shipment", now: rsNow("Pending Shipment"), prev: snapNum("rec_rs_pending_shipment") },
+                { label: "Completed", now: rsNow("Completed"), prev: snapNum("rec_rs_completed") },
+                { label: "Cancelled / Failed", now: rsNow("Cancelled") + rsNow("Failed"), prev: snapSum(["rec_rs_cancelled", "rec_rs_failed"]) }
+            ];
+
+            // Visits.
+            const pend = rows.filter(r => typeof schedulingDisplayStatus === "function" && schedulingDisplayStatus(r) === "Pending update")
+                .map(r => ({ code: String(r["Patient Code"] || ""), disease: disOf(r["Disease"], r["Patient Code"]), date: String(r["Visit Date"] || ""), time: String(r["Visit Time"] || ""),
+                    model: String(r["Visit Model"] || ""), status: String(r["Appointment Status"] || ""), key: typeof schedulingSortKey === "function" ? schedulingSortKey(r) : 0 }))
+                .sort((a, b) => a.key - b.key);
+            const t7 = P.today + 7 * 864e5;
+            const booked = rows.filter(r => {
+                const st = stLow(r); if (st !== "scheduled" && st !== "confirmed") return false;
+                if (typeof schedulingDisplayStatus === "function" && schedulingDisplayStatus(r) === "Pending update") return false;
+                const d = weeklyDay(r["Visit Date"]); return isFinite(d) && d >= P.today && d < t7;
+            });
+            const byModel = {};
+            booked.forEach(r => { const k = String(r["Visit Model"] || "Not set").trim() || "Not set"; byModel[k] = (byModel[k] || 0) + 1; });
+            const visits = { done: glance.visitsDone.v, cancelled: glance.visitsCancelled.v, pendingUpdate: pend.length,
+                pendingList: pend.slice(0, 15).map(x => { const c = Object.assign({}, x); delete c.key; return c; }), pendingMore: Math.max(0, pend.length - 15),
+                next7: booked.length, next7ByModel: byModel };
+
+            // Inventory, financials, risks (as before; financials and risks follow the role).
+            const t = computeReportTotals();
+            const items = ((appState.inventory || {}).items || []).filter(Boolean);
+            const low = items.filter(isLowStock);
+            const finOk = reportFinAllowed();
+            const risksVisible = canDo("risks", "view");
+            const copy = x => ({ code: x.code || "", description: x.description || "", owner: x.owner || "", impact: x.impact || "",
+                status: x.status || "Open", overdue: riskIsOverdue(x),
+                actions: (x.actions || []).map(a => {
+                    const lc = riskLastComment(a);
+                    return { action: a.action || "", owner: a.owner || "", dueDate: a.dueDate || "", status: a.status || "Open", overdue: riskActionOverdue(a),
+                        last: lc ? { text: lc.text || "", by: lc.by || "", at: lc.at || "" } : null };
+                }) });
+            const open = risksVisible ? riskItems().filter(x => x.status !== "Closed").sort(riskSort) : [];
+            const risks = open.filter(x => x.type === "risk").map(copy), callouts = open.filter(x => x.type === "callout").map(copy);
+            const overdueActs = risks.concat(callouts).reduce((n, x) => n + x.actions.filter(a => a.overdue).length, 0);
+            const bsPend = revNow("bsStatus", "bsAccepted"), axPend = revNow("axiomStatus", "axiomAccepted");
+
+            const m = {
+                kind: "weekly", version: 2,
+                label: "Week " + wk.week + ", " + wk.year,
+                week: wk.week, year: wk.year, prevWeek: pwk.week, prevYear: pwk.year,
+                from: P.from, to: P.to, prevFrom: P.prevFrom, prevTo: P.prevTo,
+                reportDate: dayKey(now), generatedAt: now.toISOString(), generatedBy: auditActor().user,
+                prevKey: prevKey, hasDiseaseHistory: !!pdz,
+                glance: glance, diseases: diseases, overall: overall, pipeline: pipeline, visits: visits,
+                reviews: { bs: bsPend, axiom: axPend },
+                inventory: { low: low.length, healthy: items.length - low.length, lowNames: low.map(i => String(i.name || "")).filter(Boolean) },
+                fin: finOk ? { balance: t.fin_balance, payments: t.fin_pay_jod, expenses: t.fin_expenses, paid: t.fin_paid, pending: t.fin_pending } : null,
+                risksVisible: risksVisible, risks: risks, callouts: callouts, overdueActions: overdueActs
+            };
+            m.highlights = weeklyHighlights(m);
+            m.attention = weeklyAttention(m);
+            m.summary = weeklySummaryText(m);
+            return m;
+        }
+
+        function wkCmp(v, p) {
+            if (p === null || p === undefined) return "";
+            const d = v - p;
+            return d === 0 ? "same as last week" : (d > 0 ? "\u25B2 " : "\u25BC ") + Math.abs(d).toLocaleString() + " vs " + p.toLocaleString();
+        }
+        function weeklyHighlights(m) {
+            const g = m.glance, o = m.overall, out = [];
+            if (o.pct !== null) out.push(o.pctPrev !== null ? "Overall completion " + o.pctPrev + "% \u2192 " + o.pct + "% (" + o.done + " of " + o.target + " target)" : "Overall completion " + o.pct + "% (" + o.done + " of " + o.target + " target)");
+            if (g.samples.v) out.push(wkPlural(g.samples.v, "sample") + " processed, " + wkPlural(g.cryovials.v, "cryovial") + (g.samples.p !== null && g.samples.v > g.samples.p ? " (up from " + g.samples.p + ")" : ""));
+            if (g.visitsDone.v) out.push(wkPlural(g.visitsDone.v, "visit") + " completed");
+            if (g.toShipment.v) out.push(wkPlural(g.toShipment.v, "case") + " moved to Pending Shipment");
+            if (g.toCompleted.v) out.push(wkPlural(g.toCompleted.v, "case") + " moved to Completed");
+            const mover = m.diseases.filter(d => d.pct !== null && d.pctPrev !== null && d.pct > d.pctPrev).sort((a, b) => (b.pct - b.pctPrev) - (a.pct - a.pctPrev))[0];
+            if (mover) out.push(mover.name + " gained " + (mover.pct - mover.pctPrev) + " points (" + mover.pctPrev + "% \u2192 " + mover.pct + "%)");
+            if (g.newPatients.v) out.push(wkPlural(g.newPatients.v, "new patient") + " added to the pipeline");
+            return out.slice(0, 5);
+        }
+        function weeklyAttention(m) {
+            const out = [];
+            m.diseases.filter(d => d.behind).forEach(d => out.push(d.name + " at " + d.pct + "% of target: " + d.behindWhy));
+            const ns = m.diseases.filter(d => !d.started && d.target);
+            if (ns.length) out.push(wkPlural(ns.length, "disease") + " with a target " + (ns.length === 1 ? "has" : "have") + " no recruited patients yet: " + ns.slice(0, 4).map(d => d.name).join(", ") + (ns.length > 4 ? " and " + (ns.length - 4) + " more" : ""));
+            if (m.visits.pendingUpdate) out.push(wkPlural(m.visits.pendingUpdate, "visit") + " past their time still need a status update" + (m.visits.pendingList[0] ? " (oldest " + m.visits.pendingList[0].code + ", " + m.visits.pendingList[0].date + ")" : ""));
+            if (m.reviews.bs || m.reviews.axiom) out.push((m.reviews.bs + m.reviews.axiom) + " cases waiting for review (" + m.reviews.bs + " BioSenses \u00b7 " + m.reviews.axiom + " AXIOM)");
+            if (m.risksVisible && m.overdueActions) out.push(wkPlural(m.overdueActions, "risk or callout action") + " overdue");
+            if (m.inventory.low) out.push(wkPlural(m.inventory.low, "inventory item") + " low on stock");
+            return out;
+        }
+        function weeklySummaryText(m) {
+            const g = m.glance, o = m.overall, out = [];
+            out.push("In the last 7 days " + wkPlural(g.samples.v, "sample") + " " + (g.samples.v === 1 ? "was" : "were") + " processed" + (g.samples.p !== null ? " (" + (g.samples.v - g.samples.p >= 0 ? "+" : "\u2212") + Math.abs(g.samples.v - g.samples.p) + " vs the previous week)" : "") +
+                " and " + wkPlural(g.visitsDone.v, "visit") + " " + (g.visitsDone.v === 1 ? "was" : "were") + " completed.");
+            if (o.pct !== null) out.push("Overall study completion is " + o.pct + "% (" + o.done + " of " + o.target + " target patients completed or pending shipment)" + (o.pctPrev !== null ? (o.pct === o.pctPrev ? ", unchanged from last week." : ", " + (o.pct > o.pctPrev ? "up" : "down") + " from " + o.pctPrev + "% last week.") : "."));
+            const ds = m.diseases.filter(d => d.pct !== null);
+            if (ds.length) {
+                const best = ds[0], behind = m.diseases.filter(d => d.behind);
+                const names = behind.slice(0, 3).map(d => d.name + " (" + d.pct + "%)").join(", ") + (behind.length > 3 ? " and " + (behind.length - 3) + " more" : "");
+                out.push(best.name + " is closest to target at " + best.pct + "%" + (behind.length ? "; " + names + (behind.length === 1 ? " is" : " are") + " behind." : "."));
+            }
+            const att = [];
+            if (m.visits.pendingUpdate) att.push(wkPlural(m.visits.pendingUpdate, "visit") + " still need a status update");
+            if (m.risksVisible && m.overdueActions) att.push(wkPlural(m.overdueActions, "risk action") + " " + (m.overdueActions === 1 ? "is" : "are") + " overdue");
+            if (att.length) out.push(att.join(" and ").replace(/^./, c => c.toUpperCase()) + ".");
+            return out.join(" ");
+        }
+
+        // Styles shared by the screen and the PDF (scoped to .wr).
+        const WR_CSS = `
+            .wr{font-family:Inter,Arial,Helvetica,sans-serif;color:#0f172a;background:#fff}
+            .wr .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #0f766e;padding-bottom:12px}
+            .wr .logo{height:34px}.wr .ttl{font-size:24px;font-weight:800;margin-top:6px;line-height:1.15}.wr .sub{color:#64748b;font-size:12.5px;margin-top:2px}
+            .wr .wk{background:#0f766e;color:#fff;border-radius:12px;padding:9px 16px;text-align:center;min-width:64px}.wr .wk b{display:block;font-size:26px;line-height:1.05}.wr .wk span{font-size:10.5px;opacity:.85;letter-spacing:.06em}
+            .wr .meta{font-size:11.5px;color:#475569;line-height:1.7;text-align:right;margin-top:8px}.wr .meta b{color:#0f172a}
+            .wr h2{font-size:14.5px;font-weight:800;margin:22px 0 9px;padding-bottom:5px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:8px;break-after:avoid}
+            .wr h2 .n{background:#0f766e;color:#fff;border-radius:6px;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+            .wr h2 .hint{font-weight:400;font-size:10.5px;color:#94a3b8;margin-left:auto;text-align:right}
+            .wr .sum{background:#f0fdfa;border-left:4px solid #0f766e;padding:11px 15px;font-size:12.5px;line-height:1.65;border-radius:0 10px 10px 0}
+            .wr .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:11px}
+            .wr .box{border:1px solid #e2e8f0;border-radius:10px;padding:9px 13px;font-size:12px;line-height:1.6;break-inside:avoid}.wr .box h4{margin:0 0 5px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+            .wr .box.g h4{color:#047857}.wr .box.a h4{color:#b45309}.wr .box ul{margin:0;padding-left:17px;list-style:disc}.wr .box li{margin:1px 0}.wr .box .none{color:#94a3b8}
+            .wr .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+            .wr .k{border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px;break-inside:avoid}.wr .k .l{font-size:10.5px;color:#64748b;line-height:1.25}.wr .k .v{font-size:22px;font-weight:800;margin-top:2px}
+            .wr .k .c{font-size:10.5px;margin-top:1px;color:#64748b}.wr .k.warn{border-color:#fcd34d;background:#fffbeb}.wr .k.warn .v{color:#b45309}
+            .wr .dz{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+            .wr .d{border:1px solid #e2e8f0;border-radius:12px;padding:11px 13px;break-inside:avoid}.wr .d.all{background:#f0fdfa;border-color:#99f6e4}.wr .d.behind{border-color:#fcd34d}
+            .wr .d .top{display:flex;gap:11px;align-items:center}
+            .wr .ring{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+            .wr .ring i{width:49px;height:49px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:14px}
+            .wr .d .nm{font-weight:800;font-size:13.5px;line-height:1.2}.wr .d .s{font-size:11px;color:#475569;margin-top:2px}.wr .d .w{font-size:10.5px;margin-top:3px;font-weight:700}
+            .wr .bar{display:flex;height:8px;border-radius:8px;overflow:hidden;margin-top:9px;background:#f1f5f9}
+            .wr .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px;font-size:10px;text-align:center;color:#475569}.wr .mini div{background:#f8fafc;border-radius:7px;padding:4px 2px}.wr .mini b{display:block;font-size:12.5px;color:#0f172a}
+            .wr .leg{display:flex;flex-wrap:wrap;gap:9px;font-size:10px;color:#475569;margin-top:7px}.wr .leg span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;background:var(--c)}
+            .wr table{width:100%;border-collapse:collapse;font-size:11.5px}.wr th{background:#f1f5f9;text-align:left;padding:6px 8px;font-size:10.5px;color:#475569;font-weight:700}.wr td{padding:6px 8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+            .wr tr{break-inside:avoid}.wr thead{display:table-header-group}.wr .r{text-align:right}
+            .wr .up{color:#059669}.wr .dn{color:#dc2626}.wr .fl{color:#94a3b8}.wr .am{color:#b45309}
+            .wr .k .c.up,.wr .d .w.up{color:#059669}.wr .k .c.dn,.wr .d .w.dn{color:#dc2626}.wr .k .c.fl,.wr .d .w.fl{color:#94a3b8}
+            .wr .pill{font-size:10px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;border:1px solid transparent;display:inline-block}
+            .wr .note{font-size:10.5px;color:#94a3b8;margin-top:6px}
+            .wr .ft{margin-top:22px;padding-top:9px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;gap:10px;font-size:10.5px;color:#94a3b8}
+            .wr .id{font-family:ui-monospace,monospace;font-weight:700}.wr .id.r{color:#be123c;text-align:left}.wr .id.c{color:#4338ca}
+            .wr .act{padding:2px 0 4px;border-bottom:1px dotted #e2e8f0}.wr .act:last-child{border-bottom:0}.wr .act.done{color:#94a3b8}.wr .act .am2{font-size:9.5px;color:#64748b;margin-top:1px}.wr .act .upd{font-size:9.5px;color:#475569;font-style:italic}
+            .wr .od{color:#dc2626;font-weight:700}
+            .wr .p-hi{background:#ffe4e6;color:#9f1239}.wr .p-me{background:#fef3c7;color:#92400e}.wr .p-lo{background:#d1fae5;color:#065f46}.wr .p-ip{background:#dbeafe;color:#1e40af}.wr .p-gr{background:#f1f5f9;color:#475569}
+            @media (max-width: 900px){.wr .kp{grid-template-columns:repeat(2,1fr)}.wr .dz{grid-template-columns:1fr}.wr .two{grid-template-columns:1fr}}`;
+
+        function weeklyV2Body(m, logoUrl) {
+            const esc = escapeHtml, g = m.glance, o = m.overall;
+            const n = (x, t, hint) => `<h2><span class="n">${x}</span>${t}${hint ? `<span class="hint">${hint}</span>` : ""}</h2>`;
+            const cmpCls = (v, p, goodUp) => p === null || p === undefined || v === p ? "fl" : ((v > p) === (goodUp !== false) ? "up" : "dn");
+            const k = (label, x, goodUp) => `<div class="k"><div class="l">${esc(label)}</div><div class="v">${x.v.toLocaleString()}</div><div class="c ${cmpCls(x.v, x.p, goodUp)}">${esc(wkCmp(x.v, x.p) || "\u00a0")}</div></div>`;
+            const COLORS = Array.isArray(window.BSD_STATUS_COLORS) ? window.BSD_STATUS_COLORS : [];
+            const ringCol = p => p === null ? "#cbd5e1" : p >= 50 ? "#0f766e" : p >= 30 ? "#0ea5e9" : "#f59e0b";
+            const ring = p => `<div class="ring" style="background:conic-gradient(${ringCol(p)} ${Math.min(100, p || 0)}%,#e2e8f0 0)"><i>${p === null ? "\u2014" : p + "%"}</i></div>`;
+            const moved = (p, pp) => pp === null || p === null ? `<div class="w fl">${m.hasDiseaseHistory ? "no figure for last week" : "change shown from next week"}</div>` : p > pp ? `<div class="w up">\u25B2 +${p - pp} pts this week (${pp}% \u2192 ${p}%)</div>` : p < pp ? `<div class="w dn">\u25BC ${p - pp} pts this week (${pp}% \u2192 ${p}%)</div>` : `<div class="w fl">no change this week</div>`;
+            const stack = d => { const tot = d.recruited || 0; return tot ? COLORS.map(c => { const v = (d.rs || {})[c[0]] || 0; return v ? `<div title="${esc(c[0])}: ${v}" style="width:${(v / tot * 100).toFixed(2)}%;background:${c[1]}"></div>` : ""; }).join("") : ""; };
+            const mini = d => `<div class="mini"><div><b>${d.completed}</b>Completed</div><div><b>${d.shipment}</b>Pending ship.</div><div><b>${d.remaining}</b>Remaining</div><div><b>${d.samplesWeek}</b>Samples wk</div></div>`;
+            const card = d => `<div class="d${d.behind ? " behind" : ""}"><div class="top">${ring(d.pct)}<div style="min-width:0"><div class="nm">${esc(d.name)}</div><div class="s">${d.done} of ${d.target || "\u2014"} target \u00b7 ${d.recruited} recruited${d.batch ? " \u00b7 " + esc(d.batch) : ""}</div>${moved(d.pct, d.pctPrev)}</div></div><div class="bar">${stack(d)}</div>${mini(d)}</div>`;
+            const allCard = `<div class="d all"><div class="top">${ring(o.pct)}<div><div class="nm">All studies</div><div class="s">${o.done} of ${o.target} target \u00b7 ${o.recruited} recruited</div>${moved(o.pct, o.pctPrev)}</div></div>${mini(o)}</div>`;
+            const legend = `<div class="leg">${COLORS.map(c => `<span style="--c:${c[1]}">${esc(c[0])}</span>`).join("")}</div>`;
+            const dtable = `<table style="margin-top:10px"><thead><tr><th>Disease</th><th>Batch</th><th class="r">Target</th><th class="r">Recruited</th><th class="r">Completed</th><th class="r">Pending shipment</th><th class="r">Remaining</th><th class="r">Progress last week</th><th class="r">Progress now</th><th class="r">Samples this week</th></tr></thead><tbody>${m.diseases.map(d => `<tr><td><b>${esc(d.name)}</b>${d.behind ? ' <span class="pill p-me">behind</span>' : !d.started ? ' <span class="pill p-gr">not started</span>' : ""}</td><td style="white-space:nowrap">${esc(d.batch)}</td><td class="r">${d.target || "\u2014"}</td><td class="r">${d.recruited}</td><td class="r">${d.completed}</td><td class="r">${d.shipment}</td><td class="r">${d.remaining}</td><td class="r">${d.pctPrev === null ? "\u2014" : d.pctPrev + "%"}</td><td class="r"><b>${d.pct === null ? "\u2014" : d.pct + "%"}</b></td><td class="r">${d.samplesWeek}</td></tr>`).join("")}<tr style="background:#f8fafc;font-weight:700"><td>All studies</td><td></td><td class="r">${o.target}</td><td class="r">${o.recruited}</td><td class="r">${o.completed}</td><td class="r">${o.shipment}</td><td class="r">${o.remaining}</td><td class="r">${o.pctPrev === null ? "\u2014" : o.pctPrev + "%"}</td><td class="r">${o.pct === null ? "\u2014" : o.pct + "%"}</td><td class="r">${o.samplesWeek}</td></tr></tbody></table>`;
+            const pipe = `<table><thead><tr><th>Stage</th><th class="r">Now</th><th class="r">A week ago${m.prevKey ? " (" + esc(rpFmtDay(m.prevKey)) + ")" : ""}</th><th class="r">Change</th></tr></thead><tbody>${m.pipeline.map(x => `<tr><td>${esc(x.label)}</td><td class="r"><b>${x.now}</b></td><td class="r">${x.prev === null ? "\u2014" : x.prev}</td><td class="r">${x.prev === null ? '<span class="fl">\u2014</span>' : x.now === x.prev ? '<span class="fl">no change</span>' : (x.now > x.prev ? "\u25B2 " : "\u25BC ") + Math.abs(x.now - x.prev)}</td></tr>`).join("")}</tbody></table>`;
+            const v = m.visits;
+            const models = Object.keys(v.next7ByModel || {}).sort().map(x => v.next7ByModel[x] + " " + x.toLowerCase().replace(/ visit$/, "")).join(" \u00b7 ");
+            const schPill = s => `<span class="pill" style="${/confirm/i.test(s) ? "background:#f5f3ff;color:#6d28d9" : "background:#eff6ff;color:#1d4ed8"}">${esc(s)}</span>`;
+            const pendTable = v.pendingList.length ? `<table style="margin-top:9px"><thead><tr><th>Pending update</th><th>Disease</th><th>Visit</th><th>Model</th><th>Status saved</th></tr></thead><tbody>${v.pendingList.map(x => `<tr><td><b>${esc(x.code)}</b></td><td>${esc(x.disease)}</td><td>${esc([x.date, x.time].filter(Boolean).join(" "))}</td><td>${esc(x.model)}</td><td>${schPill(x.status)}</td></tr>`).join("")}</tbody></table>${v.pendingMore ? `<div class="note">and ${v.pendingMore} more in Patient Scheduling.</div>` : ""}` : "";
+            const pill = (val, map) => `<span class="pill ${map[val] || "p-gr"}">${esc(val || "")}</span>`;
+            const imp = { High: "p-hi", Medium: "p-me", Low: "p-lo" }, st = { "Open": "p-me", "In Progress": "p-ip", "Done": "p-lo", "Closed": "p-gr" };
+            const ml = x => esc(String(x || "")).replace(/\n/g, "<br>");
+            const actList = x => !x.actions.length ? '<span class="fl">No action items</span>' : x.actions.map((a, i) => `<div class="act ${a.status === "Done" ? "done" : ""}"><div>${i + 1}. ${ml(a.action)}</div><div class="am2">${esc(a.owner || "\u2014")} \u00b7 <span class="${a.overdue ? "od" : ""}">due ${esc(a.dueDate ? rpFmtDay(a.dueDate) : "\u2014")}${a.overdue ? " \u00b7 overdue" : ""}</span> \u00b7 ${pill(a.status, st)}</div>${a.last && a.last.text ? `<div class="upd">Latest update (${esc(a.last.by)}, ${esc(rpFmtDT(Date.parse(a.last.at)))}): ${esc(a.last.text)}</div>` : ""}</div>`).join("");
+            const riskT = !m.risksVisible ? '<div class="note">Risks and callouts are hidden for your role.</div>' : m.risks.length ? `<table><thead><tr><th style="width:9%">Risk ID</th><th style="width:25%">Description</th><th style="width:11%">Owner</th><th style="width:8%">Impact</th><th>Mitigation plan \u2014 action items</th><th style="width:9%">Status</th></tr></thead><tbody>${m.risks.map(x => `<tr><td class="id r">${esc(x.code)}</td><td>${ml(x.description)}</td><td>${esc(x.owner)}</td><td>${pill(x.impact, imp)}</td><td>${actList(x)}</td><td>${pill(x.status, st)}</td></tr>`).join("")}</tbody></table>` : '<div class="note">No open risks.</div>';
+            const callT = !m.risksVisible ? "" : m.callouts.length ? `<table style="margin-top:10px"><thead><tr><th style="width:9%">Callout ID</th><th style="width:30%">Description</th><th style="width:12%">Owner</th><th>Action items</th><th style="width:9%">Status</th></tr></thead><tbody>${m.callouts.map(x => `<tr><td class="id c">${esc(x.code)}</td><td>${ml(x.description)}</td><td>${esc(x.owner)}</td><td>${actList(x)}</td><td>${pill(x.status, st)}</td></tr>`).join("")}</tbody></table>` : '<div class="note">No open callouts.</div>';
+            const fk = (l, val) => `<div class="k"><div class="l">${esc(l)}</div><div class="v" style="font-size:18px">${esc(val)}</div></div>`;
+            const list = (items, empty) => items.length ? "<ul>" + items.map(x => `<li>${esc(x)}</li>`).join("") + "</ul>" : `<div class="none">${empty}</div>`;
+            return `<div class="hd"><div>${logoUrl ? `<img class="logo" src="${esc(logoUrl)}" alt="BioSenses">` : ""}<div class="ttl">Weekly Progress Report</div><div class="sub">R&amp;D studies: patients, recruitment, visits and sample processing</div></div>
+                    <div class="wk"><span>WEEK</span><b>${m.week}</b><span>${m.year}</span></div></div>
+                <div class="meta">Reporting period: <b>${esc(wkFmtDay(m.from))} \u2013 ${esc(wkFmtDay(m.to))}</b> (last 7 days, including today) \u00b7 Compared with: <b>${esc(wkFmtDay(m.prevFrom))} \u2013 ${esc(wkFmtDay(m.prevTo))}</b> (week ${m.prevWeek})<br>Report date: <b>${esc(rpFmtDT(Date.parse(m.generatedAt)))}</b> \u00b7 Prepared by: <b>${esc(m.generatedBy || "")}</b></div>
+                ${n(1, "Executive summary")}
+                <div class="sum">${esc(m.summary)}</div>
+                <div class="two"><div class="box g"><h4>Highlights</h4>${list(m.highlights, "No activity recorded this week.")}</div><div class="box a"><h4>Needs attention</h4>${list(m.attention, "Nothing needs attention this week.")}</div></div>
+                ${n(2, "Week at a glance", "last 7 days \u00b7 change vs the previous 7 days")}
+                <div class="kp">${k("New patients in pipeline", g.newPatients)}${k("New recruitment cases", g.newCases)}${k("Visits completed", g.visitsDone)}${k("Visits cancelled", g.visitsCancelled, false)}${k("Samples processed", g.samples)}${k("Cryovials produced", g.cryovials)}${k("Cases \u2192 Pending Shipment", g.toShipment)}${k("Cases \u2192 Completed", g.toCompleted)}</div>
+                ${n(3, "Study progress by disease", "same figures as the Home dashboard \u00b7 progress = completed + pending shipment \u00f7 target")}
+                ${m.diseases.length ? `<div class="dz">${m.diseases.filter(d => d.started).map(card).join("")}${allCard}</div>${legend}${dtable}${m.hasDiseaseHistory ? "" : '<div class="note">"Progress last week" fills in once the daily snapshots include per-disease figures for a week (they are recorded from 23 Dec 2026).</div>'}` : '<div class="note">No diseases with a target or recruited patients yet.</div>'}
+                ${n(4, "Recruitment pipeline", "cases by stage, now vs a week ago")}
+                ${pipe}${m.prevKey ? "" : '<div class="note">"A week ago" appears once a daily snapshot from before this period exists.</div>'}
+                ${n(5, "Visits")}
+                <div class="kp"><div class="k"><div class="l">Completed (last 7 days)</div><div class="v">${v.done}</div></div><div class="k"><div class="l">Cancelled (last 7 days)</div><div class="v">${v.cancelled}</div></div>
+                    <div class="k${v.pendingUpdate ? " warn" : ""}"><div class="l">Pending update</div><div class="v">${v.pendingUpdate}</div><div class="c">time passed, status not updated</div></div>
+                    <div class="k"><div class="l">Booked for the next 7 days</div><div class="v">${v.next7}</div><div class="c">${esc(models || "\u00a0")}</div></div></div>
+                ${pendTable}
+                ${n(6, "Inventory &amp; financials")}
+                <div class="kp">${fk("Low-stock items", m.inventory.low)}${fk("Healthy stock items", m.inventory.healthy)}${m.fin ? fk("Balance (JOD)", money(m.fin.balance)) + fk("Expenses pending (JOD)", money(m.fin.pending)) : ""}</div>
+                ${m.inventory.low ? `<div class="note" style="color:#475569">Low: ${esc(m.inventory.lowNames.join(", "))}</div>` : ""}
+                ${m.fin ? `<div class="note" style="color:#475569">Total payments ${esc(money(m.fin.payments))} JOD \u00b7 total expenses ${esc(money(m.fin.expenses))} JOD (paid ${esc(money(m.fin.paid))}, pending ${esc(money(m.fin.pending))}).</div>` : '<div class="note">Financial figures are hidden for your role.</div>'}
+                ${n(7, "Risks &amp; callouts")}
+                ${riskT}${callT}
+                <div class="ft"><span>\u00a9 ${m.year} BioSenses Medical Labs \u00b7 Confidential \u2014 internal use only</span><span>Week ${m.week} \u00b7 ${m.year} \u00b7 Generated ${esc(rpFmtDT(Date.parse(m.generatedAt)))}</span></div>`;
+        }
+        function weeklyLogoUrl() { try { return new URL("assets/logo-full.png", location.href).href; } catch (e) { return "assets/logo-full.png"; } }
+
+        function weeklyHtml(m, saved) {
+            if (!m || m.version !== 2) return weeklyHtmlV1(m, saved);
+            const esc = escapeHtml;
+            const banner = saved ? `<div class="bg-violet-50 border border-violet-200 text-violet-900 rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 mb-4"><span><i class="fa-solid fa-box-archive mr-1"></i>Saved report <strong>${esc(m.title || m.label)}</strong> \u2014 figures as they were on ${esc(rpFmtDT(Date.parse(m.generatedAt)))}.</span><button onclick="closeSavedReport()" class="px-2.5 py-1 rounded-lg bg-white border border-violet-300 font-bold hover:bg-violet-100">Back to this week</button></div>` : "";
+            return `${banner}<style>${WR_CSS}</style><div class="wr bg-white rounded-2xl shadow-sm border border-slate-200 p-6">${weeklyV2Body(m, weeklyLogoUrl())}</div>`;
+        }
+        function weeklyPrintHtml(m) {
+            if (!m || m.version !== 2) return weeklyPrintHtmlV1(m);
+            return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>BioSenses_Weekly_Progress_W${m.week}_${m.year}</title><style>
+                @page { size: A4; margin: 11mm; }
+                body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                ${WR_CSS}
+                .wr { font-size: 11px; } .wr .dz { grid-template-columns: repeat(3, 1fr); } .wr .kp { grid-template-columns: repeat(4, 1fr); } .wr .two { grid-template-columns: 1fr 1fr; }
+            </style></head><body><div class="wr">${weeklyV2Body(m, weeklyLogoUrl())}</div></body></html>`;
         }

@@ -2,7 +2,8 @@
         // Firebase nodes (nothing here lives only in the browser):
         //   axiomHistory/<YYYY-MM-DD>/<id>  one entry per record created, changed (field old -> new) or deleted,
         //                                   found by comparing tracked fields before and after every local save.
-        //   axiomSnapshots/<YYYY-MM-DD>     the day's main totals, refreshed through the day (last write = end of day).
+        //   axiomSnapshots/<YYYY-MM-DD>     the day's main totals, refreshed through the day (last write = end of day),
+        //                                   and (from 2026.12.23) per-disease progress for the Weekly Progress Report.
         //   axiomReports/<id>               reports saved from the Reports module, kept exactly as generated.
         const HISTORY_NODE = "axiomHistory", SNAPSHOT_NODE = "axiomSnapshots", REPORTS_NODE = "axiomReports";
         var historyBaseline = null, historyUnsent = [], historyRecent = [], historyFlushTimer = null;
@@ -242,12 +243,13 @@
         function writeSnapshot() {
             if (!db || !appState.currentUser || !canWrite() || !hubReady) return;
             const totals = computeReportTotals();
+            const diseases = typeof weeklyDiseaseSnapshot === "function" ? weeklyDiseaseSnapshot() : {};
             const day = dayKey(new Date());
-            const sig = day + JSON.stringify(totals);
+            const sig = day + JSON.stringify(totals) + JSON.stringify(diseases);
             if (sig === snapshotLastSig) return;
             snapshotLastSig = sig;
             snapshotLastAt = Date.now();
-            Promise.resolve(db.ref(SNAPSHOT_NODE + "/" + day).set({ date: day, at: new Date().toISOString(), by: auditActor().user, totals: totals }))
+            Promise.resolve(db.ref(SNAPSHOT_NODE + "/" + day).set({ date: day, at: new Date().toISOString(), by: auditActor().user, totals: totals, diseases: diseases }))
                 .catch(err => { snapshotLastSig = ""; console.warn("Snapshot write failed:", err && err.message); });
         }
 
@@ -749,7 +751,7 @@
         function renderReportsModule() {
             const modeBox = document.getElementById("report-mode-switch");
             const weekly = reportState.mode === "weekly";
-            if (modeBox) modeBox.innerHTML = [["exec", "fa-chart-line", "Executive Progress Report"], ["weekly", "fa-calendar-week", "Weekly Summary Report"]].map(([k, icon, label]) =>
+            if (modeBox) modeBox.innerHTML = [["exec", "fa-chart-line", "Executive Progress Report"], ["weekly", "fa-calendar-week", "Weekly Progress Report"]].map(([k, icon, label]) =>
                 `<button onclick="setReportMode('${k}')" class="px-4 py-2 rounded-xl text-sm font-bold border ${(reportState.mode || "exec") === k ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"}"><i class="fa-solid ${icon} mr-1.5"></i>${label}</button>`).join("");
             ["weekly-toolbar", "weekly-view"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle("hidden", !weekly); });
             ["report-exec-toolbar", "report-view"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle("hidden", weekly); });

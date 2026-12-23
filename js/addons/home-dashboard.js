@@ -419,6 +419,9 @@
             wrap("saveToLocalStorage", function () { scheduleSync(); });
             wrap("updateHomeSummaryCounts", function () { scheduleSync(); renderDash(); });
             wrap("goHome", function () { renderDash(); });
+            // Shared with the Weekly Progress Report, so it shows exactly the dashboard's per-disease figures.
+            window.bsdComputeStats = computeStats;
+            window.BSD_STATUS_COLORS = STATUS_COLORS;
             function start() { hookForm(); renderDash(); }
             if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
         } catch (e) { /* If anything goes wrong, the rest of the app is not affected. */ }
