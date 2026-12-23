@@ -1,5 +1,10 @@
 # Change log
 
+## 2026.12.23-5 — Weekly Progress Report: cryovials match the dashboard and SOP Execution
+- "Cryovials pending shipment" (Week at a glance and Needs attention) now uses the Home dashboard's own calculation:
+  cryovials of all released SOP records. Previously only records whose recruitment case had Record Status
+  Pending Shipment were counted, which left out samples whose case was in another status.
+
 ## 2026.12.23-4 — Weekly Progress Report: one cryovial figure
 - "Cryovials produced" (last 7 days) is replaced by "Cryovials pending shipment": all cryovials of the samples pending
   shipment, not only this week's, the same figure as in Needs attention. Stored in the daily snapshot for the

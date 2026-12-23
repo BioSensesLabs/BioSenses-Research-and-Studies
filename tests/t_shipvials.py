@@ -1,19 +1,17 @@
-"""Weekly Progress Report: cryovials pending shipment in Needs attention."""
+"""Weekly Progress Report: cryovials must equal the Home dashboard and SOP Execution figures."""
 import asyncio, re
 from playwright.async_api import async_playwright
 SETUP = re.search(r'SETUP = r"""(.*?)"""', open('t_sopdash.py').read(), re.S).group(1)
 MORE = """(() => {
   const ra = recruitmentSheetForDisease('Rheumatoid Arthritis', true), cel = recruitmentSheetForDisease('Celiac Disease', true);
   const C = (code, dis, rs) => ({ patientCode: code, disease: dis, bsStatus: 'Accepted', axiomStatus: 'Accepted', recordStatus: rs, processingDone: true });
-  appState.recruitment.sheets[ra].cases.push(C('SH-1','Rheumatoid Arthritis','Pending Shipment'), C('SH-2','Rheumatoid Arthritis','Pending Shipment'), C('SH-4','Rheumatoid Arthritis','Completed'));
-  appState.recruitment.sheets[cel].cases.push(C('SH-3','Celiac Disease','Pending Shipment'), C('SH-5','Celiac Disease','Pending Shipment'));
-  sopRecordsList.push(
-    { id: 'v1', patientCode: 'SH-1', status: 'Released', cryovialCount: 8 },           // by patient code
-    { id: 'v2', sampleID: 'JO-RA-SH-2-PBMC', status: 'Released', cryovialCount: 6 },   // by sample ID only
-    { id: 'v3', patientCode: 'SH-2', status: 'Hold', cryovialCount: 9 },               // not released: not counted
-    { id: 'v4', patientCode: 'SH-3', status: 'Released', cryovialCount: 4 },
-    { id: 'v5', patientCode: 'SH-4', status: 'Released', cryovialCount: 7 });           // case Completed: not pending shipment
-  // SH-5 has no SOP record
+  appState.recruitment.sheets[ra].cases.push(C('SH-1','Rheumatoid Arthritis','Pending Shipment'), C('SH-4','Rheumatoid Arthritis','Completed'), C('SH-6','Rheumatoid Arthritis','Pending Sample Collection'));
+  appState.recruitment.sheets[cel].cases.push(C('SH-3','Celiac Disease','Pending Shipment'));
+  sopRecordsList = [
+    { id: 'v1', patientCode: 'SH-1', disease: 'Rheumatoid Arthritis', status: 'Released', cryovialCount: 120 },
+    { id: 'v4', patientCode: 'SH-3', disease: 'Celiac Disease', status: 'Released', cryovialCount: 111 },
+    { id: 'v5', patientCode: 'SH-4', disease: 'Rheumatoid Arthritis', status: 'Released', cryovialCount: 3 },   // case Completed
+    { id: 'v6', patientCode: 'SH-6', disease: 'Rheumatoid Arthritis', status: 'Released', cryovialCount: 2 }];  // case in another status
 })()"""
 async def main():
     async with async_playwright() as p:
@@ -29,23 +27,20 @@ async def main():
         await pg.goto('http://localhost:8124/index.html'); await pg.wait_for_timeout(1500)
         ev = pg.evaluate
         await ev(SETUP); await ev(MORE); await pg.wait_for_timeout(300)
-        m = await ev("(()=>{ const m = buildWeeklyModel({}, []); return { sh: m.shipment, att: m.attention } })()")
-        print('cases pending shipment (status):', await ev("rpCases().filter(({c})=>normalizeRecordStatus(c.recordStatus)==='Pending Shipment').map(({c})=>c.patientCode)"))
-        print('shipment figures:', m['sh'])
-        print('Needs attention line:', [t for t in m['att'] if 'shipment' in t])
-        await ev("openModule('reports'); setReportMode('weekly')"); await pg.wait_for_timeout(1500)
-        box = await ev("[...document.querySelectorAll('#weekly-view .box.a li')].map(li=>li.innerText)")
-        print('shown on screen:', [t for t in box if 'shipment' in t])
-        print('in PDF copy:', 'cryovials pending shipment' in await ev("weeklyPrintHtml(reportState.weeklyModel)"))
-        tile = await ev("[...document.querySelectorAll('#weekly-view .k')].map(k=>k.innerText.replace(/\\s+/g,' ')).find(t=>/Cryovials pending shipment/.test(t))")
-        print('Week at a glance tile:', tile, '| no 7-day cryovial tile left:', not await ev("/Cryovials produced/.test(document.getElementById('weekly-view').innerText)"))
-        print('snapshot total ship_vials:', await ev("computeReportTotals().ship_vials"))
-        # every sample pending shipment -> identical to the Home dashboard Cryovials figure
-        await ev("""(()=>{ rpCases().forEach(({c})=>{ if (sopRecordsList.some(r=>r.status==='Released' && (r.patientCode===c.patientCode || String(r.sampleID||'').includes(c.patientCode)))) c.recordStatus='Pending Shipment'; }); })()""")
-        await ev("goHome()"); await pg.wait_for_timeout(500)
+        await ev("goHome()"); await pg.wait_for_timeout(600)
         dash = await ev("[...document.querySelectorAll('#bsd-dash .bsd-kpi')].map(k=>k.innerText.replace(/\\s+/g,' ')).find(t=>/CRYOVIALS/i.test(t))")
-        rep = await ev("buildWeeklyModel({}, []).glance.shipVials.v")
-        print('all samples pending shipment -> dashboard:', dash, '| report tile:', rep)
+        await ev("openModule('sop')"); await pg.wait_for_timeout(400); await ev("updateKPICards(sopRecordsList)")
+        sop = await ev("document.getElementById('kpi-total-vials').innerText")
+        await ev("openModule('reports'); setReportMode('weekly')"); await pg.wait_for_timeout(1500)
+        tile = await ev("[...document.querySelectorAll('#weekly-view .k')].map(k=>k.innerText.replace(/\\s+/g,' ')).find(t=>/Cryovials pending shipment/.test(t))")
+        att = await ev("[...document.querySelectorAll('#weekly-view .box.a li')].map(li=>li.innerText).filter(t=>/cryovial/.test(t))")
+        print('Home dashboard:', dash)
+        print('SOP Execution:', sop)
+        print('Weekly report tile:', tile)
+        print('Weekly report Needs attention:', att)
+        print('snapshot ship_vials:', await ev("computeReportTotals().ship_vials"))
+        n = lambda t: int(re.search(r'(\d+)', t.split('CRYOVIALS')[-1] if 'CRYOVIALS' in t else t.replace('Cryovials pending shipment', '')).group(1))
+        print('ALL IDENTICAL:', len({n(dash), int(sop), n(tile), n(att[0])}) == 1)
         print('errors:', errs)
         await b.close()
 asyncio.run(main())
