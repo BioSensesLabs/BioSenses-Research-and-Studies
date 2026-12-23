@@ -200,6 +200,8 @@
             });
             // Recruitment work queues, as on the Recruitment cards (used by the Weekly Progress Report).
             ["entries", "scheduling", "bs", "axiom"].forEach(k => { t["rec_q_" + k] = cases.filter(({ c }) => recruitmentQuickMatch(c, k)).length; });
+            // Cryovials of samples pending shipment (Weekly Progress Report).
+            if (typeof weeklyShipmentVials === "function") { try { t.ship_vials = weeklyShipmentVials().vials; } catch (e) { } }
             t.patients = (appState.patients || []).length;
             t.sourcing = Object.keys(appState.sourcing || {}).reduce((a, k) => a + ((((appState.sourcing[k] || {}).rows) || []).length), 0);
             t.profiles = (appState.patientProfiles || []).length;

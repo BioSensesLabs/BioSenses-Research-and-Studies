@@ -341,6 +341,29 @@
             };
         }
 
+        // Cryovials waiting to ship (all, not only this week): released SOP records of the cases in Record Status
+        // Pending Shipment, linked by patient code or sample ID as on the Home dashboard. Also stored in the daily snapshot.
+        function weeklyShipmentVials() {
+            const shipCases = rpCases().filter(({ c }) => normalizeRecordStatus(c.recordStatus) === "Pending Shipment");
+            const seenRec = new Set(), byDisease = {};
+            let vials = 0, noVials = 0;
+            shipCases.forEach(({ c, sh }) => {
+                const recs = typeof window.bsdSopForCode === "function" ? window.bsdSopForCode(c.patientCode) : [];
+                let n = 0;
+                recs.forEach(r => {
+                    const released = typeof window.bsdReleased === "function" ? window.bsdReleased(r) : String(r.status || "").toLowerCase() === "released";
+                    const id = r.id || JSON.stringify([r.patientCode, r.sampleID, r.processingDate]);
+                    if (!released || seenRec.has(id)) return;
+                    seenRec.add(id); n += parseInt(r.cryovialCount) || 0;
+                });
+                if (!n) { noVials++; return; }
+                vials += n;
+                let dis = c.disease; if (!dis) { try { dis = resolveDiseaseFromSheetName(sh); } catch (e) { dis = sh; } }
+                byDisease[dis || "Other"] = (byDisease[dis || "Other"] || 0) + n;
+            });
+            return { cases: shipCases.length, vials: vials, noVials: noVials, byDisease: byDisease };
+        }
+
         function buildWeeklyModel(snaps, hist) {
             const now = new Date();
             const P = weeklyPeriod(now);
@@ -368,14 +391,14 @@
 
             const pair = (fc, fp) => ({ v: fc, p: fp });
             const sopCur = sop.filter(r => cur(r.processingDate)), sopPrev = sop.filter(r => prev(r.processingDate));
-            const vials = list => list.reduce((a, r) => a + (parseInt(r && r.cryovialCount) || 0), 0);
             const glance = {
                 newPatients: pair((appState.patients || []).filter(p => p && cur(p.recordDate || p.createdAt)).length, (appState.patients || []).filter(p => p && prev(p.recordDate || p.createdAt)).length),
                 newCases: pair(hCount(created, P.from, P.to), hCount(created, P.prevFrom, P.prevTo)),
                 visitsDone: pair(rows.filter(r => stLow(r) === "completed" && cur(r["Visit Date"])).length, rows.filter(r => stLow(r) === "completed" && prev(r["Visit Date"])).length),
                 visitsCancelled: pair(rows.filter(r => stLow(r) === "cancelled" && cur(r["Visit Date"])).length, rows.filter(r => stLow(r) === "cancelled" && prev(r["Visit Date"])).length),
                 samples: pair(sopCur.length, sopPrev.length),
-                cryovials: pair(vials(sopCur), vials(sopPrev)),
+                // All cryovials of samples pending shipment (filled in below, compared with the snapshot a week ago).
+                shipVials: pair(0, null),
                 toShipment: pair(hCount(toRecord("Pending Shipment"), P.from, P.to), hCount(toRecord("Pending Shipment"), P.prevFrom, P.prevTo)),
                 toCompleted: pair(hCount(toRecord("Completed"), P.from, P.to), hCount(toRecord("Completed"), P.prevFrom, P.prevTo))
             };
@@ -462,26 +485,8 @@
             const overdueActs = risks.concat(callouts).reduce((n, x) => n + x.actions.filter(a => a.overdue).length, 0);
             const bsPend = queueNow("bs"), axPend = queueNow("axiom");
 
-            // Cryovials waiting to ship: released SOP records of the cases in Record Status Pending Shipment
-            // (linked by patient code or sample ID, as on the Home dashboard).
-            const shipCases = cases.filter(({ c }) => normalizeRecordStatus(c.recordStatus) === "Pending Shipment");
-            const seenRec = new Set(), shipByDisease = {};
-            let shipVials = 0, shipNoVials = 0;
-            shipCases.forEach(({ c, sh }) => {
-                const recs = typeof window.bsdSopForCode === "function" ? window.bsdSopForCode(c.patientCode) : [];
-                let n = 0;
-                recs.forEach(r => {
-                    const released = typeof window.bsdReleased === "function" ? window.bsdReleased(r) : String(r.status || "").toLowerCase() === "released";
-                    const id = r.id || JSON.stringify([r.patientCode, r.sampleID, r.processingDate]);
-                    if (!released || seenRec.has(id)) return;
-                    seenRec.add(id); n += parseInt(r.cryovialCount) || 0;
-                });
-                if (!n) { shipNoVials++; return; }
-                shipVials += n;
-                let dis = c.disease; if (!dis) { try { dis = resolveDiseaseFromSheetName(sh); } catch (e) { dis = sh; } }
-                shipByDisease[dis || "Other"] = (shipByDisease[dis || "Other"] || 0) + n;
-            });
-            const shipment = { cases: shipCases.length, vials: shipVials, noVials: shipNoVials, byDisease: shipByDisease };
+            const shipment = weeklyShipmentVials();
+            glance.shipVials = pair(shipment.vials, snapNum("ship_vials"));
 
             const m = {
                 kind: "weekly", version: 2,
@@ -510,7 +515,7 @@
         function weeklyHighlights(m) {
             const g = m.glance, o = m.overall, out = [];
             if (o.pct !== null) out.push(o.pctPrev !== null ? "Overall completion " + o.pctPrev + "% \u2192 " + o.pct + "% (" + o.done + " of " + o.target + " target)" : "Overall completion " + o.pct + "% (" + o.done + " of " + o.target + " target)");
-            if (g.samples.v) out.push(wkPlural(g.samples.v, "sample") + " processed, " + wkPlural(g.cryovials.v, "cryovial") + (g.samples.p !== null && g.samples.v > g.samples.p ? " (up from " + g.samples.p + ")" : ""));
+            if (g.samples.v) out.push(wkPlural(g.samples.v, "sample") + " processed" + (g.samples.p !== null && g.samples.v > g.samples.p ? " (up from " + g.samples.p + ")" : ""));
             if (g.visitsDone.v) out.push(wkPlural(g.visitsDone.v, "visit") + " completed");
             if (g.toShipment.v) out.push(wkPlural(g.toShipment.v, "case") + " moved to Pending Shipment");
             if (g.toCompleted.v) out.push(wkPlural(g.toCompleted.v, "case") + " moved to Completed");
@@ -630,7 +635,7 @@
                 <div class="sum">${esc(m.summary)}</div>
                 <div class="two"><div class="box g"><h4>Highlights</h4>${list(m.highlights, "No activity recorded this week.")}</div><div class="box a"><h4>Needs attention</h4>${list(m.attention, "Nothing needs attention this week.")}</div></div>
                 ${n(2, "Week at a glance", "last 7 days \u00b7 change vs the previous 7 days")}
-                <div class="kp">${k("New patients in pipeline", g.newPatients)}${k("New recruitment cases", g.newCases)}${k("Visits completed", g.visitsDone)}${k("Visits cancelled", g.visitsCancelled, false)}${k("Samples processed", g.samples)}${k("Cryovials produced", g.cryovials)}${k("Cases \u2192 Pending Shipment", g.toShipment)}${k("Cases \u2192 Completed", g.toCompleted)}</div>
+                <div class="kp">${k("New patients in pipeline", g.newPatients)}${k("New recruitment cases", g.newCases)}${k("Visits completed", g.visitsDone)}${k("Visits cancelled", g.visitsCancelled, false)}${k("Samples processed", g.samples)}${k("Cryovials pending shipment", g.shipVials)}${k("Cases \u2192 Pending Shipment", g.toShipment)}${k("Cases \u2192 Completed", g.toCompleted)}</div>
                 ${n(3, "Study progress by disease", "same figures as the Home dashboard \u00b7 progress = completed + pending shipment \u00f7 target")}
                 ${m.diseases.length ? `<div class="dz">${m.diseases.filter(d => d.started).map(card).join("")}${allCard}</div>${legend}${dtable}${m.hasDiseaseHistory ? "" : '<div class="note">"Progress last week" fills in once the daily snapshots include per-disease figures for a week (they are recorded from 23 Dec 2026).</div>'}` : '<div class="note">No diseases with a target or recruited patients yet.</div>'}
                 ${n(4, "Recruitment pipeline", "cases by stage, now vs a week ago")}

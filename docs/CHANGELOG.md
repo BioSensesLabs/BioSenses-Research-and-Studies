@@ -1,5 +1,10 @@
 # Change log
 
+## 2026.12.23-4 — Weekly Progress Report: one cryovial figure
+- "Cryovials produced" (last 7 days) is replaced by "Cryovials pending shipment": all cryovials of the samples pending
+  shipment, not only this week's, the same figure as in Needs attention. Stored in the daily snapshot for the
+  week-on-week comparison. Highlights no longer mention a 7-day cryovial count.
+
 ## 2026.12.23-3 — Weekly Progress Report: cryovials pending shipment
 - Needs attention shows the total cryovials pending shipment: released SOP records of the cases in Record Status
   Pending Shipment (linked by patient code or sample ID, as on the Home dashboard), split by disease when there are
