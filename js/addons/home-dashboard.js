@@ -149,9 +149,9 @@
                     var c = x.c; codeDisease[up(c.patientCode)] = e;
                     e.recruited++;
                     var rs = normalizeRecordStatus(c.recordStatus); e.rs[rs] = (e.rs[rs] || 0) + 1;
-                    var bs = normalizeReviewStatus(c.bsStatus, c.bsAccepted), ax = normalizeReviewStatus(c.axiomStatus, c.axiomAccepted);
-                    if (bs === "Pending" || bs === "In-Progress") e.bsPend++;
-                    if (ax === "Pending" || ax === "In-Progress") e.axPend++;
+                    // Pending reviews exactly as the Recruitment work-queue cards count them.
+                    if (recruitmentQuickMatch(c, "bs")) e.bsPend++;
+                    if (recruitmentQuickMatch(c, "axiom")) e.axPend++;
                 });
                 function diseaseOfCode(code, fallback) {
                     if (codeDisease[code]) return codeDisease[code];

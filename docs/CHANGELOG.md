@@ -1,5 +1,12 @@
 # Change log
 
+## 2026.12.23-2 — Pending reviews counted like the Recruitment work queues
+- Weekly Progress Report and Home dashboard now count pending reviews exactly as the Recruitment cards do:
+  BioSenses = Record Status Pending Review with BioSenses Pending/In-Progress; AXIOM = Record Status Pending Review,
+  BioSenses Accepted, AXIOM Pending/In-Progress. Previously any case with an open review field was counted
+  (including cases still in entry, completed or cancelled), and AXIOM before BioSenses had accepted.
+- Daily snapshots also store the work-queue counts (for the report's "a week ago" column).
+
 ## 2026.12.23-1 — Weekly Progress Report
 - Replaces the Weekly Summary Report. Period: the last 7 days including today, compared with the 7 days before;
   tagged with the ISO week number. Sections: executive summary with Highlights and Needs attention, week at a glance

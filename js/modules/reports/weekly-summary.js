@@ -410,13 +410,15 @@
             // Recruitment pipeline now vs a week ago (snapshot totals).
             const cases = rpCases();
             const rsNow = s => cases.filter(({ c }) => normalizeRecordStatus(c.recordStatus) === s).length;
-            const revNow = (f, acc) => cases.filter(({ c }) => { const v = normalizeReviewStatus(c[f], c[acc]); return v === "Pending" || v === "In-Progress"; }).length;
+            // Review queues exactly as the Recruitment work-queue cards define them (Record Status Pending Review;
+            // AXIOM only after BioSenses accepted). The two never overlap.
+            const queueNow = key => cases.filter(({ c }) => recruitmentQuickMatch(c, key)).length;
             const snapNum = k => pt && typeof pt[k] === "number" ? pt[k] : null;
             const snapSum = ks => { if (!pt) return null; let n = 0, any = false; ks.forEach(k => { if (typeof pt[k] === "number") { n += pt[k]; any = true; } }); return any ? n : null; };
             const pipeline = [
                 { label: "Pending entries (In-Progress)", now: rsNow("In-Progress"), prev: snapNum("rec_rs_in_progress") },
-                { label: "Pending BioSenses review", now: revNow("bsStatus", "bsAccepted"), prev: snapSum(["rec_bs_pending", "rec_bs_in_progress"]) },
-                { label: "Pending AXIOM review", now: revNow("axiomStatus", "axiomAccepted"), prev: snapSum(["rec_ax_pending", "rec_ax_in_progress"]) },
+                { label: "Pending BioSenses review", now: queueNow("bs"), prev: snapNum("rec_q_bs") },
+                { label: "Pending AXIOM review", now: queueNow("axiom"), prev: snapNum("rec_q_axiom") },
                 { label: "Pending scheduling", now: rsNow("Pending Scheduling"), prev: snapNum("rec_rs_pending_scheduling") },
                 { label: "Scheduled", now: rsNow("Scheduled"), prev: snapNum("rec_rs_scheduled") },
                 { label: "Pending sample collection", now: rsNow("Pending Sample Collection"), prev: snapNum("rec_rs_pending_sample_collection") },
@@ -458,7 +460,7 @@
             const open = risksVisible ? riskItems().filter(x => x.status !== "Closed").sort(riskSort) : [];
             const risks = open.filter(x => x.type === "risk").map(copy), callouts = open.filter(x => x.type === "callout").map(copy);
             const overdueActs = risks.concat(callouts).reduce((n, x) => n + x.actions.filter(a => a.overdue).length, 0);
-            const bsPend = revNow("bsStatus", "bsAccepted"), axPend = revNow("axiomStatus", "axiomAccepted");
+            const bsPend = queueNow("bs"), axPend = queueNow("axiom");
 
             const m = {
                 kind: "weekly", version: 2,

@@ -198,6 +198,8 @@
                 if (!String(c.profileUrl || "").trim()) t.rec_profile_missing++;
                 if (bs === "Accepted" && ax === "Accepted") t.rec_both_accepted++;
             });
+            // Recruitment work queues, as on the Recruitment cards (used by the Weekly Progress Report).
+            ["entries", "scheduling", "bs", "axiom"].forEach(k => { t["rec_q_" + k] = cases.filter(({ c }) => recruitmentQuickMatch(c, k)).length; });
             t.patients = (appState.patients || []).length;
             t.sourcing = Object.keys(appState.sourcing || {}).reduce((a, k) => a + ((((appState.sourcing[k] || {}).rows) || []).length), 0);
             t.profiles = (appState.patientProfiles || []).length;
