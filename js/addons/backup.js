@@ -7,6 +7,8 @@
                 axiomHub: { label: "Main data (all modules, lookups, audit trail)", mode: "replace", def: true },
                 records: { label: "SOP Execution records", mode: "replace", def: true },
                 axiomDocs: { label: "Uploaded documents (files)", mode: "replace", def: true },
+                feasibility: { label: "Feasibility studies (comments, decisions, notes)", mode: "replace", def: true },
+                feasibilityDocs: { label: "Feasibility documents (Word files and edits)", mode: "replace", def: true },
                 axiomReports: { label: "Saved executive reports", mode: "replace", def: true },
                 axiomHistory: { label: "Report history", mode: "replace", def: true },
                 axiomSnapshots: { label: "Daily snapshots", mode: "replace", def: true },
@@ -15,7 +17,7 @@
                 authIndex: { label: "Sign-in links", mode: "hidden" },
                 backups: { label: "Backup settings", mode: "skip" }
             };
-            var KNOWN = ["axiomHub", "records", "axiomDocs", "axiomReports", "axiomHistory", "axiomSnapshots", "roles", "users", "authIndex"];
+            var KNOWN = ["axiomHub", "records", "axiomDocs", "feasibility", "feasibilityDocs", "axiomReports", "axiomHistory", "axiomSnapshots", "roles", "users", "authIndex"];
             function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
             function fmtSize(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
             function pad(n) { return String(n).padStart(2, "0"); }

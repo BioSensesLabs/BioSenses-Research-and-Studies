@@ -258,6 +258,7 @@
                 else if (m === "risks") { renderRisksModule(); }
                 else if (m === "patientBenefits") { if (typeof normalizePatientBenefits === "function") normalizePatientBenefits(); renderPbCurrentTab(); }
                 else if (m === "fieldServices") { if (typeof normalizeFieldServices === "function") normalizeFieldServices(); renderFsCurrentTab(); }
+                else if (m === "feasibility") { if (typeof fzRerenderSafe === "function") fzRerenderSafe(); }
                 else if (m === "admin") { renderAdminUsers(); renderLookupTable(); renderAuditTrail(); }
             } catch (err) {
                 console.warn("Re-render after sync failed:", err);

@@ -1,5 +1,22 @@
 # Change log
 
+## 2026.12.25-1 — New module: Feasibility Studies
+- New standalone module (Documents Center) for feasibility studies reviewed by BioSenses and AXIOM:
+  Name, FS Start Date, FS Completion Date, FS Status (Open, Pending BS, Pending AXIOM, In-Progress, Cancelled,
+  Approved, Rejected — set by hand), owner and description; list with search, filters, counts and Excel export.
+- Word document (.docx, up to 2 MB) shown in the page and editable (bold, italic, headings, lists, undo); edits are
+  saved with a warning if someone else saved a newer copy. New versions can be uploaded; earlier versions and their
+  comments stay readable. Downloads: edited with comments (highlighted, listed with AXIOM feedback), edited clean, or the
+  original file. Uses mammoth 1.8.0 and html-docx-js 0.3.1 from jsDelivr, loaded only when a document is opened.
+- BioSenses review: select text and comment (Major / Minor / Question); edit, resolve or delete comments.
+  AXIOM review: response (Agreed / Partly agreed / Not agreed / Needs discussion) and feedback on each comment.
+  Decision & Notes: separate Approve / Reject for BioSenses and AXIOM, overall notes from both sides. History tab.
+- Rights: View / Add / Edit / Delete, plus two role chips: "Acts for BioSenses" and "Acts for AXIOM". Defaults: Admin
+  and Editor act for BioSenses, Viewer reads only, External View has no access; nobody acts for AXIOM until the
+  Super Admin shows that chip on a role.
+- Data in its own database places (feasibility, feasibilityDocs), outside the main Hub sync; database.rules.json
+  adds them (paste into Firebase). Both are included in Backup.
+
 ## 2026.12.23-5 — Weekly Progress Report: cryovials match the dashboard and SOP Execution
 - "Cryovials pending shipment" (Week at a glance and Needs attention) now uses the Home dashboard's own calculation:
   cryovials of all released SOP records. Previously only records whose recruitment case had Record Status

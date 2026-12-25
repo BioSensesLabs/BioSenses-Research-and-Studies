@@ -10,6 +10,14 @@
       ".read": "auth != null && root.child('authIndex/' + auth.uid).exists()",
       ".write": "auth != null && root.child('authIndex/' + auth.uid).exists()"
     },
+    "feasibility": {
+      ".read": "auth != null && root.child('authIndex/' + auth.uid).exists()",
+      ".write": "auth != null && root.child('authIndex/' + auth.uid).exists()"
+    },
+    "feasibilityDocs": {
+      ".read": "auth != null && root.child('authIndex/' + auth.uid).exists()",
+      ".write": "auth != null && root.child('authIndex/' + auth.uid).exists()"
+    },
     "records": {
       ".read": "auth != null && root.child('authIndex/' + auth.uid).exists()",
       ".write": "auth != null && root.child('authIndex/' + auth.uid).exists()"

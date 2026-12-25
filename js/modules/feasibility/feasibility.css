@@ -1,0 +1,58 @@
+/* ==================== FEASIBILITY STUDIES ====================
+   Styles for this module only (every class starts with "fz-"). */
+.fz-pill { display: inline-flex; align-items: center; white-space: nowrap; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700; border: 1px solid transparent; }
+.fz-st-Open { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+.fz-st-PendingBS { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+.fz-st-PendingAXIOM { background: #ede9fe; color: #6d28d9; border-color: #ddd6fe; }
+.fz-st-InProgress { background: #ccfbf1; color: #0f766e; border-color: #99f6e4; }
+.fz-st-Approved { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+.fz-st-Rejected { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+.fz-st-Cancelled { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; }
+.fz-chip { display: inline-block; background: #f1f5f9; border-radius: 7px; padding: 2px 8px; font-size: 11px; font-weight: 700; color: #475569; }
+.fz-chip-Major { background: #fee2e2; color: #b91c1c; } .fz-chip-Minor { background: #e0f2fe; color: #0369a1; } .fz-chip-Question { background: #fef3c7; color: #92400e; }
+.fz-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.fz-btn:hover { background: #f8fafc; } .fz-btn:disabled { opacity: .45; cursor: not-allowed; }
+.fz-btn-p { background: #0f766e; border-color: #0f766e; color: #fff; } .fz-btn-p:hover { background: #115e59; }
+.fz-btn-g { background: #16a34a; border-color: #16a34a; color: #fff; } .fz-btn-g:hover { background: #15803d; }
+.fz-btn-r { color: #be123c; border-color: #fda4af; } .fz-btn-r:hover { background: #fff1f2; }
+.fz-btn-sm { padding: 5px 9px; font-size: 11px; }
+.fz-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #e2e8f0; }
+.fz-tab { padding: 10px 14px; font-size: 13px; font-weight: 700; color: #64748b; border: none; background: none; border-bottom: 2px solid transparent; cursor: pointer; }
+.fz-tab.on { color: #0f766e; border-bottom-color: #0f766e; }
+.fz-flow { display: flex; margin: 14px 0 2px; }
+.fz-fl { flex: 1; text-align: center; font-size: 11px; font-weight: 700; color: #94a3b8; position: relative; padding-top: 22px; }
+.fz-fl:before { content: ''; position: absolute; top: 7px; left: 0; right: 0; height: 3px; background: #e2e8f0; }
+.fz-fl i { position: absolute; top: 0; left: 50%; margin-left: -8px; width: 16px; height: 16px; border-radius: 50%; background: #e2e8f0; border: 3px solid #fff; box-shadow: 0 0 0 1px #e2e8f0; }
+.fz-fl.done { color: #0f766e; } .fz-fl.done:before, .fz-fl.done i { background: #14b8a6; }
+.fz-fl.cur { color: #b45309; } .fz-fl.cur i { background: #f59e0b; box-shadow: 0 0 0 4px #fde68a; }
+.fz-fl.end-ok { color: #15803d; } .fz-fl.end-ok i { background: #16a34a; } .fz-fl.end-no { color: #b91c1c; } .fz-fl.end-no i { background: #ef4444; }
+.fz-ws { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .fz-ws { grid-template-columns: 1fr; } }
+.fz-toolbar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 8px 10px; border: 1px solid #e2e8f0; border-bottom: none; border-radius: 14px 14px 0 0; background: #f8fafc; position: sticky; top: 0; z-index: 5; }
+.fz-toolbar .fz-tb { border: 1px solid transparent; background: none; border-radius: 7px; min-width: 30px; height: 30px; padding: 0 7px; font-size: 13px; color: #334155; cursor: pointer; font-weight: 700; }
+.fz-toolbar .fz-tb:hover { background: #e2e8f0; } .fz-toolbar .fz-sep { width: 1px; height: 22px; background: #cbd5e1; margin: 0 4px; }
+.fz-doc { background: #fff; border: 1px solid #e2e8f0; border-radius: 0 0 14px 14px; padding: 34px 46px; min-height: 420px; max-height: 78vh; overflow: auto; font-family: Cambria, Georgia, 'Times New Roman', serif; font-size: 15px; line-height: 1.6; color: #0f172a; outline: none; }
+.fz-doc.fz-ro { border-radius: 14px; }
+.fz-doc[contenteditable="true"] { box-shadow: inset 0 0 0 2px #99f6e4; }
+.fz-doc h1 { font-size: 24px; font-weight: 800; margin: 0 0 8px; } .fz-doc h2 { font-size: 20px; font-weight: 800; margin: 18px 0 6px; } .fz-doc h3 { font-size: 17px; font-weight: 700; margin: 16px 0 6px; } .fz-doc h4 { font-size: 15px; font-weight: 700; margin: 12px 0 4px; }
+.fz-doc p { margin: 0 0 10px; } .fz-doc ul { list-style: disc; padding-left: 26px; margin: 0 0 10px; } .fz-doc ol { list-style: decimal; padding-left: 26px; margin: 0 0 10px; }
+.fz-doc table { border-collapse: collapse; margin: 8px 0 12px; } .fz-doc td, .fz-doc th { border: 1px solid #cbd5e1; padding: 5px 8px; vertical-align: top; }
+.fz-doc img { max-width: 100%; height: auto; } .fz-doc a { color: #0f766e; text-decoration: underline; }
+.fz-cm { background: #fde68a; border-bottom: 2px solid #f59e0b; cursor: pointer; }
+.fz-cm.fz-res { background: #dcfce7; border-bottom-color: #22c55e; }
+.fz-cm.fz-act { background: #fbbf24; box-shadow: 0 0 0 2px #f59e0b; }
+.fz-side { position: sticky; top: 10px; max-height: 86vh; overflow: auto; }
+.fz-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 11px 12px; margin-bottom: 10px; background: #fff; }
+.fz-card.on { border-color: #f59e0b; box-shadow: 0 0 0 3px #fef3c7; }
+.fz-quote { font-size: 12px; color: #64748b; border-left: 3px solid #fbbf24; padding-left: 8px; margin: 6px 0; font-style: italic; }
+.fz-quote.gone { border-left-color: #cbd5e1; text-decoration: line-through; }
+.fz-ax { background: #f5f3ff; border-radius: 9px; padding: 8px 10px; margin-top: 8px; font-size: 13px; }
+.fz-new { border: 2px dashed #fbbf24; background: #fffbeb; border-radius: 12px; padding: 11px; margin-bottom: 10px; }
+.fz-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } @media (max-width: 900px) { .fz-grid2 { grid-template-columns: 1fr; } }
+.fz-in { width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; padding: 7px 10px; font-size: 13px; background: #fff; }
+.fz-drop { border: 2px dashed #5eead4; background: #f0fdfa; border-radius: 12px; padding: 16px; text-align: center; color: #0f766e; font-weight: 700; font-size: 13px; cursor: pointer; }
+.fz-dirty { color: #b45309; font-size: 12px; font-weight: 700; }
+.fz-muted { color: #64748b; } .fz-small { font-size: 12px; }
+/* utility classes this module uses that are not in the prebuilt Tailwind file (scoped to this module) */
+#mod-feasibility .gap-x-3 { column-gap: .75rem; } #mod-feasibility .min-w-\[280px\] { min-width: 280px; }
+#mod-feasibility .mr-auto { margin-right: auto; } #mod-feasibility .py-10 { padding-top: 2.5rem; padding-bottom: 2.5rem; }

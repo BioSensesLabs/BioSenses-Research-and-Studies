@@ -18,6 +18,7 @@
                 risks: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
                 patientBenefits: '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18"/><path d="M12 9c-1.5-3-5-3.5-5-1.2C7 9 9.5 9 12 9zM12 9c1.5-3 5-3.5 5-1.2C17 9 14.5 9 12 9z"/>',
                 fieldServices: '<path d="M3 17V7a1 1 0 0 1 1-1h10v11"/><path d="M14 10h4l3 3v4h-7"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/><path d="M7 9.5h4M9 7.5v4"/>',
+                feasibility: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 15.5l2 2 4-4.5"/>',
                 reports: '<path d="M4 20V4M4 20h16"/><path d="M7 15l4-4 3 3 5-6"/>',
                 admin: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><circle cx="12" cy="10" r="2.3"/><path d="M8.5 16c.7-1.5 2-2.3 3.5-2.3s2.8.8 3.5 2.3"/>',
                 help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17h.01"/>',
@@ -28,7 +29,7 @@
             function svg(k) { return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[k] || P.other) + '</svg>'; }
             var GROUPS = [
                 ['Patients', ['patientDashboard', 'sourcing', 'pipeline', 'repository', 'recruitment', 'scheduling', 'patientBenefits']],
-                ['Documents Center', ['surveys', 'icf']],
+                ['Documents Center', ['feasibility', 'surveys', 'icf']],
                 ['Operations', ['sop', 'inventory', 'financial', 'fieldServices', 'contracting', 'risks', 'reports']],
                 ['Settings', ['admin', 'help']]
             ];

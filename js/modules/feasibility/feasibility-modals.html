@@ -1,0 +1,47 @@
+    <!-- ==================== FEASIBILITY STUDIES: STUDY MODAL ==================== -->
+    <div id="fz-study-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 space-y-5 border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="fz-study-modal-title" class="text-lg font-extrabold text-slate-900">Feasibility Study</h3>
+                <button type="button" onclick="closeFzModal('fz-study-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="fz-study-form" class="space-y-4" novalidate onsubmit="saveFzStudy(event)">
+                <input type="hidden" id="fz-s-id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="md:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Name *</label><input id="fz-s-name" type="text" class="table-input w-full"></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">FS Start Date *</label><input id="fz-s-start" type="date" class="table-input w-full"></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">FS Completion Date</label><input id="fz-s-end" type="date" class="table-input w-full"></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">FS Status *</label><select id="fz-s-status" class="table-input w-full"></select></div>
+                    <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Owner</label><input id="fz-s-owner" type="text" class="table-input w-full" placeholder="Who leads this study"></div>
+                    <div class="md:col-span-2" id="fz-s-doc-wrap"><label class="block text-[11px] font-bold text-slate-600 mb-1">Feasibility document (Word .docx, up to 2 MB) <span id="fz-s-doc-req">*</span></label>
+                        <input type="file" id="fz-s-file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" onchange="fzPickFile(this)">
+                        <div class="fz-drop" onclick="document.getElementById('fz-s-file').click()" id="fz-s-drop"><i class="fa-solid fa-file-word"></i> Choose a Word file</div></div>
+                    <div class="md:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Description</label><textarea id="fz-s-desc" rows="2" class="table-input w-full"></textarea></div>
+                </div>
+                <div id="fz-s-error" class="hidden text-sm font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+                <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
+                    <button type="button" onclick="closeFzModal('fz-study-modal')" class="px-4 py-2 rounded-lg text-sm font-bold bg-slate-100 text-slate-700">Close</button>
+                    <button type="submit" id="fz-s-save" class="px-5 py-2 rounded-lg text-sm font-bold text-white" style="background:#0f766e">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== FEASIBILITY STUDIES: NEW DOCUMENT VERSION ==================== -->
+    <div id="fz-version-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 space-y-4 border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-extrabold text-slate-900">Upload a new document version</h3>
+                <button type="button" onclick="closeFzModal('fz-version-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-sm text-slate-600">The new Word file becomes the current version. Earlier versions, their edits and their comments stay available to view.</p>
+            <input type="file" id="fz-v-file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" onchange="fzPickFile(this)">
+            <div class="fz-drop" onclick="document.getElementById('fz-v-file').click()" id="fz-v-drop"><i class="fa-solid fa-file-word"></i> Choose a Word file</div>
+            <div><label class="block text-[11px] font-bold text-slate-600 mb-1">What changed (optional)</label><input id="fz-v-note" type="text" class="table-input w-full"></div>
+            <div id="fz-v-error" class="hidden text-sm font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+            <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
+                <button type="button" onclick="closeFzModal('fz-version-modal')" class="px-4 py-2 rounded-lg text-sm font-bold bg-slate-100 text-slate-700">Close</button>
+                <button type="button" id="fz-v-save" onclick="saveFzVersion()" class="px-5 py-2 rounded-lg text-sm font-bold text-white" style="background:#0f766e">Upload version</button>
+            </div>
+        </div>
+    </div>

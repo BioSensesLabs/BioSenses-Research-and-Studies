@@ -1,0 +1,29 @@
+                <!-- Feasibility Studies: Word document review by BioSenses and AXIOM (this module only) -->
+                <div id="mod-feasibility" class="module-panel hidden space-y-5">
+                    <!-- List of studies -->
+                    <div id="fz-list-view" class="space-y-5">
+                        <div id="fz-cards" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center gap-2">
+                            <input type="text" id="fz-search" oninput="renderFzList()" placeholder="Search code, name, owner..." class="px-3 py-2 border border-slate-300 rounded-lg text-xs w-64">
+                            <select id="fz-f-status" onchange="renderFzList()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"><option value="">All statuses</option></select>
+                            <select id="fz-f-year" onchange="renderFzList()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"><option value="">All years</option></select>
+                            <span class="mr-auto"></span>
+                            <button type="button" onclick="exportFzExcel()" class="px-4 py-2 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700"><i class="fa-solid fa-file-excel"></i> Export Excel</button>
+                            <button type="button" data-perm="feasibility:add" onclick="openFzStudyModal()" class="px-4 py-2 rounded-lg text-xs font-bold text-white" style="background:#0f766e"><i class="fa-solid fa-plus"></i> New Feasibility Study</button>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-[13px]">
+                                    <thead class="bg-slate-800 text-white font-semibold"><tr>
+                                        <th class="px-4 py-2.5 text-left">Code</th><th class="px-4 py-2.5 text-left">Feasibility Study</th><th class="px-4 py-2.5 text-left">FS Start Date</th>
+                                        <th class="px-4 py-2.5 text-left">FS Completion Date</th><th class="px-4 py-2.5 text-left">FS Status</th><th class="px-4 py-2.5 text-left">BioSenses</th>
+                                        <th class="px-4 py-2.5 text-left">AXIOM</th><th class="px-4 py-2.5 text-left">Comments</th><th class="px-4 py-2.5 text-left">Document</th><th class="px-4 py-2.5"></th>
+                                    </tr></thead>
+                                    <tbody id="fz-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- One study -->
+                    <div id="fz-study-view" class="hidden space-y-4"></div>
+                </div>
