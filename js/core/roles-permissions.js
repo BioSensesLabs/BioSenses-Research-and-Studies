@@ -230,6 +230,8 @@
             });
             const rolesSec = document.getElementById("admin-sec-roles");
             if (rolesSec) rolesSec.classList.toggle("perm-hidden", !isSuperAdmin());
+            const notifySec = document.getElementById("admin-sec-notify");
+            if (notifySec) notifySec.classList.toggle("perm-hidden", !isSuperAdmin());
             const savedSec = document.getElementById("report-saved-section");
             if (savedSec) savedSec.classList.toggle("perm-hidden", !tabVisible("reports", "saved"));
         }

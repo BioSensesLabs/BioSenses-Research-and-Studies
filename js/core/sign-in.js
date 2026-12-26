@@ -218,7 +218,7 @@
                 const val = snap.val();
                 appState.users = val && typeof val === "object"
                     ? Object.keys(val).filter(k => val[k] && val[k].username).map(k => ({ username: val[k].username, role: val[k].role, key: k,
-                        email: val[k].email || "", uid: val[k].uid || "", legacy: val[k].password !== undefined && !val[k].uid }))
+                        email: val[k].email || "", uid: val[k].uid || "", company: val[k].company || "", legacy: val[k].password !== undefined && !val[k].uid }))
                         .sort((a, b) => String(a.username).localeCompare(String(b.username)))
                     : [];
                 // The signed-in account follows changes made by the Super Admin straight away.
@@ -236,6 +236,7 @@
                     }
                 }
                 if (appState.activeModule === "admin") { try { renderAdminUsers(); renderRolesManager(); } catch (e) {} }
+                if (typeof hubNotifyRefresh === "function") hubNotifyRefresh();
             }, (err) => { window.__usersListenerAttached = false; console.warn("Users read failed:", err); });
         }
 
@@ -256,10 +257,12 @@
                 { user: matched.username, role: matched.role });
             saveToLocalStorage();
             showToast("Signed in as " + matched.username + " (" + matched.role + ")", "emerald");
+            if (typeof hubNotifyStart === "function") { try { hubNotifyStart(); } catch (e) { console.warn("Notifications could not start:", e); } }
         }
 
         function logout() {
             appState.currentUser = null;
+            if (typeof hubNotifyStop === "function") { try { hubNotifyStop(); } catch (e) {} }
             // Detach every listener before signing out so the database is not asked for data after sign-out.
             try { if (db) ["axiomDocs", "axiomHub", "records", "roles", "users", "axiomReports"].forEach(k => db.ref(k).off()); } catch (e) {}
             if (fbAuth) fbAuth.signOut().catch(() => {}).then(() => { try { window.location.reload(); } catch (e) {} });

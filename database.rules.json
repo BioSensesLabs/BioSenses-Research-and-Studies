@@ -54,6 +54,18 @@
     "backups": {
       ".read": "auth != null && root.child('users/' + root.child('authIndex/' + auth.uid).val() + '/role').val() === 'Super Admin'",
       ".write": "auth != null && root.child('users/' + root.child('authIndex/' + auth.uid).val() + '/role').val() === 'Super Admin'"
+    },
+    "hubNotify": {
+      "rules": {
+        ".read": "auth != null && root.child('authIndex/' + auth.uid).exists()",
+        ".write": "auth != null && root.child('users/' + root.child('authIndex/' + auth.uid).val() + '/role').val() === 'Super Admin'"
+      },
+      "seen": {
+        "$uk": {
+          ".read": "auth != null && (root.child('authIndex/' + auth.uid).val() === $uk || root.child('users/' + root.child('authIndex/' + auth.uid).val() + '/role').val() === 'Super Admin')",
+          ".write": "auth != null && root.child('authIndex/' + auth.uid).val() === $uk"
+        }
+      }
     }
   }
 }

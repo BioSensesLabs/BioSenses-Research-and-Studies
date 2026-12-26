@@ -4,6 +4,7 @@
             var TABS = [
                 { key: "users", label: "User Accounts", icon: "fa-users", sec: "admin-sec-users" },
                 { key: "roles", label: "Roles & Permissions", icon: "fa-user-shield", sec: "admin-sec-roles" },
+                { key: "notify", label: "Notification Rules", icon: "fa-bell", sec: "admin-sec-notify" },
                 { key: "config", label: "Configuration", icon: "fa-sliders", sec: "admin-sec-config" },
                 { key: "maint", label: "Maintenance", icon: "fa-screwdriver-wrench", sec: "admin-sec-maint", follows: "admin-sec-config" },
                 { key: "lookups", label: "Lookup Tables", icon: "fa-table-list", sec: "admin-sec-lookups" },

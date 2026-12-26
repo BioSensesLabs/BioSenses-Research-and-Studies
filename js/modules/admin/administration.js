@@ -440,12 +440,14 @@
                     <td class="px-3 py-2">${emailCell}</td>
                     <td class="px-3 py-2">${statusCell}</td>
                     <td class="px-3 py-2">${roleCell}${unknown ? ' <span class="text-[10px] text-rose-600" title="No role with this name exists, so this account has no access.">undefined role</span>' : ""}</td>
+                    <td class="px-3 py-2">${typeof hubCompanyCell === "function" ? hubCompanyCell(u, idx) : escapeHtml(u.company || "")}</td>
                     ${passCell}
                     <td class="px-3 py-2 text-right">${canRemove
                         ? `<button onclick="deleteUser(${idx})" class="px-2 py-1 rounded bg-rose-100 text-rose-800 font-bold">Remove</button>`
                         : `<span class="text-slate-400">${isMe ? "Your account" : "Protected"}</span>`}</td>
                 </tr>`;
             }).join("");
+            if (typeof renderHubNotifyRules === "function") renderHubNotifyRules();
         }
 
         // A second Firebase app creates the new person's sign-in, so the admin creating it stays signed in.
@@ -462,6 +464,8 @@
             const email = normEmail(document.getElementById("new-user-email").value);
             const password = document.getElementById("new-user-pass").value;
             const role = document.getElementById("new-user-role").value;
+            const companyEl = document.getElementById("new-user-company");
+            const company = companyEl && ["BioSenses", "AXIOM"].includes(companyEl.value) && role !== SUPER_ADMIN_ROLE ? companyEl.value : "";
             if (!username || !password) return;
             if (!looksLikeEmail(email)) { showToast("Enter the person's email address — they sign in with it.", "amber"); return; }
             if (password.length < MIN_PASSWORD) { showToast("Use a password of at least " + MIN_PASSWORD + " characters.", "amber"); return; }
@@ -470,7 +474,7 @@
             if (appState.users.some(u => normEmail(u.email) === email)) { showToast("Another account already uses this email.", "amber"); return; }
             if (!db) { showToast("Cloud database unavailable — the account was not created.", "rose"); return; }
             const key = encodeFirebaseKey(username);
-            const save = (uid) => db.ref("users").child(key).set(uid ? { username, email, role, uid } : { username, email, password, role })
+            const save = (uid) => db.ref("users").child(key).set(Object.assign(uid ? { username, email, role, uid } : { username, email, password, role }, company ? { company } : {}))
                 .then(() => uid ? db.ref("authIndex/" + uid).set(key) : null);
             const created = fbAuth
                 ? accountCreatorAuth().createUserWithEmailAndPassword(email, password).then(cred => {
@@ -481,7 +485,7 @@
             created.then(() => {
                 document.getElementById("admin-user-form").reset();
                 renderAdminUsers();
-                logAudit("Administration", "Create", "Created user account " + username + " (" + email + ") with role " + role, { entity: username });
+                logAudit("Administration", "Create", "Created user account " + username + " (" + email + ") with role " + role + (company ? ", company " + company : ""), { entity: username });
                 showToast("User " + username + " added. They sign in with " + email + ".", "emerald");
             }).catch((err) => {
                 const code = err && err.code;

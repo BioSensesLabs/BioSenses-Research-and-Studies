@@ -1,0 +1,21 @@
+    <!-- ==================== NOTIFICATION CENTER (panel + sign-in summary) ==================== -->
+    <div id="hn-panel" class="hidden no-print" role="dialog" aria-label="Notification Center">
+        <div class="hn-ph"><i class="fa-solid fa-bell"></i><b>Notification Center</b><span class="hn-sp"></span>
+            <button type="button" id="hn-markall" class="hn-link hidden">Mark all read</button></div>
+        <div class="hn-tabs">
+            <button type="button" class="hn-tab" id="hn-tab-action" data-hn-tab="action">Action needed</button>
+            <button type="button" class="hn-tab" id="hn-tab-updates" data-hn-tab="updates">Updates</button>
+            <button type="button" class="hn-tab" id="hn-tab-settings" data-hn-tab="settings">Settings</button>
+        </div>
+        <div id="hn-body" class="hn-body"></div>
+    </div>
+    <div id="hn-pop" class="hidden no-print">
+        <div class="hn-pop-box" role="dialog" aria-modal="true" aria-labelledby="hn-pop-title">
+            <div class="hn-pop-h"><div id="hn-pop-title" class="hn-pop-title"></div><div id="hn-pop-sub" class="hn-pop-sub"></div></div>
+            <div id="hn-pop-list" class="hn-pop-list"></div>
+            <div class="hn-pop-f">
+                <button type="button" id="hn-pop-later" class="hn-btn">Remind me later</button>
+                <button type="button" id="hn-pop-center" class="hn-btn hn-btn-p">Open Notification Center</button>
+            </div>
+        </div>
+    </div>

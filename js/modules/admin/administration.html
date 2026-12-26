@@ -18,6 +18,9 @@
                             <input type="email" id="new-user-email" required class="table-input" placeholder="Email (used to sign in)">
                             <input type="password" id="new-user-pass" required minlength="6" class="table-input" placeholder="Password (min. 6)">
                             <div class="flex space-x-2">
+                                <select id="new-user-company" class="table-input" title="Company — decides which notifications the person gets">
+                                    <option value="">Company…</option><option>BioSenses</option><option>AXIOM</option>
+                                </select>
                                 <select id="new-user-role" class="table-input">
 
                                 </select>
@@ -33,6 +36,7 @@
                                         <th class="px-3 py-2 text-left">Email</th>
                                         <th class="px-3 py-2 text-left">Sign-in</th>
                                         <th class="px-3 py-2 text-left">Role</th>
+                                        <th class="px-3 py-2 text-left" title="Decides which notifications the person gets">Company</th>
                                         <th id="admin-users-th-pass" class="hidden px-3 py-2 text-left">Password</th>
                                         <th class="px-3 py-2 text-right">Action</th>
                                     </tr>
@@ -99,6 +103,30 @@
                 </div>
 
                 <!-- Lookup Tables Manager (All 11 Lookups) -->
+                <div id="admin-sec-notify" class="perm-hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Notification Rules</h3>
+                            <p class="text-xs text-slate-500">Who is told about what. A person gets a notification when their Company is the action owner and their role has the right shown. The Super Admin sees all notifications that are on.</p>
+                        </div>
+                        <button type="button" onclick="hubResetRules()" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Reset to defaults</button>
+                    </div>
+                    <div id="hn-rules-missing"></div>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="relaxed-table min-w-full divide-y divide-slate-200 text-xs sm:text-[13px]">
+                            <thead class="bg-slate-100 text-slate-700 font-bold">
+                                <tr>
+                                    <th class="px-3 py-2 text-left">Notification</th>
+                                    <th class="px-3 py-2 text-left">Action owner</th>
+                                    <th class="px-3 py-2 text-left">Needs right</th>
+                                    <th class="px-3 py-2 text-center">On</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hn-rules-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <div id="admin-sec-lookups" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
                     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-3">
                         <div>

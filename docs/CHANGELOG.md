@@ -1,5 +1,26 @@
 # Change log
 
+## 2026.12.26-1 — Notification Center
+- Company per user account (BioSenses or AXIOM), set by the Super Admin in Administration → User Accounts (new Company
+  column, and a Company picker when adding an account). The Super Admin belongs to both and sees every notification.
+  Accounts without a company get no notifications; the Notification Rules screen lists them.
+- Bell in the top bar with a count, opening the Notification Center: "Action needed" (live counts that disappear when the
+  work is done), "Updates" (what others did in Feasibility, marked read when you leave the tab) and "Settings".
+  Each item opens the place where the work is, already filtered (e.g. Recruitment on Pending BioSenses Review,
+  Scheduling on Pending update, the study's AXIOM Review tab).
+- Sign-in summary of what needs your action: once a day, or again when something new arrives. "Remind me later" shows it
+  again at the next sign-in; each person can switch it off under Settings.
+- Side-menu counts next to Patient Recruitment, Patient Scheduling and Feasibility Studies.
+- Administration → Notification Rules (Super Admin only): for each notification, the action owner (BioSenses, AXIOM or
+  both companies), the right it also needs (e.g. Patient Recruitment · Edit, Feasibility · Acts for AXIOM) and on/off.
+  Defaults: BioSenses — Pending BioSenses Review, Pending Entries, Pending Scheduling, Visits pending update,
+  Feasibility Pending BS, AXIOM feedback received, AXIOM decision made; AXIOM — Pending AXIOM Review, Feasibility
+  Pending AXIOM, comments to answer, AXIOM decision needed, BioSenses decision made, new document version.
+  Cryovials pending shipment is available but off.
+- Counts are worked out from data the Hub already has; no existing record or module changes. New database places:
+  users/<key>/company, hubNotify/rules (Super Admin writes) and hubNotify/seen/<user> (each person's own);
+  database.rules.json adds hubNotify (paste into Firebase).
+
 ## 2026.12.25-1 — New module: Feasibility Studies
 - New standalone module (Documents Center) for feasibility studies reviewed by BioSenses and AXIOM:
   Name, FS Start Date, FS Completion Date, FS Status (Open, Pending BS, Pending AXIOM, In-Progress, Cancelled,

@@ -264,6 +264,7 @@
                 console.warn("Re-render after sync failed:", err);
             }
             updateHomeSummaryCounts();
+            if (typeof hubNotifyRefresh === "function") hubNotifyRefresh();
         }
 
         // Encode keys containing Firebase-disallowed characters (., #, $, /, [, ])

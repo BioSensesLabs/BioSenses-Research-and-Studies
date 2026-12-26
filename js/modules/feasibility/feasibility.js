@@ -85,6 +85,7 @@
             FZ.attached = true;
             db.ref("feasibility").on("value", snap => {
                 FZ.studies = (snap && snap.val()) || {};
+                if (typeof hubNotifyRefresh === "function") hubNotifyRefresh("fz");
                 if (appState.activeModule === "feasibility") { if (FZ.openId) fzRenderStudy(true); else renderFzList(); }
             }, err => { FZ.attached = false; console.warn("Feasibility read failed", err); const tb = document.getElementById("fz-tbody"); if (tb) tb.innerHTML = `<tr><td colspan="10" class="px-4 py-6 text-center text-rose-700">The feasibility studies could not be read (${fzE(err && err.message)}). Paste the latest database.rules.json into Firebase.</td></tr>`; });
         }
