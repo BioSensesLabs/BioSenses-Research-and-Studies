@@ -1,5 +1,8 @@
 # Change log
 
+## 2026.12.29-4 — Invoice table tidy-up
+- Word invoice: the empty cell under "Qty" in the "Total Due" row no longer shows side borders (a stray box). Nothing else changed.
+
 ## 2026.12.29-3 — Stamp and signature on invoices
 - Word invoices carry the BioSenses stamp and signature in the "Stamp / Signature" area: a cleaned, high-resolution picture
   (transparent background, so the letterhead watermark shows through) placed to the right of the two labels.
