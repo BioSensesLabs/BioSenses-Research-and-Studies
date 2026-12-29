@@ -1,6 +1,31 @@
         // ==================== FINANCIAL MODULE ====================
+        // Transaction types: edited in Administration → Master Lookup Tables (12 and 13). These are the starting values,
+        // used until the lookup has entries. "Medical Tests" drives the test-price calculation, so it is always offered.
         const PATIENT_TX_TYPES = ["Medical Tests", "Sample Processing", "BS - Labor", "BS - Consumables", "Transportation", "Benefits", "Others"];
         const BATCH_TX_TYPES = ["Doctors Onboarding", "Medical Centers Onboarding", "Community Onboarding", "Social Media Campaign", "Equipments and Materials", "Others"];
+        const FIN_TX_LOOKUPS = { patientTxTypes: PATIENT_TX_TYPES, batchTxTypes: BATCH_TX_TYPES };
+        const FIN_LOCKED_TX_TYPES = { patientTxTypes: ["Medical Tests"], batchTxTypes: [] };
+        /** Fill the two lookups with their starting values when they are missing or empty (in memory; saved with the next lookup change). */
+        function ensureFinTxTypeLookups() {
+            if (!appState.lookups || typeof appState.lookups !== "object") appState.lookups = {};
+            Object.keys(FIN_TX_LOOKUPS).forEach(key => {
+                const cur = appState.lookups[key];
+                if (!Array.isArray(cur) || !cur.filter(x => x && String(x.value || "").trim()).length)
+                    appState.lookups[key] = FIN_TX_LOOKUPS[key].map((v, i) => ({ id: key.slice(0, 3) + "-" + (i + 1), value: v }));
+            });
+        }
+        function finTxTypeList(key) {
+            ensureFinTxTypeLookups();
+            const vals = appState.lookups[key].map(x => String((x && x.value) || "").trim()).filter(Boolean);
+            (FIN_LOCKED_TX_TYPES[key] || []).forEach(v => { if (vals.indexOf(v) < 0) vals.unshift(v); });
+            return vals.filter((v, i) => vals.indexOf(v) === i);
+        }
+        /** Types for charts and summaries: the list, plus any type still used by older records. */
+        function finTypesWithData(key, list) {
+            const types = finTxTypeList(key);
+            list.forEach(t => { const v = String((t && t.type) || "").trim(); if (v && types.indexOf(v) < 0) types.push(v); });
+            return types;
+        }
         const TX_STATUSES = ["Pending", "Paid", "Cancelled", "Waved Off"];
 
         const FINANCIAL_TABS = [
@@ -29,7 +54,7 @@
         }
 
         function transferTypes(channel) {
-            return channel === "batch" ? BATCH_TX_TYPES : PATIENT_TX_TYPES;
+            return finTxTypeList(channel === "batch" ? "batchTxTypes" : "patientTxTypes");
         }
 
         function transferList(channel) {
@@ -310,7 +335,7 @@
             const typeBody = document.getElementById("financial-type-tbody");
             if (typeBody) {
                 const rows = [];
-                [["Patients", d.patientTxns, PATIENT_TX_TYPES], ["Batch", d.batchTxns, BATCH_TX_TYPES]].forEach(([label, list, types]) => {
+                [["Patients", d.patientTxns, finTypesWithData("patientTxTypes", d.patientTxns)], ["Batch", d.batchTxns, finTypesWithData("batchTxTypes", d.batchTxns)]].forEach(([label, list, types]) => {
                     types.forEach(tp => {
                         const hits = list.filter(t => t.type === tp);
                         if (!hits.length) return;
@@ -386,8 +411,8 @@
                     options: { responsive: true, maintainAspectRatio: false, indexAxis: "y", plugins: { legend: { display: false } } }
                 });
             };
-            typeChart("finPatientType", "chart-fin-patient-type", d.patientTxns, PATIENT_TX_TYPES);
-            typeChart("finBatchType", "chart-fin-batch-type", d.batchTxns, BATCH_TX_TYPES);
+            typeChart("finPatientType", "chart-fin-patient-type", d.patientTxns, finTypesWithData("patientTxTypes", d.patientTxns));
+            typeChart("finBatchType", "chart-fin-batch-type", d.batchTxns, finTypesWithData("batchTxTypes", d.batchTxns));
 
             // Monthly trend — keyed on YYYY-MM so it sorts correctly.
             destroyChart("finMonthly");
@@ -438,6 +463,7 @@
 
             const typeSel = document.getElementById("financial-tx-type");
             const types = transferTypes(ch);
+            if (t && t.type && types.indexOf(t.type) < 0) types.push(t.type);   // a type taken off the list stays on its records
             typeSel.innerHTML = types.map(tp => `<option value="${escapeAttr(tp)}">${escapeHtml(tp)}</option>`).join("");
             typeSel.value = t && types.includes(t.type) ? t.type : types[0];
 
@@ -604,7 +630,8 @@
             const date = document.getElementById("financial-tx-date").value;
             const status = normalizeFinStatus(document.getElementById("financial-tx-status").value);
 
-            if (!type || !transferTypes(channel).includes(type)) { showToast("Choose a valid transaction type.", "amber"); return; }
+            const prevTx = id ? list.find(x => x.id === id) : null;
+            if (!type || !(transferTypes(channel).includes(type) || (prevTx && prevTx.type === type))) { showToast("Choose a valid transaction type.", "amber"); return; }
             let patientCode = null;
             if (channel === "patients") {
                 const raw = String((document.getElementById("financial-tx-patient") || {}).value || "").trim();

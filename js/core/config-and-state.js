@@ -166,7 +166,10 @@
                     { id: "vm-1", value: "Home Visit" },
                     { id: "vm-2", value: "Clinic Visit" },
                     { id: "vm-3", value: "Hospital Visit" }
-                ]
+                ],
+                // Financial transaction types (Administration lookups 12 and 13)
+                patientTxTypes: ["Medical Tests", "Sample Processing", "BS - Labor", "BS - Consumables", "Transportation", "Benefits", "Others"].map((v, i) => ({ id: "pat-" + (i + 1), value: v })),
+                batchTxTypes: ["Doctors Onboarding", "Medical Centers Onboarding", "Community Onboarding", "Social Media Campaign", "Equipments and Materials", "Others"].map((v, i) => ({ id: "bat-" + (i + 1), value: v }))
             },
             sourcing: {
                 "Doctors": {

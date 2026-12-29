@@ -313,6 +313,11 @@
                 const cat = modalContext.category;
                 const list = appState.lookups[cat] || (appState.lookups[cat] = []);
                 const item = buildLookupItemFromForm(cat, fd, modalContext.idx !== null ? list[modalContext.idx] : null);
+                const prevItem = modalContext.idx !== null ? list[modalContext.idx] : null;
+                if (prevItem && typeof FIN_LOCKED_TX_TYPES !== "undefined" && (FIN_LOCKED_TX_TYPES[cat] || []).includes(prevItem.value) && String(item.value || "").trim() !== prevItem.value) {
+                    showToast("\u201c" + prevItem.value + "\u201d is used by the Financial calculations and cannot be renamed.", "rose"); return;
+                }
+                if (item.value !== undefined) item.value = String(item.value || "").trim();
                 const dupIdx = findDuplicateLookupValue(cat, item, modalContext.idx);
                 if (dupIdx >= 0) {
                     const what = (cat === "diseases") ? String(item.name || "").trim()

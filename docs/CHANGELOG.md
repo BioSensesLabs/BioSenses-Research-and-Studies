@@ -1,5 +1,12 @@
 # Change log
 
+## 2026.12.29-1 — Financial transaction types from Administration
+- Administration → Master Lookup Tables has two new lists: "12. Patients Transactions · Transaction Types" and
+  "13. Batch Transactions · Transaction Types". Financial → Patients / Batch Transactions now offer the values from these lists.
+- Starting values are exactly today's types. "Medical Tests" drives the test-price calculation, so it cannot be renamed or deleted.
+- Records keep their type if it is removed from a list: the edit form still offers it, and dashboards and summaries still count it.
+- No database rules change (the lists are saved with the other lookups).
+
 ## 2026.12.26-1 — Notification Center
 - Company per user account (BioSenses or AXIOM), set by the Super Admin in Administration → User Accounts (new Company
   column, and a Company picker when adding an account). The Super Admin belongs to both and sees every notification.

@@ -10,7 +10,9 @@
             { key: "inclusionCriteria", label: "8. Inclusion Criteria per Disease (Table)", hint: "Manage multiple inclusion criteria rows per disease in a structured table. Grouped by disease." },
             { key: "exclusionCriteria", label: "9. Exclusion Criteria per Disease (Table)", hint: "Manage multiple exclusion criteria rows per disease in a structured table. Grouped by disease." },
             { key: "appointmentStatuses", label: "10. Appointment Statuses", hint: "Scheduling statuses (Scheduled, Confirmed, Completed, Cancelled)." },
-            { key: "visitModels", label: "11. Visit Models", hint: "Visit delivery models (Home Visit, Clinic Visit, Hospital Visit)." }
+            { key: "visitModels", label: "11. Visit Models", hint: "Visit delivery models (Home Visit, Clinic Visit, Hospital Visit)." },
+            { key: "patientTxTypes", label: "12. Patients Transactions · Transaction Types", hint: "Transaction types offered in Financial → Patients Transactions. “Medical Tests” drives the test-price calculation, so it cannot be renamed or deleted. Records keep their type if you remove one." },
+            { key: "batchTxTypes", label: "13. Batch Transactions · Transaction Types", hint: "Transaction types offered in Financial → Batch Transactions. Records keep their type if you remove one." }
         ];
 
         function initLookupSelector() {
@@ -84,6 +86,7 @@
         // ===== end helpers =====
 
         function renderLookupTable() {
+            if (typeof ensureFinTxTypeLookups === "function") ensureFinTxTypeLookups();
             const cat = appState.activeLookupCategory;
             const list = appState.lookups[cat] || [];
             const thead = document.getElementById("admin-lookup-thead");
@@ -367,6 +370,9 @@
             if (!appState.lookups[cat]) return;
             const item = appState.lookups[cat][idx];
             const label = item ? (item.name || item.value || item.valueAr || "this value") : "this value";
+            if (typeof FIN_LOCKED_TX_TYPES !== "undefined" && (FIN_LOCKED_TX_TYPES[cat] || []).includes(item && item.value)) {
+                showToast("\u201c" + label + "\u201d is used by the Financial calculations and cannot be deleted.", "rose"); return;
+            }
             askConfirm("Delete \u201c" + String(label) + "\u201d from this lookup? Records already using it are not changed.", function () {
                 appState.lookups[cat].splice(idx, 1);
                 saveToLocalStorage();
