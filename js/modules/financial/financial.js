@@ -886,6 +886,7 @@
             document.getElementById("inv-ch-patients").checked = ch.includes("patients");
             document.getElementById("inv-ch-batch").checked = ch.includes("batch");
             document.getElementById("inv-style").value = inv ? (inv.style || "category") : "category";
+            document.getElementById("inv-annex").checked = inv ? inv.annex !== false : true;
             document.getElementById("inv-rate").value = inv ? (inv.usdRate === null || inv.usdRate === undefined ? "" : inv.usdRate) : "1.41";
             document.getElementById("inv-error").classList.add("hidden");
             if (inv) {
@@ -940,6 +941,9 @@
                 date, attn, summary, body, from, to, channels, style, usdRate: rate,
                 txRefs: items.map(({ ch, t }) => ({ ch, id: t.id })),
                 lines, totalJOD, count: items.length,
+                annex: document.getElementById("inv-annex").checked,
+                // the transactions as billed, for the annex (kept even if a transaction is changed later)
+                details: items.map(({ ch, t }) => ({ ch, date: t.date || "", code: ch === "batch" ? "" : (t.patientCode || ""), type: t.type || "", description: t.description || "", amount: Number(t.amount) || 0 })),
                 updatedAt: new Date().toISOString()
             });
             saveToLocalStorage();
@@ -1008,6 +1012,41 @@
             return String(text).split("**").map((seg, i) => seg ? invFill(i % 2 ? INVOICE_XML.runBold : INVOICE_XML.run, { T: invXml(seg) }) : "").join("");
         }
 
+        // ---- Annex: detailed breakdown, one row per transaction (last page) ----
+        function invoiceAnnexDetails(inv) {
+            if (Array.isArray(inv.details) && inv.details.length) return inv.details;
+            // invoices saved before the annex existed: rebuild from the transactions they cover
+            return (inv.txRefs || []).map(ref => { const t = transferList(ref.ch).find(x => x.id === ref.id); return t ? { ch: ref.ch, date: t.date || "", code: ref.ch === "batch" ? "" : (t.patientCode || ""), type: t.type || "", description: t.description || "", amount: Number(t.amount) || 0 } : null; }).filter(Boolean);
+        }
+        function invoiceAnnexXml(inv) {
+            const det = invoiceAnnexDetails(inv).slice().sort((a, b) => (a.ch === b.ch ? 0 : a.ch === "patients" ? -1 : 1) || String(a.type).localeCompare(String(b.type)) || String(a.date).localeCompare(String(b.date)) || String(a.code).localeCompare(String(b.code), undefined, { numeric: true }));
+            if (!det.length) return "";
+            const W = [520, 1250, 1500, 1900, 3365, 1500];   // = 10035, the width of the main table
+            const run = (t, o = {}) => `<w:r><w:rPr>${o.b ? '<w:b w:val="1"/><w:bCs w:val="1"/>' : ""}<w:sz w:val="${o.sz || 18}"/><w:szCs w:val="${o.sz || 18}"/><w:rtl w:val="0"/></w:rPr><w:t xml:space="preserve">${invXml(t)}</w:t></w:r>`;
+            const cell = (t, w, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span ? `<w:gridSpan w:val="${o.span}"/>` : ""}${o.fill ? `<w:shd w:fill="${o.fill}" w:val="clear"/>` : ""}<w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:spacing w:after="0" w:before="0"/>${o.right ? '<w:jc w:val="right"/>' : ""}</w:pPr>${String(t).split("\n").map((ln, i) => (i ? '<w:r><w:br/></w:r>' : "") + run(ln, o)).join("")}</w:p></w:tc>`;
+            const row = (cells, header) => `<w:tr><w:trPr><w:cantSplit w:val="1"/>${header ? '<w:tblHeader w:val="1"/>' : ""}</w:trPr>${cells}</w:tr>`;
+            const head = row(["#", "Date", "Patient / Batch", "Transaction Type", "Description", "Amount (JOD)"].map((h, i) => cell(h, W[i], { b: true, fill: "d9eaf7", right: i === 5 })).join(""), true);
+            let body = "", n = 0, grand = 0;
+            const groups = [];
+            det.forEach(d => { const k = d.ch + "|" + d.type; let g = groups.find(x => x.k === k); if (!g) groups.push(g = { k, ch: d.ch, type: d.type, list: [] }); g.list.push(d); });
+            groups.forEach(g => {
+                g.list.forEach(d => {
+                    n++; grand += d.amount;
+                    body += row([cell(String(n), W[0]), cell(invDisplayDate(d.date), W[1]), cell(d.ch === "batch" ? "Batch" : (d.code || "—"), W[2]), cell(d.type || "—", W[3]), cell(d.description || "—", W[4]), cell(invNum(d.amount), W[5], { right: true })].join(""));
+                });
+                const sub = g.list.reduce((a, d) => a + d.amount, 0);
+                body += row([cell(`Subtotal — ${g.ch === "batch" ? "Batch" : "Patients"} · ${g.type || "—"} (${g.list.length})`, W[0] + W[1] + W[2] + W[3] + W[4], { span: 5, b: true, fill: "f2f6fa", right: true }), cell(invNum(sub), W[5], { b: true, fill: "f2f6fa", right: true })].join(""));
+            });
+            const rate = inv.usdRate ? Number(inv.usdRate) : null;
+            body += row([cell("Total", W[0] + W[1] + W[2] + W[3] + W[4], { span: 5, b: true, fill: "d9eaf7", right: true }), cell("JOD " + invNum(grand) + (rate ? "\n= $" + invMoney(grand * rate) : ""), W[5], { b: true, fill: "d9eaf7", right: true })].join(""));
+            const tbl = `<w:tbl><w:tblPr><w:tblW w:w="10035" w:type="dxa"/><w:tblInd w:w="290" w:type="dxa"/><w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map(b => `<w:${b} w:color="000000" w:space="0" w:sz="4" w:val="single"/>`).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${W.map(w => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${head}${body}</w:tbl>`;
+            const para = (runs, o = "") => `<w:p><w:pPr>${o}<w:ind w:left="290"/></w:pPr>${runs}</w:p>`;
+            return `<w:p><w:r><w:br w:type="page"/></w:r></w:p>` +
+                para(run("Annex — Detailed Invoice Breakdown", { b: true, sz: 26 }), '<w:spacing w:after="80"/>') +
+                para(run(`Invoice ${inv.invoiceNo} · ${invDisplayDate(inv.from)} to ${invDisplayDate(inv.to)} · ${det.length} transaction${det.length === 1 ? "" : "s"}`, { sz: 18 }), '<w:spacing w:after="200"/>') +
+                tbl + `<w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p>`;
+        }
+
         function invoiceDocumentXml(xml, inv) {
             const rate = inv.usdRate ? Number(inv.usdRate) : null;
             const total = Number(inv.totalJOD) || 0;
@@ -1031,10 +1070,16 @@
                 TL: "Total Due",
                 TV: invXml("JOD " + invNum(total) + (rate ? "  = $" + invMoney(total * rate) : ""))
             });
-            return invFill(xml, {
+            let out = invFill(xml, {
                 DATE: invXml(invDisplayDate(inv.date)), INVOICE_NO: invXml(inv.invoiceNo), ATTN: invXml(inv.attn || ""),
                 SUMMARY: invXml(inv.summary || ""), BODY: paragraphs, ROWS: rows
             });
+            // the annex goes on its own last page, after the signature (before the page settings)
+            if (inv.annex !== false) {
+                const annex = invoiceAnnexXml(inv), at = out.lastIndexOf("<w:sectPr");
+                if (annex && at > 0) out = out.slice(0, at) + annex + out.slice(at);
+            }
+            return out;
         }
 
         function buildInvoiceBlob(inv) {

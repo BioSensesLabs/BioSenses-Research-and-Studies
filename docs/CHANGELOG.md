@@ -1,5 +1,12 @@
 # Change log
 
+## 2026.12.29-2 — Invoice annex with the detailed breakdown
+- The Word invoice can end with an annex page, "Annex — Detailed Invoice Breakdown": every transaction with its date, patient code (or Batch),
+  transaction type, full description and amount, grouped by type with subtotals, and the total (and USD at the invoice rate).
+- New option in the invoice form, on by default: "Append the detailed breakdown (annex)". Page 1 of the invoice is unchanged.
+- The invoice keeps a copy of the transactions as billed, so the annex stays the same if a transaction is edited later.
+  Invoices saved before this version build their annex from the transactions they cover.
+
 ## 2026.12.29-1 — Financial transaction types from Administration
 - Administration → Master Lookup Tables has two new lists: "12. Patients Transactions · Transaction Types" and
   "13. Batch Transactions · Transaction Types". Financial → Patients / Batch Transactions now offer the values from these lists.
