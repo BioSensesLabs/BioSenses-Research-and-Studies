@@ -1,5 +1,10 @@
 # Change log
 
+## 2026.12.29-3 — Stamp and signature on invoices
+- Word invoices carry the BioSenses stamp and signature in the "Stamp / Signature" area: a cleaned, high-resolution picture
+  (transparent background, so the letterhead watermark shows through) placed to the right of the two labels.
+- New option in the invoice form, on by default: "Add the company stamp and signature". The picture is in js/modules/financial/financial-stamp.js.
+
 ## 2026.12.29-2 — Invoice annex with the detailed breakdown
 - The Word invoice can end with an annex page, "Annex — Detailed Invoice Breakdown": every transaction with its date, patient code (or Batch),
   transaction type, full description and amount, grouped by type with subtotals, and the total (and USD at the invoice rate).

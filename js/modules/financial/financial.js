@@ -887,6 +887,7 @@
             document.getElementById("inv-ch-batch").checked = ch.includes("batch");
             document.getElementById("inv-style").value = inv ? (inv.style || "category") : "category";
             document.getElementById("inv-annex").checked = inv ? inv.annex !== false : true;
+            document.getElementById("inv-stamp").checked = inv ? inv.stamp !== false : true;
             document.getElementById("inv-rate").value = inv ? (inv.usdRate === null || inv.usdRate === undefined ? "" : inv.usdRate) : "1.41";
             document.getElementById("inv-error").classList.add("hidden");
             if (inv) {
@@ -942,6 +943,7 @@
                 txRefs: items.map(({ ch, t }) => ({ ch, id: t.id })),
                 lines, totalJOD, count: items.length,
                 annex: document.getElementById("inv-annex").checked,
+                stamp: document.getElementById("inv-stamp").checked,
                 // the transactions as billed, for the annex (kept even if a transaction is changed later)
                 details: items.map(({ ch, t }) => ({ ch, date: t.date || "", code: ch === "batch" ? "" : (t.patientCode || ""), type: t.type || "", description: t.description || "", amount: Number(t.amount) || 0 })),
                 updatedAt: new Date().toISOString()
@@ -1082,12 +1084,44 @@
             return out;
         }
 
+        // ---- Stamp and signature: one transparent picture floating over the "Stamp :" / "Signature :" lines ----
+        const INV_STAMP_REL = "rIdBsStamp";
+        function invoiceStampRun() {
+            const cmW = 6.6, emu = 360000;                                  // 6.6 cm wide, height from the picture's proportions
+            const cx = Math.round(cmW * emu), cy = Math.round(cx * INVOICE_STAMP_SIZE.h / INVOICE_STAMP_SIZE.w);
+            const x = Math.round(3.4 * emu), y = Math.round(-0.45 * emu);    // clear of the labels, from the "Stamp :" line down to "Signature :"
+            return `<w:r><w:rPr><w:noProof/></w:rPr><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251659264" behindDoc="0" locked="1" layoutInCell="1" allowOverlap="1">` +
+                `<wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="column"><wp:posOffset>${x}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="paragraph"><wp:posOffset>${y}</wp:posOffset></wp:positionV>` +
+                `<wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="9101" name="BioSenses stamp and signature" descr="BioSenses stamp and signature"/>` +
+                `<wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr>` +
+                `<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">` +
+                `<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="9101" name="stamp_signature.png"/><pic:cNvPicPr/></pic:nvPicPr>` +
+                `<pic:blipFill><a:blip r:embed="${INV_STAMP_REL}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+                `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>` +
+                `</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`;
+        }
+        function addInvoiceStamp(zip, xml) {
+            const label = `<w:t xml:space="preserve">Stamp : </w:t></w:r>`;
+            const at = xml.indexOf(label);
+            if (at < 0 || typeof INVOICE_STAMP_PNG_B64 === "undefined") return Promise.resolve(xml);
+            const out = xml.slice(0, at + label.length) + invoiceStampRun() + xml.slice(at + label.length);
+            zip.file("word/media/stamp_signature.png", INVOICE_STAMP_PNG_B64, { base64: true });
+            return Promise.all([zip.file("[Content_Types].xml").async("string"), zip.file("word/_rels/document.xml.rels").async("string")]).then(([ct, rels]) => {
+                if (ct.indexOf('Extension="png"') < 0) zip.file("[Content_Types].xml", ct.replace("<Types ", "<Types ").replace(/(<Types[^>]*>)/, '$1<Default ContentType="image/png" Extension="png"/>'));
+                if (rels.indexOf(INV_STAMP_REL) < 0) zip.file("word/_rels/document.xml.rels", rels.replace("</Relationships>", `<Relationship Id="${INV_STAMP_REL}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/stamp_signature.png"/></Relationships>`));
+                return out;
+            });
+        }
+
         function buildInvoiceBlob(inv) {
             if (typeof JSZip === "undefined") return Promise.reject(new Error("The Word library (JSZip) did not load. Check the connection and reload the page."));
             return JSZip.loadAsync(INVOICE_TEMPLATE_B64, { base64: true }).then(zip =>
                 zip.file("word/document.xml").async("string").then(xml => {
-                    zip.file("word/document.xml", invoiceDocumentXml(xml, inv));
-                    return zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", compression: "DEFLATE" });
+                    const filled = invoiceDocumentXml(xml, inv);
+                    return (inv.stamp !== false ? addInvoiceStamp(zip, filled) : Promise.resolve(filled)).then(doc => {
+                        zip.file("word/document.xml", doc);
+                        return zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", compression: "DEFLATE" });
+                    });
                 }));
         }
 
