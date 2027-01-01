@@ -347,7 +347,8 @@
                     helpH("AXIOM Payments") +
                     helpList([
                         "Open the <strong>AXIOM Payments</strong> tab and click <strong>Add Payment</strong>. The Payment ID (e.g. <span class='font-mono'>PAY-0001</span>) is generated.",
-                        "Enter the Payment Description, Payment Date, the amount in USD and/or JOD, and Notes. Edit or delete with the pencil and bin."
+                        "Enter the Payment Description, Payment Date, the amount in USD and/or JOD, and Notes. Edit or delete with the pencil and bin.",
+                        "<strong>Settles invoice(s)</strong>: tick one or more open invoices. Saving marks each invoice and its Pending transactions as <strong>Paid</strong>, even if the amount differs (the difference is shown before you save). Unticking an invoice, or deleting the payment, reopens the invoice and returns those transactions to Pending."
                     ], true) +
                     helpH("Add a transaction") +
                     helpList([
@@ -369,7 +370,8 @@
                         "<strong>Detailed Breakdown</strong>: by category (one row per transaction type, with Qty and Unit Cost) or one row per transaction. Enter a USD rate to show USD next to JOD.",
                         "In the Body, one line = one paragraph; start a line with <span class='font-mono'>- </span> for a bullet and use <span class='font-mono'>**bold**</span>. {TOTAL_JOD}, {TOTAL_USD}, {COUNT}, {FROM} and {TO} are filled in automatically.",
                         "The Word file keeps the BioSenses letterhead header and footer; Stamp and Signature are left blank for signing.",
-                        "Transactions on an invoice show a violet invoice tag. Deleting the invoice makes them available again. Edit and Download are on each invoice row."
+                        "Transactions on an invoice show a violet invoice tag. Deleting the invoice makes them available again. Edit and Download are on each invoice row.",
+                        "<strong>Payment Status</strong>: Generated (default) or Submitted, chosen on the invoice row. <strong>Paid</strong> is set only by linking an AXIOM payment; a Paid invoice cannot be edited or deleted until it is unlinked."
                     ]) +
                     helpH("Dashboard") + helpP("<strong>Balance (JOD)</strong> = Total Payments (JOD) \u2212 <strong>Paid</strong> expenses. Pending transactions are not deducted until they are paid. <strong>Total Expenses</strong> = Paid + Pending transactions; Cancelled and Waved Off are shown separately and not counted. Below: status and type breakdowns and the monthly trend.")
             },

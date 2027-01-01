@@ -10,3 +10,4 @@ Firebase is replaced by a stand-in (`fbcompat_mock.js`), so the checks never tou
 - `t_pixels.py` — screenshot comparison of the same two versions.
 - `t_sopdash.py`, `t_schedmonth.py` — Home dashboard, automatic recruitment updates, form tabs, current month.
 - `t_sop2.py`, `t_cards.py`, `t_admtabs.py`, `t_sopbk.py`, `t_fav.py` — side menu, cards, Administration tabs, backup/restore, tab icon.
+- `t_payinvoice.py` — AXIOM payments that settle invoices, and the invoice payment status.

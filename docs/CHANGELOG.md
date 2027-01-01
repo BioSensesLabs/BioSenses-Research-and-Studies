@@ -1,5 +1,14 @@
 # Change log
 
+## 2027.01.01-1 — Settle invoices from an AXIOM payment
+- Financial → AXIOM Payments: the payment window has an optional "Settles invoice(s)" list of open invoices. Saving marks each ticked
+  invoice and its Pending transactions (patient and batch) as Paid. A linked payment settles the invoice in full; any difference in JOD is shown first.
+  Cancelled and Waved Off transactions are left alone. A linked payment needs a JOD amount.
+- Financial → Invoices: new Payment Status column. Generated (default) and Submitted are chosen on the row; Paid comes only from a linked payment.
+  A Paid invoice cannot be edited or deleted until it is unlinked.
+- Unticking an invoice or deleting its payment (both ask first) reopens the invoice and returns the transactions that payment settled to Pending.
+- Data: axiomPayments[].invoiceIds, invoices[].payStatus, settledBy on settled transactions. Existing records are not changed. No database rules change.
+
 ## 2026.12.29-4 — Invoice table tidy-up
 - Word invoice: the empty cell under "Qty" in the "Total Due" row no longer shows side borders (a stray box). Nothing else changed.
 

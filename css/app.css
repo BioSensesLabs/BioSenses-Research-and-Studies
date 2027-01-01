@@ -78,3 +78,5 @@
             #sop-panel-entry { display: block !important; }
             #sop-panel-historical, #sop-panel-analytics { display: none !important; }
         }
+        /* Invoices: tighter side padding so all nine columns fit */
+        .inv-table th, .inv-table td { padding-left: 10px !important; padding-right: 10px !important; }

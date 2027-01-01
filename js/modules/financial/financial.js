@@ -42,9 +42,9 @@
             if (!appState.financial || typeof appState.financial !== "object") appState.financial = {};
             if (!Array.isArray(appState.financial.patientTxns)) appState.financial.patientTxns = [];
             if (!Array.isArray(appState.financial.batchTxns)) appState.financial.batchTxns = [];
-            // Payments received from AXIOM: { id, paymentId, description, date, amountUSD, amountJOD, notes }
+            // Payments received from AXIOM: { id, paymentId, description, date, amountUSD, amountJOD, notes, invoiceIds }
             if (!Array.isArray(appState.financial.axiomPayments)) appState.financial.axiomPayments = [];
-            // Invoices: { id, invoiceNo, date, attn, summary, body, from, to, channels, style, usdRate, txRefs, lines, totalJOD, ... }
+            // Invoices: { id, invoiceNo, date, attn, summary, body, from, to, channels, style, usdRate, txRefs, lines, totalJOD, payStatus, ... }
             if (!Array.isArray(appState.financial.invoices)) appState.financial.invoices = [];
             return appState.financial;
         }
@@ -870,6 +870,7 @@
             if (!(canDo("financial", id ? "edit" : "add"))) { showToast("Your role cannot edit financial records.", "amber"); return; }
             const inv = id ? finData().invoices.find(x => x.id === id) : null;
             if (id && !inv) return;
+            if (inv && invoicePayment(inv.id)) { showToast("This invoice is Paid by " + invoicePayment(inv.id).paymentId + ". Unlink it from the payment first.", "amber"); return; }
             invoiceEditId = inv ? inv.id : null;
             const today = invTodayStr();
             const monthStart = today.slice(0, 8) + "01";
@@ -929,8 +930,9 @@
             const list = finData().invoices;
             let inv = invoiceEditId ? list.find(x => x.id === invoiceEditId) : null;
             const isNew = !inv;
+            if (inv && invoicePayment(inv.id)) return err("This invoice is Paid by " + invoicePayment(inv.id).paymentId + ". Unlink it from the payment first.");
             if (isNew) {
-                inv = { id: finId("inv"), invoiceNo: nextInvoiceNo(date), createdAt: new Date().toISOString(), createdBy: appState.currentUser ? appState.currentUser.username : "" };
+                inv = { id: finId("inv"), invoiceNo: nextInvoiceNo(date), createdAt: new Date().toISOString(), createdBy: appState.currentUser ? appState.currentUser.username : "", payStatus: "Generated" };
                 list.push(inv);
             }
             // Release the transactions this invoice no longer covers, then tag the selected ones.
@@ -960,7 +962,9 @@
             if (!(canDo("financial", "delete"))) { showToast("Your role cannot edit financial records.", "amber"); return; }
             const inv = finData().invoices.find(x => x.id === id);
             if (!inv) return;
+            if (invoicePayment(id)) { showToast("This invoice is Paid by " + invoicePayment(id).paymentId + ". Unlink it from the payment first.", "amber"); return; }
             askConfirm(`Delete invoice ${inv.invoiceNo}? Its ${inv.count || 0} transaction(s) become available for a new invoice again.`, function () {
+                if (invoicePayment(id)) { showToast("This invoice was just paid, so it was not deleted.", "amber"); return; }
                 ["patients", "batch"].forEach(ch => transferList(ch).forEach(t => {
                     if (t.invoiceId === id) { delete t.invoiceId; delete t.invoiceNo; }
                 }));
@@ -981,20 +985,28 @@
             const q = ((document.getElementById("financial-search") || {}).value || "").trim().toLowerCase();
             const rows = all.filter(x => !q || [x.invoiceNo, x.attn, x.summary, x.date].some(v => String(v || "").toLowerCase().includes(q)))
                 .slice().sort((a, b) => String(b.invoiceNo).localeCompare(String(a.invoiceNo), undefined, { numeric: true }));
+            const statusCell = x => {
+                const st = invoicePayStatus(x), pill = INV_STATUS_STYLE[st] + ";border-radius:999px;font-size:11px;font-weight:700;padding:3px 10px;white-space:nowrap";
+                if (st === "Paid") return `<span class="inline-block" style="${pill}">Paid</span><div class="mt-1 font-mono text-[10px] font-bold text-blue-700">${escapeHtml(invoicePayment(x.id).paymentId)}</div>`;
+                if (!canDo("financial", "edit")) return `<span class="inline-block" style="${pill}">${st}</span>`;
+                return `<select style="${pill};padding-right:4px" title="Paid is set by linking an AXIOM payment" onchange="setInvoicePayStatus('${escapeAttr(x.id)}', this.value)">${INV_OPEN_STATUSES.map(s => `<option ${s === st ? "selected" : ""}>${s}</option>`).join("")}</select>`;
+            };
+            const locked = x => invoicePayment(x.id) ? ' style="opacity:.3"' : "";
             tbody.innerHTML = rows.length ? rows.map(x => `<tr>
                     <td class="px-3 py-2 font-mono font-bold text-violet-700 whitespace-nowrap">${escapeHtml(x.invoiceNo)}</td>
                     <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(invDisplayDate(x.date))}</td>
                     <td class="px-3 py-2">${escapeHtml(x.attn || "")}</td>
                     <td class="px-3 py-2 text-slate-700">${escapeHtml(x.summary || "")}</td>
-                    <td class="px-3 py-2 font-mono text-slate-600 whitespace-nowrap">${escapeHtml(x.from || "")} → ${escapeHtml(x.to || "")}</td>
+                    <td class="px-3 py-2 font-mono text-slate-600">${escapeHtml(x.from || "")} → ${escapeHtml(x.to || "")}</td>
                     <td class="px-3 py-2 text-right font-bold">${x.count || 0}</td>
                     <td class="px-3 py-2 text-right font-mono font-bold">${invMoney(x.totalJOD)}</td>
+                    <td class="px-3 py-2">${statusCell(x)}</td>
                     <td class="px-3 py-2"><div class="flex items-center gap-2 whitespace-nowrap">
                         <button onclick="downloadInvoiceWord('${escapeAttr(x.id)}')" class="text-violet-700 hover:text-violet-900" title="Download Word"><i class="fa-solid fa-file-word"></i></button>
-                        <button onclick="openInvoiceModal('${escapeAttr(x.id)}')" class="btn-write${pv("financial", "edit")} text-blue-600 hover:text-blue-800" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                        <button onclick="deleteInvoice('${escapeAttr(x.id)}')" class="btn-write${pv("financial", "delete")} text-rose-600 hover:text-rose-800" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                        <button${locked(x)} onclick="openInvoiceModal('${escapeAttr(x.id)}')" class="btn-write${pv("financial", "edit")} text-blue-600 hover:text-blue-800" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button${locked(x)} onclick="deleteInvoice('${escapeAttr(x.id)}')" class="btn-write${pv("financial", "delete")} text-rose-600 hover:text-rose-800" title="Delete"><i class="fa-solid fa-trash"></i></button>
                     </div></td></tr>`).join("")
-                : `<tr><td colspan="8" class="px-3 py-8 text-center text-slate-500">${all.length ? "No invoices match your search." : "No invoices yet. Click “Create New Invoice”."}</td></tr>`;
+                : `<tr><td colspan="9" class="px-3 py-8 text-center text-slate-500">${all.length ? "No invoices match your search." : "No invoices yet. Click “Create New Invoice”."}</td></tr>`;
         }
 
         // ---- Word file from the template ----
@@ -1139,6 +1151,129 @@
             }).catch(e => showToast("Could not create the Word file: " + (e && e.message ? e.message : e), "rose"));
         }
 
+        // ---- Payment status of invoices, set by a linked AXIOM payment ----
+        // The link is kept in one place only: axiomPayments[].invoiceIds. An invoice is Paid while a payment lists it;
+        // otherwise it shows its own payStatus (Generated, the default, or Submitted).
+        // Transactions a payment settled carry settledBy (the payment id), so unlinking puts back only those.
+        const INV_OPEN_STATUSES = ["Generated", "Submitted"];
+        const INV_STATUS_STYLE = {
+            "Generated": "background:#f1f5f9;color:#334155;border:1px solid #cbd5e1",
+            "Submitted": "background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe",
+            "Paid": "background:#d1fae5;color:#047857;border:1px solid #a7f3d0"
+        };
+
+        function payInvoiceIds(x) {
+            const v = x && x.invoiceIds;
+            return Array.isArray(v) ? v.filter(Boolean) : (v && typeof v === "object" ? Object.keys(v).map(k => v[k]).filter(Boolean) : []);
+        }
+
+        function invoicePayment(invId) { return finData().axiomPayments.find(p => payInvoiceIds(p).includes(invId)) || null; }
+
+        function invoiceOpenStatus(inv) { return INV_OPEN_STATUSES.includes(inv.payStatus) ? inv.payStatus : "Generated"; }
+
+        function invoicePayStatus(inv) { return invoicePayment(inv.id) ? "Paid" : invoiceOpenStatus(inv); }
+
+        function setInvoicePayStatus(id, status) {
+            const inv = finData().invoices.find(x => x.id === id);
+            if (!canDo("financial", "edit")) showToast("Your role cannot edit financial records.", "amber");
+            else if (inv && invoicePayment(id)) showToast("This invoice is Paid by " + invoicePayment(id).paymentId + ".", "amber");
+            else if (inv && INV_OPEN_STATUSES.includes(status) && status !== invoiceOpenStatus(inv)) {
+                const before = invoiceOpenStatus(inv);
+                inv.payStatus = status;
+                logAudit("Financial", "Update", "Invoice " + inv.invoiceNo + " payment status: " + before + " \u2192 " + status, { entity: inv.invoiceNo });
+                saveToLocalStorage();
+                showToast("Invoice " + inv.invoiceNo + " is now " + status + ".", "emerald");
+            }
+            renderFinancialCurrentTab();
+        }
+
+        function invoiceTxs(invId) { return transferList("patients").concat(transferList("batch")).filter(t => t.invoiceId === invId); }
+
+        // Pending transactions of the invoice become Paid; Cancelled, Waved Off and already Paid ones are left alone.
+        function settleInvoice(inv, pay) {
+            const txs = invoiceTxs(inv.id).filter(t => normalizeFinStatus(t.status) === "Pending");
+            txs.forEach(t => { t.status = "Paid"; t.settledBy = pay.id; });
+            logAudit("Financial", "Update", "Invoice " + inv.invoiceNo + " paid by " + pay.paymentId + " \u2014 " + txs.length + " transaction(s) set to Paid", { entity: inv.invoiceNo });
+        }
+
+        function settledTxs(invId, payId) { return invoiceTxs(invId).filter(t => t.settledBy === payId && normalizeFinStatus(t.status) === "Paid"); }
+
+        function reopenInvoice(invId, pay) {
+            const inv = finData().invoices.find(x => x.id === invId);
+            const txs = settledTxs(invId, pay.id);
+            txs.forEach(t => { t.status = "Pending"; });
+            invoiceTxs(invId).forEach(t => { if (t.settledBy === pay.id) delete t.settledBy; });
+            if (inv) logAudit("Financial", "Update", "Invoice " + inv.invoiceNo + " reopened (" + invoiceOpenStatus(inv) + "), no longer paid by " + pay.paymentId + " \u2014 " + txs.length + " transaction(s) back to Pending", { entity: inv.invoiceNo });
+        }
+
+        function reopenMessage(ids, payId) {
+            const invs = finData().invoices.filter(x => ids.includes(x.id));
+            const n = ids.reduce((a, id) => a + settledTxs(id, payId).length, 0);
+            return (invs.length === 1 ? "Invoice " : "Invoices ") + invs.map(x => x.invoiceNo + " (" + invoiceOpenStatus(x) + ")").join(", ") +
+                (invs.length === 1 ? " becomes" : " become") + " open again, and " + n + " transaction" + (n === 1 ? " goes" : "s go") + " back to Pending.";
+        }
+
+        // "Settles invoice(s)" in the payment window: open invoices, plus the ones this payment already settles.
+        let payAutoAmounts = { usd: null, jod: null };
+
+        function payInvoicePicker(x) {
+            const mine = payInvoiceIds(x), edit = canDo("financial", "edit");
+            const list = finData().invoices.filter(i => mine.includes(i.id) || (edit && !invoicePayment(i.id)))
+                .sort((a, b) => String(b.invoiceNo).localeCompare(String(a.invoiceNo), undefined, { numeric: true }));
+            const rows = list.map(i => {
+                const n = invoiceTxs(i.id).length;
+                return `<label class="flex items-center gap-2 px-3 py-2 border-b border-slate-100 ${edit ? "cursor-pointer" : ""}">
+                    <input type="checkbox" name="payInvoice" value="${escapeAttr(i.id)}" ${mine.includes(i.id) ? "checked" : ""} ${edit ? "" : "disabled"} onchange="onPayInvoiceToggle()">
+                    <span class="font-mono font-bold text-violet-700">${escapeHtml(i.invoiceNo)}</span>
+                    <span>${escapeHtml(invDisplayDate(i.date))}</span>
+                    <span class="text-slate-500">${invoicePayStatus(i)} \u00b7 ${n} transaction${n === 1 ? "" : "s"}</span>
+                    <span class="font-mono font-bold" style="margin-left:auto">JOD ${invMoney(i.totalJOD)}</span></label>`;
+            }).join("");
+            return `<div class="sm:col-span-2"><label class="block font-bold text-slate-700 mb-1">Settles invoice(s) <span class="font-normal text-slate-500">(optional, open invoices only)</span></label>
+                <div id="pay-invoices" class="border border-slate-300 rounded-lg overflow-y-auto" style="max-height:190px">${rows || '<div class="px-3 py-2 text-slate-500">No open invoices.</div>'}</div>
+                <div id="pay-invoice-note" class="hidden mt-1.5 rounded-lg px-3 py-2"></div></div>`;
+        }
+
+        function payTickedIds() { return Array.from(document.querySelectorAll('#pay-invoices input[name="payInvoice"]:checked')).map(b => b.value); }
+
+        // Fill the amounts from the ticked invoices, but never over an amount the user typed.
+        function onPayInvoiceToggle() {
+            const usd = document.querySelector('#record-modal-fields [name="payUSD"]'), jod = document.querySelector('#record-modal-fields [name="payJOD"]');
+            const ids = payTickedIds(), invs = finData().invoices.filter(i => ids.includes(i.id));
+            const sum = invs.reduce((a, i) => a + (Number(i.totalJOD) || 0), 0);
+            const rated = invs.length && invs.every(i => Number(i.usdRate) > 0);
+            const fill = (el, key, v) => {
+                if (el.value !== "" && el.value !== payAutoAmounts[key]) return;
+                el.value = v; payAutoAmounts[key] = v;
+            };
+            const wasUntouched = (jod.value === "" || jod.value === payAutoAmounts.jod) && (usd.value === "" || usd.value === payAutoAmounts.usd);
+            fill(jod, "jod", invs.length ? sum.toFixed(2) : "");
+            if (wasUntouched) fill(usd, "usd", rated ? invs.reduce((a, i) => a + (Number(i.totalJOD) || 0) * Number(i.usdRate), 0).toFixed(2) : "");
+            renderPayInvoiceNote();
+        }
+
+        function renderPayInvoiceNote() {
+            const box = document.getElementById("pay-invoice-note");
+            if (!box) return;
+            const ids = payTickedIds(), invs = finData().invoices.filter(i => ids.includes(i.id));
+            box.classList.toggle("hidden", !invs.length);
+            if (!invs.length) return;
+            const raw = document.querySelector('#record-modal-fields [name="payJOD"]').value;
+            const sum = invs.reduce((a, i) => a + (Number(i.totalJOD) || 0), 0);
+            const diff = Math.round(((Number(raw) || 0) - sum) * 100) / 100;
+            const cur = modalContext && modalContext.id ? finData().axiomPayments.find(p => p.id === modalContext.id) : null;
+            const fresh = invs.filter(i => !payInvoiceIds(cur).includes(i.id));
+            const txs = fresh.reduce((a, i) => a.concat(invoiceTxs(i.id)), []);
+            const pend = txs.filter(t => normalizeFinStatus(t.status) === "Pending").length;
+            const off = txs.filter(t => ["Cancelled", "Waved Off"].includes(normalizeFinStatus(t.status))).length;
+            const ok = raw !== "" && diff === 0;
+            box.style.cssText = ok ? "background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46" : "background:#fffbeb;border:1px solid #fde68a;color:#92400e";
+            box.innerHTML = `Invoices selected: <b>JOD ${invMoney(sum)}</b> \u00b7 ` +
+                (raw === "" ? "<b>enter the payment amount in JOD</b>." : `Payment: <b>JOD ${invMoney(raw)}</b> \u00b7 ` + (diff === 0 ? "amounts match." : `<b>JOD ${invMoney(Math.abs(diff))} ${diff < 0 ? "less" : "more"}</b> than the invoice${invs.length === 1 ? "" : "s"}.`)) +
+                (fresh.length ? ` Saving marks ${fresh.length} invoice${fresh.length === 1 ? "" : "s"} and ${pend} pending transaction${pend === 1 ? "" : "s"} as Paid.` : "") +
+                (off ? ` ${off} Cancelled or Waved Off transaction${off === 1 ? " stays" : "s stay"} as ${off === 1 ? "it is" : "they are"}.` : "");
+        }
+
         // ---- AXIOM Payments ----
         function nextAxiomPaymentId() {
             const max = finData().axiomPayments.reduce((m, x) => {
@@ -1164,7 +1299,7 @@
             tbody.innerHTML = rows.length ? rows.map(x => `
                 <tr>
                     <td class="px-3 py-2 font-mono font-bold text-blue-700 whitespace-nowrap">${escapeHtml(x.paymentId)}</td>
-                    <td class="px-3 py-2 text-slate-800">${escapeHtml(x.description || "")}</td>
+                    <td class="px-3 py-2 text-slate-800">${escapeHtml(x.description || "")}${payInvoiceIds(x).map(i => finData().invoices.find(v => v.id === i)).filter(Boolean).map(v => `<span class="inline-block ml-1 rounded border border-violet-200 bg-violet-50 text-violet-800 px-1.5 py-0.5 text-[10px] font-bold" title="Settles invoice ${escapeAttr(v.invoiceNo)}"><i class="fa-solid fa-file-invoice mr-1"></i>${escapeHtml(v.invoiceNo)}</span>`).join("")}</td>
                     <td class="px-3 py-2 font-mono text-slate-600 whitespace-nowrap">${escapeHtml(x.date || "")}</td>
                     <td class="px-3 py-2 text-right font-mono">${payAmountCell(x.amountUSD)}</td>
                     <td class="px-3 py-2 text-right font-mono">${payAmountCell(x.amountJOD, true)}</td>
@@ -1203,10 +1338,13 @@
                 <div><label class="block font-bold text-slate-700 mb-1">Payment Amount (USD)</label>
                     <input type="number" step="0.01" min="0" name="payUSD" value="${escapeAttr(num(x ? x.amountUSD : ""))}" class="table-input" placeholder="0.00"></div>
                 <div><label class="block font-bold text-slate-700 mb-1">Payment Amount (JOD)</label>
-                    <input type="number" step="0.01" min="0" name="payJOD" value="${escapeAttr(num(x ? x.amountJOD : ""))}" class="table-input" placeholder="0.00">
+                    <input type="number" step="0.01" min="0" name="payJOD" value="${escapeAttr(num(x ? x.amountJOD : ""))}" class="table-input" placeholder="0.00" oninput="renderPayInvoiceNote()">
                     <p class="text-[11px] text-slate-500 mt-1">The JOD amount counts toward the Balance on the Dashboard.</p></div>
+                ${payInvoicePicker(x)}
                 <div class="sm:col-span-2"><label class="block font-bold text-slate-700 mb-1">Notes</label>
                     <textarea name="payNotes" rows="3" class="table-input">${escapeHtml(x ? (x.notes || "") : "")}</textarea></div>`;
+            payAutoAmounts = { usd: null, jod: null };
+            renderPayInvoiceNote();
             document.getElementById("record-modal").classList.remove("hidden");
         }
 
@@ -1226,33 +1364,50 @@
                 amountJOD: jodRaw === "" ? null : Number(jodRaw),
                 notes: String(fd.get("payNotes") || "").trim() || null
             };
-            const list = finData().axiomPayments;
-            let label;
-            if (modalContext.id) {
-                const x = list.find(p => p.id === modalContext.id);
-                if (!x) return;
-                Object.assign(x, rec, { updatedAt: new Date().toISOString() });
-                label = x.paymentId;
-                logAudit("Financial", "Update", "AXIOM payment updated: " + x.paymentId + " \u2014 " + description, { entity: x.paymentId });
-            } else {
-                const x = Object.assign({ id: finId("pay"), paymentId: nextAxiomPaymentId(), createdAt: new Date().toISOString() }, rec);
-                list.push(x);
-                label = x.paymentId;
-                logAudit("Financial", "Create", "AXIOM payment added: " + x.paymentId + " \u2014 " + description, { entity: x.paymentId });
-            }
-            saveToLocalStorage();
-            closeRecordModal();
-            renderFinancialCurrentTab();
-            showToast("Payment " + label + " saved.", "emerald");
+            const payId = modalContext.id;
+            const current = payId ? finData().axiomPayments.find(p => p.id === payId) : null;
+            if (payId && !current) { showToast("This payment no longer exists.", "amber"); return; }
+            const before = payInvoiceIds(current);
+            // Without the Edit right the list is read-only, so the links stay as they are.
+            const ids = canDo("financial", "edit") ? fd.getAll("payInvoice").map(String) : before;
+            if (ids.length && !(Number(jodRaw) > 0)) { showToast("Enter the JOD amount of a payment that settles an invoice.", "amber"); return; }
+            const removed = before.filter(i => !ids.includes(i));
+            const commit = function () {
+                const list = finData().axiomPayments;
+                const added = ids.filter(i => !before.includes(i));
+                // Someone else may have changed these while the window was open.
+                const taken = added.some(i => !finData().invoices.some(v => v.id === i) || invoicePayment(i));
+                let x = payId ? list.find(p => p.id === payId) : null;
+                if (taken || (payId && (!x || payInvoiceIds(x).join() !== before.join()))) { showToast("The invoices or this payment changed meanwhile. Close this window and open it again.", "amber"); return; }
+                rec.invoiceIds = ids.length ? ids : null;
+                if (x) {
+                    Object.assign(x, rec, { updatedAt: new Date().toISOString() });
+                    logAudit("Financial", "Update", "AXIOM payment updated: " + x.paymentId + " \u2014 " + description, { entity: x.paymentId });
+                } else {
+                    x = Object.assign({ id: finId("pay"), paymentId: nextAxiomPaymentId(), createdAt: new Date().toISOString() }, rec);
+                    list.push(x);
+                    logAudit("Financial", "Create", "AXIOM payment added: " + x.paymentId + " \u2014 " + description, { entity: x.paymentId });
+                }
+                removed.forEach(i => reopenInvoice(i, x));
+                added.forEach(i => settleInvoice(finData().invoices.find(v => v.id === i), x));
+                saveToLocalStorage();
+                closeRecordModal();
+                renderFinancialCurrentTab();
+                showToast("Payment " + x.paymentId + " saved." + (added.length ? " " + added.length + " invoice" + (added.length === 1 ? "" : "s") + " marked Paid." : ""), "emerald");
+            };
+            if (removed.length) askConfirm(reopenMessage(removed, payId), commit, { title: "Unlink from this payment?", okLabel: "Unlink and save" });
+            else commit();
         }
 
         function deleteAxiomPayment(id) {
             if (!(canDo("financial", "delete"))) { showToast("Your role cannot edit financial records.", "amber"); return; }
             const x = finData().axiomPayments.find(p => p.id === id);
             if (!x) return;
-            askConfirm(`Delete payment ${x.paymentId} "${x.description}"?`, function () {
+            const linked = payInvoiceIds(x);
+            askConfirm(`Delete payment ${x.paymentId} "${x.description}"?` + (linked.length ? " " + reopenMessage(linked, id) : ""), function () {
                 const list = finData().axiomPayments;
                 const i = list.findIndex(p => p.id === id);
+                if (i >= 0) payInvoiceIds(list[i]).forEach(v => reopenInvoice(v, list[i]));
                 if (i >= 0) list.splice(i, 1);
                 logAudit("Financial", "Delete", "AXIOM payment deleted: " + x.paymentId + " \u2014 " + x.description, { entity: x.paymentId });
                 saveToLocalStorage();
